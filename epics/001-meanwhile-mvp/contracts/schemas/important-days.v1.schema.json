@@ -1,0 +1,28 @@
+{
+  "$id": "important-days.v1",
+  "type": "object",
+  "required": ["v", "rules"],
+  "properties": {
+    "v": { "const": 1 },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "countries", "rule"],
+        "properties": {
+          "key": { "type": "string", "examples": ["mothers_day", "fathers_day"] },
+          "countries": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z]{2}$" } },
+          "rule": {
+            "description": "One of: fixed MM-DD; nth weekday of month; offset from Easter (western or orthodox); last weekday of month",
+            "oneOf": [
+              { "type": "object", "required": ["fixed"], "properties": { "fixed": { "type": "string", "pattern": "^[0-1][0-9]-[0-3][0-9]$" } } },
+              { "type": "object", "required": ["month", "weekday", "nth"], "properties": { "month": { "type": "integer" }, "weekday": { "type": "integer", "minimum": 1, "maximum": 7 }, "nth": { "type": "integer", "minimum": -1, "maximum": 5 } } },
+              { "type": "object", "required": ["easter", "offset_days"], "properties": { "easter": { "enum": ["western", "orthodox"] }, "offset_days": { "type": "integer" } } }
+            ]
+          },
+          "source_url": { "type": "string", "format": "uri" }
+        }
+      }
+    }
+  }
+}

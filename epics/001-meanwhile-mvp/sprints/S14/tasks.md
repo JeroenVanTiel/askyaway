@@ -1,0 +1,63 @@
+# S14 tasks: android-parity
+
+Sprint plan: `../../sprint-plan.md#sprint-s14-android-parity` · Layer 8 · 36h
+Split into three sprints when S13 lands if parallel workers are available (UI: T092–T094,
+widgets: T095, moments and billing: T096–T098).
+
+<tasks sprint="S14">
+  <task id="T092" type="impl">
+    <title>Call window, badge, main screen and sky panel</title>
+    <depends></depends>
+    <reqs>REQ-DAY-002, REQ-DAY-003, REQ-SKY-001, REQ-SKY-002, NFR-005</reqs>
+    <files>/android/core/.../day/*.kt, /android/app/.../ui/main/*.kt</files>
+    <acceptance>Ported T060 table tests pass; Compose screenshot tests for the 12 fixtures; TalkBack labels; font scale 2.0 without truncation.</acceptance>
+  </task>
+  <task id="T093" type="impl">
+    <title>Their day screen</title>
+    <depends>T092</depends>
+    <reqs>REQ-DAY-001, REQ-DAY-004</reqs>
+    <files>/android/app/.../ui/day/*.kt</files>
+    <acceptance>Parity with T063.</acceptance>
+  </task>
+  <task id="T094" type="impl">
+    <title>Onboarding, widget prompt and settings</title>
+    <depends>T092</depends>
+    <reqs>REQ-ONB-001, REQ-ONB-002, REQ-SET-001, REQ-PLC-001</reqs>
+    <files>/android/app/.../ui/onboarding/*.kt, ui/settings/*.kt</files>
+    <acceptance>Parity with T064–T065; no runtime permission requested during onboarding (Espresso/Compose test).</acceptance>
+  </task>
+  <task id="T095" type="impl">
+    <title>Glance widgets and WorkManager refresh</title>
+    <depends>T092</depends>
+    <reqs>REQ-SKY-003, NFR-006</reqs>
+    <files>/android/app/.../widget/*.kt</files>
+    <acceptance>Small and medium widgets; sky updated from cached file every 15 min via scheduled updates without network; WorkManager refetch respects the 3h rule.</acceptance>
+  </task>
+  <task id="T096" type="impl">
+    <title>Moments: FCM topics, policy, reminders, permission timing</title>
+    <depends>T093</depends>
+    <reqs>REQ-MOM-002, REQ-MOM-003, REQ-MOM-004, REQ-DAY-005, REQ-PAY-002</reqs>
+    <files>/android/app/.../push/*.kt, /android/core/.../moments/*.kt</files>
+    <acceptance>Ported T073 tests pass incl. severe-on-free; POST_NOTIFICATIONS requested only when first notification is ready (API 33+).</acceptance>
+  </task>
+  <task id="T097" type="impl">
+    <title>Sky card and share intent</title>
+    <depends>T096</depends>
+    <reqs>REQ-MOM-005</reqs>
+    <files>/android/app/.../ui/skycard/*.kt</files>
+    <acceptance>Parity with T078.</acceptance>
+  </task>
+  <task id="T098" type="impl">
+    <title>Play Billing paywall and tier gating</title>
+    <depends>T094</depends>
+    <reqs>REQ-PAY-001, REQ-PLC-003</reqs>
+    <files>/android/app/.../billing/*.kt</files>
+    <acceptance>Parity with T079–T080 using Play Billing test cards/license testers; local purchase token check only.</acceptance>
+  </task>
+  <task id="T099" type="manual">
+    <title>Android network capture and data safety form</title>
+    <depends>T095, T096, T097, T098</depends>
+    <files>/docs/qa/network-capture-android.md</files>
+    <acceptance>Same result as T082; Play data safety answers reflect FCM instance ID handling.</acceptance>
+  </task>
+</tasks>

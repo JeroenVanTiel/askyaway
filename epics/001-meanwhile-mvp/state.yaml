@@ -1,0 +1,52 @@
+epic: 001-meanwhile-mvp
+title: Meanwhile v1 (MVP)
+workflow_type: epic
+status: planning
+source_spec: spec.md
+phases:
+  spec: completed        # /spec.md v0.1.0 written outside the workflow
+  clarify: skipped
+  plan: skipped          # no plan.md; spec.md used directly (see sprint-plan.md)
+  tasks:
+    status: completed
+    completed_at: 2026-12-06T00:00:00Z
+  implement: pending
+  optimize: pending
+  ship: pending
+artifacts:
+  sprint_plan: epics/001-meanwhile-mvp/sprint-plan.md
+  tasks_index: epics/001-meanwhile-mvp/tasks.md
+  contracts: epics/001-meanwhile-mvp/contracts/
+contracts:
+  locked: 6
+  pending_review: [push-payload.v1, sky-fixture.v1, city-index.v1]
+gates:
+  M3:
+    before: S13
+    rule: day30_widget_retention >= 0.40 AND week1_sky_card_send_rate >= 0.25
+    status: pending
+sprints:
+  total: 14
+  completed: 0
+  failed: 0
+  items:
+    - { id: S01, name: contracts-and-scaffold, layer: 1, status: pending }
+    - { id: S02, name: sky-model-reference, layer: 2, status: pending }
+    - { id: S03, name: city-index, layer: 2, status: pending }
+    - { id: S04, name: important-days, layer: 2, status: pending }
+    - { id: S05, name: pipeline-core, layer: 3, status: pending }
+    - { id: S06, name: pipeline-moments, layer: 4, status: pending }
+    - { id: S07, name: web, layer: 3, status: pending }
+    - { id: S08, name: ios-foundation, layer: 3, status: pending }
+    - { id: S09, name: ios-live-sky-and-their-day, layer: 4, status: pending }
+    - { id: S10, name: ios-widgets, layer: 4, status: pending }
+    - { id: S11, name: ios-moments-and-paywall, layer: 5, status: pending }
+    - { id: S12, name: integration-privacy-release-readiness, layer: 6, status: pending }
+    - { id: S13, name: android-foundation, layer: 7, status: blocked, blocked_by: M3 }
+    - { id: S14, name: android-parity, layer: 8, status: pending }
+layers:
+  total: 8
+  completed: 0
+tasks:
+  total: 99
+last_updated: 2026-12-06T00:00:00Z
