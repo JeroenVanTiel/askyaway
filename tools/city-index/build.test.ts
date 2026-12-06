@@ -1,0 +1,90 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { buildIndex, loadIndexValidator, selectAlternates, type CityIndex } from "./build.ts";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const cities = readFileSync(join(here, "test-data", "sample-cities1000.txt"), "utf8");
+const admin1 = readFileSync(join(here, "test-data", "sample-admin1CodesASCII.txt"), "utf8");
+const NOW = new Date("2026-01-01T00:00:00Z");
+
+describe("selectAlternates", () => {
+  it("keeps plain Latin variants and drops other scripts, codes and the name itself", () => {
+    const out = selectAlternates("Köln", "Koeln", "KLN,Cologne,Keulen,Кельн,Köln,Koln,Template:x,Kolonia", 3_000_000);
+    expect(out).toContain("koeln");
+    expect(out).toContain("cologne");
+    expect(out).toContain("keulen");
+    expect(out).not.toContain("кельн");
+    expect(out).not.toContain("kln");
+    expect(out).not.toContain("koln");
+    expect(out.some((a) => a.includes(":"))).toBe(false);
+  });
+
+  it("drops alternates that are prefixes of the name or of another kept alternate", () => {
+    const out = selectAlternates("Springfield", "Springfield", "Spring,Springf,Sprngfld,Springfeld", 500_000);
+    expect(out).not.toContain("spring");
+    expect(out).not.toContain("springf");
+    expect(out).toContain("springfeld");
+  });
+
+  it("caps alternates by population tier", () => {
+    const many = Array.from({ length: 40 }, (_, i) => `Name${String.fromCharCode(97 + (i % 26))}${i}x`).join(",");
+    expect(selectAlternates("Zed", "Zed", many, 500).length).toBeLessThanOrEqual(3);
+  });
+});
+
+describe("buildIndex", () => {
+  const index: CityIndex = buildIndex(cities, admin1, { now: NOW });
+
+  it("validates against city-index.v1", () => {
+    const validate = loadIndexValidator();
+    expect(validate(index), JSON.stringify(validate.errors)).toBe(true);
+  });
+
+  it("emits every input row sorted by population descending", () => {
+    expect(index.cities).toHaveLength(8);
+    const pops = index.cities.map((c) => c[8]);
+    expect(pops).toEqual([...pops].sort((a, b) => b - a));
+  });
+
+  it("maps admin1 and tz through lookup tables, null when admin1 unknown", () => {
+    const vancouver = index.cities.find((c) => c[0] === 6173331)!;
+    expect(index.admin1[vancouver[4]!]).toBe("British Columbia");
+    expect(index.tz[vancouver[7]]).toBe("America/Vancouver");
+    expect(vancouver.slice(1, 4)[0]).toBe("Vancouver");
+    expect(vancouver[3]).toBe("CA");
+    const sorland = index.cities.find((c) => c[0] === 3137469)!;
+    expect(sorland[4]).toBeNull();
+  });
+
+  it("folds the search key: name first, then alternates", () => {
+    const tromso = index.cities.find((c) => c[0] === 3133895)!;
+    expect(tromso[1]).toBe("Tromsø");
+    expect(tromso[2].split("|")[0]).toBe("tromso");
+    const koln = index.cities.find((c) => c[0] === 2886242)!;
+    expect(koln[2].split("|")).toContain("keulen");
+  });
+
+  it("rounds coordinates to 4 decimals", () => {
+    const vancouver = index.cities.find((c) => c[0] === 6173331)!;
+    expect(vancouver[5]).toBe(49.2497);
+    expect(vancouver[6]).toBe(-123.1193);
+  });
+
+  it("omits alternates when asked", () => {
+    const bare = buildIndex(cities, admin1, { now: NOW, alternates: false });
+    for (const c of bare.cities) expect(c[2]).not.toContain("|");
+  });
+
+  it("drops cities below minPopulation", () => {
+    const big = buildIndex(cities, admin1, { now: NOW, minPopulation: 100_000 });
+    expect(big.cities.length).toBeGreaterThan(0);
+    expect(big.cities.length).toBeLessThan(8);
+    for (const c of big.cities) expect(c[8]).toBeGreaterThanOrEqual(100_000);
+  });
+
+  it("is deterministic for a fixed clock", () => {
+    expect(JSON.stringify(buildIndex(cities, admin1, { now: NOW }))).toBe(JSON.stringify(index));
+  });
+});

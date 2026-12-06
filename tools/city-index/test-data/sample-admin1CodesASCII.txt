@@ -1,0 +1,7 @@
+CA.02	British Columbia	British Columbia	5909050
+DE.07	North Rhine-Westphalia	North Rhine-Westphalia	2861876
+NO.18	Troms	Troms	3133897
+PH.07	Central Visayas	Central Visayas	7521306
+PL.77	Lesser Poland	Lesser Poland	858786
+SR.16	Paramaribo District	Paramaribo District	3383329
+US.WA	Washington	Washington	5815135

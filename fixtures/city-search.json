@@ -1,0 +1,22 @@
+[
+  { "query": "Vanc", "expected_top_ids": [6173331, 5814616], "note": "Contract golden test: Vancouver CA then Vancouver US-WA by population" },
+  { "query": "vanc", "expected_top_ids": [6173331, 5814616], "note": "Lower-case query" },
+  { "query": "  Vanc  ", "expected_top_ids": [6173331, 5814616], "note": "Leading and trailing whitespace is trimmed" },
+  { "query": "krakow", "expected_top_ids": [3094802, 2884850], "note": "Diacritics fold: Krakow finds Krakow PL, then Krakow am See DE" },
+  { "query": "Kraków", "expected_top_ids": [3094802], "note": "Query with diacritics folds the same way as the key" },
+  { "query": "tromso", "expected_top_ids": [3133895], "note": "o-slash folds to o" },
+  { "query": "Tromsø", "expected_top_ids": [3133895], "note": "Query containing o-slash" },
+  { "query": "paramar", "expected_top_ids": [3383330], "note": "Paramaribo" },
+  { "query": "cebu", "expected_top_ids": [1717512, 1717509], "note": "Cebu City before Cebuano by population" },
+  { "query": "Keulen", "expected_top_ids": [2886242], "note": "nl exonym: only an alternate-name match, Keulen finds Koeln" },
+  { "query": "koln", "expected_top_ids": [2886242, 768785], "note": "Name prefix: Koln (folded display name) before Kolno" },
+  { "query": "Zur", "expected_top_ids": [2657896, 6295533], "note": "Zurich, then the next largest Zurich district" },
+  { "query": "Sao", "expected_top_ids": [3448439, 3388368], "note": "Sao Paulo before Sao Luis" },
+  { "query": "new y", "expected_top_ids": [5128581, 2272790], "note": "Prefix match spans a space inside the name" },
+  { "query": "Reykj", "expected_top_ids": [3413829, 8644037], "note": "Reykjavik before Reykjanesbaer" },
+  { "query": "Lond", "expected_top_ids": [2643743, 3458449, 6058560], "note": "London GB, Londrina BR, London CA by population" },
+  { "query": "Wien", "expected_top_ids": [2761353, 2761354, 2809444], "note": "Name-prefix matches rank before the alternate-name match Vienna (2761369), per x-search" },
+  { "query": "Bangkok", "expected_top_ids": [1609350, 1619460], "note": "Exact name first, longer names after" },
+  { "query": "zzzzqx", "expected_top_ids": [], "note": "No match returns an empty list" },
+  { "query": "", "expected_top_ids": [], "note": "Empty query returns an empty list" }
+]
