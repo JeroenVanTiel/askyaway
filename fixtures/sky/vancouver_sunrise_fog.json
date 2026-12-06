@@ -1,0 +1,39 @@
+{
+  "v": 1,
+  "name": "vancouver_sunrise_fog",
+  "description": "Vancouver 6 minutes after sunrise (15:43:57Z) with fog (WMO 45).",
+  "inputs": {
+    "lat": 49.2827,
+    "lon": -123.1207,
+    "time_utc": "2026-11-29T15:50:00Z",
+    "cloud_cover": 100,
+    "precip_mm": 0,
+    "snowfall_cm": 0,
+    "wmo_code": 45
+  },
+  "expected": {
+    "sun_altitude_deg": 0.472,
+    "sun_azimuth_deg": 124.2523,
+    "moon_altitude_deg": 41.9624,
+    "moon_phase": 0.6932,
+    "gradient": [
+      "#5B687F",
+      "#A89499",
+      "#E3CEB9"
+    ],
+    "horizon": "#474E5D",
+    "overlays": [
+      "sun",
+      "clouds_heavy",
+      "fog"
+    ],
+    "sun_x": 0.1903,
+    "sunrise_utc": "2026-11-29T15:43:57Z",
+    "sunset_utc": "2026-11-30T00:17:30Z"
+  },
+  "tolerance": {
+    "angle_deg": 0.05,
+    "colour_channel": 1,
+    "minutes": 2
+  }
+}

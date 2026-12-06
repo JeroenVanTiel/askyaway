@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "name": "quito_equator_noon",
+  "description": "Quito at local noon at the March equinox: sun near the zenith, southern-hemisphere sun_x branch.",
+  "inputs": {
+    "lat": -0.1807,
+    "lon": -78.4678,
+    "time_utc": "2026-03-20T17:10:00Z",
+    "cloud_cover": 10,
+    "precip_mm": 0,
+    "snowfall_cm": 0,
+    "wmo_code": 1
+  },
+  "expected": {
+    "sun_altitude_deg": 87.1811,
+    "sun_azimuth_deg": 85.4756,
+    "moon_altitude_deg": 65.3701,
+    "moon_phase": 0.0606,
+    "gradient": [
+      "#1B63B8",
+      "#4E9BE0",
+      "#B9DDF4"
+    ],
+    "horizon": "#466B69",
+    "overlays": [
+      "sun"
+    ],
+    "sun_x": 0.9749,
+    "sunrise_utc": "2026-03-20T11:17:59Z",
+    "sunset_utc": "2026-03-20T23:24:30Z"
+  },
+  "tolerance": {
+    "angle_deg": 0.05,
+    "colour_channel": 1,
+    "minutes": 2
+  }
+}

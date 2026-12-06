@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "name": "paramaribo_noon_clear",
+  "description": "Paramaribo near local noon, clear sky, sun almost overhead.",
+  "inputs": {
+    "lat": 5.852,
+    "lon": -55.2038,
+    "time_utc": "2026-09-23T15:20:00Z",
+    "cloud_cover": 0,
+    "precip_mm": 0,
+    "snowfall_cm": 0,
+    "wmo_code": 0
+  },
+  "expected": {
+    "sun_altitude_deg": 83.0764,
+    "sun_azimuth_deg": 151.5945,
+    "moon_altitude_deg": -58.2684,
+    "moon_phase": 0.3973,
+    "gradient": [
+      "#1B63B8",
+      "#4E9BE0",
+      "#B9DDF4"
+    ],
+    "horizon": "#466B69",
+    "overlays": [
+      "sun"
+    ],
+    "sun_x": 0.3422,
+    "sunrise_utc": "2026-09-23T09:29:57Z",
+    "sunset_utc": "2026-09-23T21:36:16Z"
+  },
+  "tolerance": {
+    "angle_deg": 0.05,
+    "colour_channel": 1,
+    "minutes": 2
+  }
+}

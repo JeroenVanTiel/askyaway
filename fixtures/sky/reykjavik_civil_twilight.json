@@ -1,0 +1,35 @@
+{
+  "v": 1,
+  "name": "reykjavik_civil_twilight",
+  "description": "Reykjavik about 22 minutes after sunset: sun altitude between -6 and 0 degrees.",
+  "inputs": {
+    "lat": 64.1466,
+    "lon": -21.9426,
+    "time_utc": "2026-10-15T18:30:00Z",
+    "cloud_cover": 25,
+    "precip_mm": 0,
+    "snowfall_cm": 0,
+    "wmo_code": 1
+  },
+  "expected": {
+    "sun_altitude_deg": -3.0631,
+    "sun_azimuth_deg": 256.4562,
+    "moon_altitude_deg": -3.3213,
+    "moon_phase": 0.1623,
+    "gradient": [
+      "#35446E",
+      "#74668A",
+      "#B9959A"
+    ],
+    "horizon": "#343D58",
+    "overlays": [],
+    "sun_x": null,
+    "sunrise_utc": "2026-10-15T08:17:56Z",
+    "sunset_utc": "2026-10-15T18:07:46Z"
+  },
+  "tolerance": {
+    "angle_deg": 0.05,
+    "colour_channel": 1,
+    "minutes": 2
+  }
+}

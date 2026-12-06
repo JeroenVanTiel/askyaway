@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "name": "krakow_dusk_snow",
+  "description": "Krakow, 16:40 local on the spec date: sun between -18 and -6 degrees, snowing under heavy cloud.",
+  "inputs": {
+    "lat": 50.0647,
+    "lon": 19.945,
+    "time_utc": "2026-11-29T15:40:00Z",
+    "cloud_cover": 95,
+    "precip_mm": 0.8,
+    "snowfall_cm": 1.2,
+    "wmo_code": 73
+  },
+  "expected": {
+    "sun_altitude_deg": -8.9406,
+    "sun_azimuth_deg": 247.0102,
+    "moon_altitude_deg": -23.4936,
+    "moon_phase": 0.693,
+    "gradient": [
+      "#1C2236",
+      "#393C58",
+      "#786C82"
+    ],
+    "horizon": "#272A39",
+    "overlays": [
+      "clouds_heavy",
+      "snow"
+    ],
+    "sun_x": null,
+    "sunrise_utc": "2026-11-29T06:14:19Z",
+    "sunset_utc": "2026-11-29T14:42:18Z"
+  },
+  "tolerance": {
+    "angle_deg": 0.05,
+    "colour_channel": 1,
+    "minutes": 2
+  }
+}

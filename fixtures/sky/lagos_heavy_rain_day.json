@@ -1,0 +1,39 @@
+{
+  "v": 1,
+  "name": "lagos_heavy_rain_day",
+  "description": "Lagos mid-day with a full overcast and heavy rain.",
+  "inputs": {
+    "lat": 6.5244,
+    "lon": 3.3792,
+    "time_utc": "2026-07-10T11:00:00Z",
+    "cloud_cover": 100,
+    "precip_mm": 12,
+    "snowfall_cm": 0,
+    "wmo_code": 65
+  },
+  "expected": {
+    "sun_altitude_deg": 69.9464,
+    "sun_azimuth_deg": 37.3012,
+    "moon_altitude_deg": 41.1802,
+    "moon_phase": 0.8462,
+    "gradient": [
+      "#2F507C",
+      "#557B9F",
+      "#9DB0BC"
+    ],
+    "horizon": "#405351",
+    "overlays": [
+      "sun",
+      "clouds_heavy",
+      "rain"
+    ],
+    "sun_x": 0,
+    "sunrise_utc": "2026-07-10T05:37:31Z",
+    "sunset_utc": "2026-07-10T18:06:14Z"
+  },
+  "tolerance": {
+    "angle_deg": 0.05,
+    "colour_channel": 1,
+    "minutes": 2
+  }
+}

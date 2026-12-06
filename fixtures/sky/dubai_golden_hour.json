@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "name": "dubai_golden_hour",
+  "description": "Dubai about 30 minutes before sunset: sun altitude between 0 and 10 degrees, clear.",
+  "inputs": {
+    "lat": 25.2048,
+    "lon": 55.2708,
+    "time_utc": "2026-11-29T13:00:00Z",
+    "cloud_cover": 0,
+    "precip_mm": 0,
+    "snowfall_cm": 0,
+    "wmo_code": 0
+  },
+  "expected": {
+    "sun_altitude_deg": 5.1552,
+    "sun_azimuth_deg": 243.3658,
+    "moon_altitude_deg": -47.8381,
+    "moon_phase": 0.6889,
+    "gradient": [
+      "#5072A4",
+      "#C99C8B",
+      "#F4D0A6"
+    ],
+    "horizon": "#414E68",
+    "overlays": [
+      "sun"
+    ],
+    "sun_x": 0.852,
+    "sunrise_utc": "2026-11-29T02:45:42Z",
+    "sunset_utc": "2026-11-29T13:28:27Z"
+  },
+  "tolerance": {
+    "angle_deg": 0.05,
+    "colour_channel": 1,
+    "minutes": 2
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "v": 1,
+  "name": "cebu_night_rain",
+  "description": "Cebu, 23:40 local on the spec date: deep night, heavy cloud and rain.",
+  "inputs": {
+    "lat": 10.3157,
+    "lon": 123.8854,
+    "time_utc": "2026-11-29T15:40:00Z",
+    "cloud_cover": 90,
+    "precip_mm": 3.2,
+    "snowfall_cm": 0,
+    "wmo_code": 63
+  },
+  "expected": {
+    "sun_altitude_deg": -78.6342,
+    "sun_azimuth_deg": 171.4833,
+    "moon_altitude_deg": 19.8908,
+    "moon_phase": 0.693,
+    "gradient": [
+      "#080B15",
+      "#161B2E",
+      "#24293C"
+    ],
+    "horizon": "#121623",
+    "overlays": [
+      "moon",
+      "clouds_heavy",
+      "rain"
+    ],
+    "sun_x": null,
+    "sunrise_utc": "2026-11-28T21:45:17Z",
+    "sunset_utc": "2026-11-29T09:19:55Z"
+  },
+  "tolerance": {
+    "angle_deg": 0.05,
+    "colour_channel": 1,
+    "minutes": 2
+  }
+}
