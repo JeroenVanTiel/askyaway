@@ -92,11 +92,16 @@ it. S02 (T007) writes them into `docs/sky-model.md`. Every platform implements t
    - `moon_phase = ((λmoon − λsun) mod 360) / 360` (0 = new, 0.5 = full).
 6. **Rounding**: OKLab → linear sRGB → sRGB transfer function → clamp each channel to 0–1 →
    `round_half_up(v × 255)` → uppercase hex. No gamut mapping beyond the clamp.
+7. **Heavy cloud hides the sun and moon** (added 2026-12-06): when `cloud_cover >= 70`, no `sun`
+   or `moon` overlay and `sun_x` is `null`. Colours are unchanged. Spec §8.3 updated to match.
 
 **Visual direction for renderers** (S07, S09, S10, S14): "atmospheric minimalism", as set out
 in the same notes.
 - **Shapes and gradients**: no outlines; soft gradients; few, simple shapes.
 - **Layer order**: sky, sun/moon, stars, back clouds, front clouds, precipitation, fog, horizon.
+- **Clouds are not ellipses** (owner decision 2026-12-06): every renderer draws the cumulus and
+  stratus silhouettes and layouts in `assets/sky/clouds.v1.json` (paths use only M, L, C, Z, so
+  SVG, SwiftUI and Android draw them natively). Cloud colour is derived from the sky gradient.
 - **Motion**: slow, seamless loops (clouds 12–22 s, snow 7–12 s, rain about 1–2.5 s; sun halo
   "breathing" about 6 s). Animation uses only transform and opacity, and is off when the OS
   reduced-motion setting is on.

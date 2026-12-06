@@ -1,0 +1,17 @@
+sprint:
+  id: S05
+  status: completed
+  started_at: 2026-12-06T02:00:00Z
+  completed_at: 2026-12-06T00:55:36Z
+tasks:
+  total: 10
+  completed: 9
+  blocked: 1
+tests:
+  passed: 373
+  failed: 0
+contract_violations: 0
+blocked_items:
+  - task: T035
+    reason: "Manual task: staging deploy and latency measurement"
+    needs: Cloudflare account, staging deploy, EU latency measurement

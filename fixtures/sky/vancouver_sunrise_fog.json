@@ -23,11 +23,10 @@
     ],
     "horizon": "#474E5D",
     "overlays": [
-      "sun",
       "clouds_heavy",
       "fog"
     ],
-    "sun_x": 0.1903,
+    "sun_x": null,
     "sunrise_utc": "2026-11-29T15:43:57Z",
     "sunset_utc": "2026-11-30T00:17:30Z"
   },

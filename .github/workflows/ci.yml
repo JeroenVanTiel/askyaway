@@ -9,6 +9,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Secrets are referenced by name only (spec section 9); fail the build if one is committed.
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -39,3 +46,22 @@ jobs:
         run: npm run test:e2e -w web
         env:
           WEB_SKIP_SNAPSHOTS: "1"
+
+  swift-core:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: compnerd/gha-setup-swift@main
+        with:
+          branch: swift-6.1-release
+          tag: 6.1-RELEASE
+      - run: npm ci
+      - name: Decompress the city index for the Swift tests
+        run: npm run city-index:raw
+      - name: swift test
+        working-directory: ios/MeanwhileCore
+        run: swift test

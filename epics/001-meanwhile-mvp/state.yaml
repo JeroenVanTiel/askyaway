@@ -25,6 +25,8 @@ decisions:
   sky_model: settled 2026-12-06 (sprint-plan.md, "Sky-model decisions")
   important_days_countries: accepted as proposed for now (T023)
   city_skylines: post-MVP, spec BL-11
+  sky_decision_7: heavy cloud (>= 70) hides sun and moon (2026-12-06)
+  cloud_shapes: shared silhouettes in assets/sky/clouds.v1.json, not ellipses (2026-12-06)
   build_hosts: S08 split 2026-12-06; Windows host has Swift 6.4.3 + JDK 17; S15, S09-S12 need macOS
 gates:
   M3:

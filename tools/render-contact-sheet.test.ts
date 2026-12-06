@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSheetSvg, loadFixtures, renderPng } from "./render-contact-sheet.ts";
+import { buildSheetSvg, loadClouds, loadFixtures, renderPng } from "./render-contact-sheet.ts";
 
 describe("sky contact sheet", () => {
   const fixtures = loadFixtures();
@@ -15,6 +15,25 @@ describe("sky contact sheet", () => {
       for (const hex of f.expected.gradient) expect(svg).toContain(hex);
       expect(svg).toContain(f.expected.horizon);
     }
+  });
+
+  it("cloud asset: every path uses only absolute M, L, C, Z and every layout names a known shape", () => {
+    const clouds = loadClouds();
+    for (const shape of Object.values(clouds.shapes)) {
+      expect(shape.d).toMatch(/^M[\d\s.MLCZ-]*Z$/);
+      expect(shape.d).not.toMatch(/[a-z]/);
+    }
+    for (const layout of Object.values(clouds.layouts)) {
+      for (const item of layout) expect(Object.keys(clouds.shapes)).toContain(item.shape);
+    }
+    expect(Object.keys(clouds.layouts).sort()).toEqual(["clouds_heavy", "clouds_light"]);
+  });
+
+  it("draws clouds from the shared asset, never as ellipses", () => {
+    const svg = buildSheetSvg(fixtures);
+    expect(svg).not.toContain("<ellipse");
+    const clouds = loadClouds();
+    for (const shape of Object.values(clouds.shapes)) expect(svg).toContain(shape.d);
   });
 
   it("rasterises to a PNG", () => {

@@ -30,6 +30,40 @@ export function loadFixtures(dir = join(root, "fixtures", "sky")): SkyFixtureFil
     .map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as SkyFixtureFile);
 }
 
+export interface CloudAsset {
+  shapes: Record<string, { box_w: number; box_h: number; d: string }>;
+  layouts: Record<string, { shape: string; x: number; y: number; w: number; tone: string; opacity: number }[]>;
+  tones: Record<string, { day: number; night: number } | string>;
+}
+
+export function loadClouds(file = join(root, "assets", "sky", "clouds.v1.json")): CloudAsset {
+  return JSON.parse(readFileSync(file, "utf8")) as CloudAsset;
+}
+
+const CLOUDS = loadClouds();
+
+/** Mix a #RRGGBB colour towards white by t (0..1) in sRGB; preview-only, not part of the sky model. */
+function towardsWhite(hex: string, t: number): string {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return "#" + c.map((v) => Math.round(v + (255 - v) * t).toString(16).padStart(2, "0").toUpperCase()).join("");
+}
+
+function cloudLayer(kind: string, e: SkyFixtureFile["expected"], skyH: number): string {
+  const day = e.sun_altitude_deg > 0;
+  return CLOUDS.layouts[kind]!
+    .map((item) => {
+      const shape = CLOUDS.shapes[item.shape]!;
+      const tone = CLOUDS.tones[item.tone] as { day: number; night: number };
+      const scale = (item.w * PANEL_W) / shape.box_w;
+      const fill = towardsWhite(e.gradient[1]!, day ? tone.day : tone.night);
+      return (
+        `<path transform="translate(${(item.x * PANEL_W).toFixed(1)} ${(item.y * skyH).toFixed(1)}) scale(${scale.toFixed(4)})" ` +
+        `d="${shape.d}" fill="${fill}" opacity="${item.opacity}"/>`
+      );
+    })
+    .join("");
+}
+
 const COLS = 4;
 const PANEL_W = 360;
 const SKY_H = 220;
@@ -88,13 +122,8 @@ function panel(f: SkyFixtureFile, x0: number, y0: number): string {
     parts.push(`<circle cx="270" cy="${cy.toFixed(1)}" r="14" fill="#F2F0E4"/>`);
     parts.push(`<circle cx="${(270 + shift).toFixed(1)}" cy="${cy.toFixed(1)}" r="14" fill="${e.gradient[0]}" opacity="${Math.abs(shift) > 1 ? 0.85 : 0}"/>`);
   }
-  const cloud = (cx: number, cy: number, w: number, opacity: number, fill: string) =>
-    `<ellipse cx="${cx}" cy="${cy}" rx="${w}" ry="${(w * 0.28).toFixed(1)}" fill="${fill}" opacity="${opacity}"/>`;
-  if (e.overlays.includes("clouds_light")) {
-    parts.push(cloud(110, 70, 55, 0.3, "#FFFFFF"), cloud(250, 100, 70, 0.25, "#FFFFFF"));
-  }
-  if (e.overlays.includes("clouds_heavy")) {
-    parts.push(cloud(70, 50, 80, 0.45, "#CBD2D9"), cloud(220, 70, 100, 0.5, "#B8C0C8"), cloud(300, 40, 70, 0.4, "#CBD2D9"), cloud(150, 110, 110, 0.45, "#A9B2BB"));
+  for (const kind of ["clouds_light", "clouds_heavy"]) {
+    if (e.overlays.includes(kind)) parts.push(cloudLayer(kind, e, horizonY));
   }
   if (e.overlays.includes("rain")) {
     for (let i = 0; i < 70; i++) {
