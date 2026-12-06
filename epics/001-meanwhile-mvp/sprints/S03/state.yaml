@@ -1,11 +1,11 @@
 sprint:
   id: S03
-  status: in_progress   # in_progress | completed | failed | blocked
+  status: completed   # in_progress | completed | failed | blocked
   started_at: 2026-12-06T01:25:00Z
-  completed_at: null
+  completed_at: 2026-12-06T02:20:00Z
 tasks:
   total: 5
-  completed: 4
+  completed: 5
   blocked: 0
 tests:
   passed: 38

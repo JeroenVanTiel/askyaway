@@ -57,3 +57,26 @@ we keep a candidate when all of these hold:
 ## Tests
 
 `build.test.ts` uses a small checked-in sample of real GeoNames rows (`test-data/`). No network.
+
+## Size trade-off decision
+
+Measured on the GeoNames dump of 2026-12-05 (172,278 cities), gzip level 9:
+
+| Option | Rows | Raw | Gz | vs 4 MB target |
+| --- | --- | --- | --- | --- |
+| Full, with alternates (shipped) | 172,278 | 15.9 MB | 6,990,130 B (6.67 MiB) | over |
+| Full, names only | 172,278 | 12.2 MB | 5,192,674 B (4.95 MiB) | over |
+| Population 1,500 or more, with alternates | 125,662 | n/a | 5.17 MiB | over |
+| Population 1,500 or more, names only | 125,662 | n/a | 3.72 MiB | under |
+| Population 5,000 or more, with alternates | 69,645 | n/a | 3.16 MiB | under |
+| Population 5,000 or more, names only | 69,645 | n/a | 2.10 MiB | under |
+
+Alternate names cost about 1.8 MB gz on the full index. Even without them the full cities1000
+row set misses the 4 MB target, because ids, coordinates and populations are high-entropy columns.
+The target is an assumption, so the committed index keeps all of cities1000 with alternates: it
+keeps REQ-PLC-002 complete for small places and keeps exonym search (Keulen finds Koeln). It does
+not meet the 4 MB target.
+
+To meet the target, rebuild with `--min-population 5000` (3.16 MiB with alternates, drops places
+under 5,000 inhabitants). The format is the same, so no client code changes. On the web the file
+should be lazy-loaded.
