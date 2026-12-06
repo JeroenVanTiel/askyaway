@@ -15,3 +15,10 @@ ios/MeanwhileCore/.swiftpm/
 # pipeline: generated city lookup (derived from data/city-index.v1.json.gz) and bundle output
 pipeline/src/generated/city-lookup.bin
 pipeline/dist/
+
+# Claude Code: agent worktrees, caches and personal settings stay local
+.claude/worktrees/
+.claude/tsc-cache/
+.claude/settings.local.json
+# duplicate of the "Meanwhile — UI example-png/" folder
+Meanwhile — UI example-png.zip

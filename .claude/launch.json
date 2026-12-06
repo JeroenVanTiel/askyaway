@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "pipeline",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["exec", "--workspace", "pipeline", "--", "wrangler", "dev", "--local", "--port", "8787", "--ip", "127.0.0.1", "--test-scheduled"],
+      "port": 8787
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["web/scripts/serve.mjs", "--port", "4321"],
+      "port": 4321
+    }
+  ]
+}

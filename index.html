@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meanwhile App</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f0f8ff;
+        }
+        .sky-display {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background-color: white;
+        }
+        .sky-header h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        .current-sky {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #e6f7ff;
+            border-radius: 3px;
+        }
+        .weather-info {
+            margin-top: 15px;
+        }
+        .weather-info p {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Meanwhile App</h1>
+    <p>Live sky display will appear here</p>
+
+    <script type="module">
+        // Dynamically import and run our app
+        import { App } from './src/main.js';
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            const app = new App();
+            app.init();
+        });
+    </script>
+</body>
+</html>
