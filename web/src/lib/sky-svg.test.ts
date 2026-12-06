@@ -1,0 +1,207 @@
+import { describe, expect, it } from "vitest";
+import { computeSky } from "@meanwhile/sky-model";
+import { renderSkySvg, type SkyView } from "./sky-svg.ts";
+import clouds from "../../../assets/sky/clouds.v1.json";
+import horizon from "../../../assets/sky/horizon.v1.json";
+
+const base: SkyView = {
+  gradient: ["#4E7DB8", "#7FB0DD", "#B9DDF4"],
+  horizon: "#466B69",
+  overlays: [],
+  sun_x: null,
+  sun_altitude_deg: -30,
+  moon_altitude_deg: -10,
+  moon_phase: 0.25,
+};
+
+const attr = (svg: string, re: RegExp) => svg.match(re)?.[1];
+
+describe("renderSkySvg", () => {
+  it("draws the three gradient stops and the horizon from the sky output", () => {
+    const svg = renderSkySvg(base);
+    expect(attr(svg, /<stop data-stop="0"[^>]*stop-color="([^"]+)"/)).toBe("#4E7DB8");
+    expect(attr(svg, /<stop data-stop="1"[^>]*stop-color="([^"]+)"/)).toBe("#7FB0DD");
+    expect(attr(svg, /<stop data-stop="2"[^>]*stop-color="([^"]+)"/)).toBe("#B9DDF4");
+    expect(attr(svg, /data-horizon[^>]*fill="([^"]+)"/)).toBe("#466B69");
+  });
+
+  it("draws all 8 overlays in the visual-direction layer order", () => {
+    const all: SkyView = {
+      ...base,
+      sun_x: 0.4,
+      sun_altitude_deg: 30,
+      overlays: ["sun", "moon", "stars", "clouds_light", "clouds_heavy", "rain", "snow", "fog"],
+    };
+    const svg = renderSkySvg(all);
+    const layers = [...svg.matchAll(/data-layer="([^"]+)"/g)].map((m) => m[1]);
+    expect(layers).toEqual(["sky", "sun", "moon", "stars", "clouds-back", "clouds-front", "clouds-back", "clouds-front", "rain", "snow", "fog", "horizon"]);
+    const overlays = new Set([...svg.matchAll(/data-overlay="([^"]+)"/g)].map((m) => m[1]));
+    expect([...overlays].sort()).toEqual([...all.overlays].sort());
+  });
+
+  it("draws nothing for overlays that are not listed", () => {
+    expect(renderSkySvg(base)).not.toMatch(/data-overlay/);
+  });
+
+  it("places the sun by sun_x and skips it when sun_x is null", () => {
+    const sunny: SkyView = { ...base, overlays: ["sun"], sun_x: 0.25, sun_altitude_deg: 40 };
+    expect(attr(renderSkySvg(sunny), /data-layer="sun"[^>]*data-x="([^"]+)"/)).toBe("0.25");
+    expect(renderSkySvg({ ...sunny, sun_x: null })).not.toMatch(/data-layer="sun"/);
+  });
+
+  it("higher sun altitude means a higher sun (smaller y)", () => {
+    const y = (alt: number) => Number(attr(renderSkySvg({ ...base, overlays: ["sun"], sun_x: 0.5, sun_altitude_deg: alt }), /data-layer="sun"[^>]*data-y="([^"]+)"/));
+    expect(y(60)).toBeLessThan(y(5));
+  });
+
+  it("gives the moon its phase and a different shape per phase", () => {
+    const moon = (p: number) => renderSkySvg({ ...base, overlays: ["moon"], moon_altitude_deg: 20, moon_phase: p });
+    expect(attr(moon(0.5), /data-layer="moon"[^>]*data-phase="([^"]+)"/)).toBe("0.5");
+    const lit = (p: number) => attr(moon(p), /data-moon-lit d="([^"]+)"/);
+    expect(new Set([lit(0.1), lit(0.4), lit(0.5), lit(0.6), lit(0.9)]).size).toBe(5);
+  });
+
+  it("is deterministic (stars, clouds and rain use a fixed seed)", () => {
+    const sky: SkyView = { ...base, overlays: ["stars", "clouds_heavy", "rain", "snow"] };
+    expect(renderSkySvg(sky)).toBe(renderSkySvg(sky));
+  });
+
+  it("animates only transform and opacity, and only when motion is allowed", () => {
+    const svg = renderSkySvg({ ...base, overlays: ["sun", "stars", "clouds_light", "clouds_heavy", "rain", "snow", "fog"], sun_x: 0.5, sun_altitude_deg: 20 });
+    const css = attr(svg, /<style>([\s\S]*?)<\/style>/)!;
+    const keyframes = [...css.matchAll(/@keyframes [\w-]+\s*\{([\s\S]*?)\}\s*\}/g)];
+    expect(keyframes.length).toBeGreaterThan(0);
+    for (const [, body] of keyframes) {
+      const props = [...body!.matchAll(/([a-z-]+)\s*:/g)].map((m) => m[1]);
+      expect(props.filter((p) => p !== "transform" && p !== "opacity")).toEqual([]);
+    }
+    // Every animation rule sits inside the no-preference media query.
+    const outside = css.replace(/@media \(prefers-reduced-motion: no-preference\)\s*\{[\s\S]*\}\s*$/, "");
+    expect(outside).not.toMatch(/animation\s*:/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
+  });
+
+  it("uses loop durations from the visual direction", () => {
+    const svg = renderSkySvg({ ...base, overlays: ["clouds_light", "rain", "snow"] });
+    const durations = [...svg.matchAll(/--dur:\s*([\d.]+)s/g)].map((m) => Number(m[1]));
+    const cloud = durations.filter((d) => d >= 12 && d <= 22);
+    expect(cloud.length).toBeGreaterThan(0);
+    expect(svg).toMatch(/data-layer="rain"[^>]*style="--dur: 1\.6s;/);
+    expect(svg).toMatch(/data-layer="snow"/);
+  });
+
+  it("namespaces ids so several skies can share a page", () => {
+    const a = renderSkySvg(base, { id: "a" });
+    const b = renderSkySvg(base, { id: "b" });
+    expect(a).toContain('id="a-sky-grad"');
+    expect(b).toContain('id="b-sky-grad"');
+    expect(a).toContain('url(#a-sky-grad)');
+  });
+
+  it("exposes an accessible name when given a label, otherwise hides the decoration", () => {
+    expect(renderSkySvg(base, { label: 'Cebu "now"' })).toMatch(/role="img" aria-label="Cebu &quot;now&quot;"/);
+    expect(renderSkySvg(base)).toMatch(/aria-hidden="true"/);
+  });
+
+  describe("horizon comes from the shared asset assets/sky/horizon.v1.json", () => {
+    it("draws the curved hill path stretched to the panel, filled with the horizon colour", () => {
+      const svg = renderSkySvg(base);
+      const m = svg.match(/<path data-horizon transform="translate\(0 ([\d.]+)\) scale\(([\d.]+) ([\d.]+)\)" d="([^"]+)" fill="([^"]+)"\/>/);
+      expect(m, "horizon path").not.toBeNull();
+      const hillH = horizon.height * 600;
+      expect(Number(m![1])).toBeCloseTo(600 - hillH, 1);
+      expect(Number(m![2])).toBeCloseTo(400 / horizon.box_w, 3);
+      expect(Number(m![3])).toBeCloseTo(hillH / horizon.box_h, 3);
+      expect(m![4]).toBe(horizon.d);
+      expect(m![5]).toBe(base.horizon);
+    });
+
+    it("draws no flat horizon band", () => {
+      const svg = renderSkySvg({ ...base, overlays: ["fog", "rain", "snow"] });
+      const horizonLayer = svg.match(/<g data-layer="horizon">([\s\S]*?)<\/g>/)![1]!;
+      expect(horizonLayer).not.toMatch(/<rect/);
+      expect(svg).not.toMatch(/horizon-fade/);
+    });
+
+    it("is the last layer, after fog, so a low sun sets behind the hill", () => {
+      const svg = renderSkySvg({ ...base, overlays: ["sun", "fog"], sun_x: 0.5, sun_altitude_deg: 2 });
+      expect(svg.lastIndexOf('data-layer="horizon"')).toBeGreaterThan(svg.indexOf('data-layer="fog"'));
+      expect(svg.indexOf('data-layer="sun"')).toBeLessThan(svg.indexOf('data-layer="horizon"'));
+    });
+  });
+
+  describe("clouds come from the shared asset assets/sky/clouds.v1.json", () => {
+    const SKY_AREA = 600 * (1 - horizon.height) + 0.6 * horizon.height * 600;
+    type Item = { shape: string; x: number; y: number; w: number; tone: string; opacity: number };
+    const layouts = clouds.layouts as unknown as Record<string, Item[]>;
+    const shapes = clouds.shapes as unknown as Record<string, { box_w: number; box_h: number; d: string }>;
+    const tones = clouds.tones as unknown as Record<string, { day: number; night: number }>;
+    const towardsWhite = (hex: string, t: number) =>
+      "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) + (255 - parseInt(hex.slice(i, i + 2), 16)) * t).toString(16).padStart(2, "0").toUpperCase()).join("");
+    const cloudPaths = (svg: string) =>
+      [...svg.matchAll(/<g data-layer="clouds-(?:back|front)"[^>]*>([\s\S]*?)<\/g><\/g>/g)].flatMap((m) =>
+        [...m[1]!.matchAll(/<path transform="translate\(([\d.-]+) ([\d.-]+)\) scale\(([\d.]+)\)" d="([^"]+)" fill="([^"]+)" opacity="([\d.]+)"\/>/g)].map((p) => ({
+          x: Number(p[1]), y: Number(p[2]), scale: Number(p[3]), d: p[4]!, fill: p[5]!, opacity: Number(p[6]),
+        })),
+      );
+
+    it("emits no <ellipse> anywhere, even with every overlay on", () => {
+      const all: SkyView = { ...base, sun_x: 0.4, sun_altitude_deg: 30, overlays: ["sun", "moon", "stars", "clouds_light", "clouds_heavy", "rain", "snow", "fog"] };
+      expect(renderSkySvg(all)).not.toMatch(/<ellipse/);
+      expect(renderSkySvg({ ...base, overlays: ["clouds_heavy"] })).not.toMatch(/<ellipse/);
+    });
+
+    for (const kind of ["clouds_light", "clouds_heavy"] as const) {
+      it(`${kind} draws each layout entry's shape in listed order, positioned by the layout`, () => {
+        const sky: SkyView = { ...base, overlays: [kind], sun_altitude_deg: 30 };
+        const drawn = cloudPaths(renderSkySvg(sky));
+        const layout = layouts[kind]!;
+        expect(drawn).toHaveLength(layout.length);
+        layout.forEach((item, i) => {
+          const shape = shapes[item.shape]!;
+          expect(drawn[i]!.d).toBe(shape.d);
+          expect(drawn[i]!.x).toBeCloseTo(item.x * 400, 1);
+          expect(drawn[i]!.y).toBeCloseTo(item.y * SKY_AREA, 1);
+          expect(drawn[i]!.scale).toBeCloseTo((item.w * 400) / shape.box_w, 3);
+          expect(drawn[i]!.opacity).toBe(item.opacity);
+        });
+      });
+
+      it(`${kind} is tinted from gradient[1] towards white, more by day than by night`, () => {
+        const day = cloudPaths(renderSkySvg({ ...base, overlays: [kind], sun_altitude_deg: 30 }));
+        const night = cloudPaths(renderSkySvg({ ...base, overlays: [kind], sun_altitude_deg: -30 }));
+        layouts[kind]!.forEach((item, i) => {
+          expect(day[i]!.fill).toBe(towardsWhite(base.gradient[1], tones[item.tone]!.day));
+          expect(night[i]!.fill).toBe(towardsWhite(base.gradient[1], tones[item.tone]!.night));
+        });
+        expect(day[0]!.fill).not.toBe(night[0]!.fill);
+      });
+
+      it(`${kind} splits back to front across the back and front layers`, () => {
+        const svg = renderSkySvg({ ...base, overlays: [kind] });
+        const counts = [...svg.matchAll(/<g data-layer="clouds-(back|front)"[^>]*>([\s\S]*?)<\/g><\/g>/g)].map((m) => [m[1], (m[2]!.match(/<path/g) ?? []).length]);
+        expect(counts.map(([l]) => l)).toEqual(["back", "front"]);
+        expect(counts.reduce((n, [, c]) => n + (c as number), 0)).toBe(layouts[kind]!.length);
+      });
+    }
+
+    it("drifts by at most 3% of the sky width with 16-22 s loops, only when motion is allowed", () => {
+      const svg = renderSkySvg({ ...base, overlays: ["clouds_heavy"] });
+      const dx = [...svg.matchAll(/--dx: ([\d.]+)px/g)].map((m) => Number(m[1]));
+      const dur = [...svg.matchAll(/--dur: ([\d.]+)s/g)].map((m) => Number(m[1]));
+      expect(dx.length).toBeGreaterThan(0);
+      expect(Math.max(...dx)).toBeLessThanOrEqual(0.03 * 400);
+      for (const d of dur) {
+        expect(d).toBeGreaterThanOrEqual(16);
+        expect(d).toBeLessThanOrEqual(22);
+      }
+    });
+  });
+
+  it("renders real computeSky output without duplicating sky logic", () => {
+    const e = computeSky({ lat: 69.6492, lon: 18.9553, time_utc: "2026-06-21T22:00:00Z", cloud_cover: 10, precip_mm: 0, snowfall_cm: 0, wmo_code: 1 });
+    const svg = renderSkySvg(e);
+    expect(svg).toContain(e.gradient[0]);
+    expect(svg).toContain('data-overlay="sun"');
+  });
+});

@@ -1,0 +1,38 @@
+---
+// Test-only page: renders one sky fixture's `expected` block. It exists only in builds made with
+// PUBLIC_TEST_PAGES=1 (the Playwright web server); production builds generate no /test/* routes.
+import Sky from "../../../components/Sky.astro";
+import type { SkyExpected } from "@meanwhile/sky-model";
+
+interface Fixture {
+  name: string;
+  inputs: { lat: number };
+  expected: SkyExpected;
+}
+
+export function getStaticPaths() {
+  if (import.meta.env.PUBLIC_TEST_PAGES !== "1") return [];
+  const files = import.meta.glob<Fixture>("../../../../../fixtures/sky/*.json", { eager: true, import: "default" });
+  return Object.values(files).map((fixture) => ({ params: { name: fixture.name }, props: { fixture } }));
+}
+
+const { fixture } = Astro.props as { fixture: Fixture };
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{fixture.name}</title>
+    <style>
+      body { margin: 0; background: #000; }
+      .frame { inline-size: 360px; block-size: 560px; }
+    </style>
+  </head>
+  <body>
+    <div class="frame" data-testid="sky-frame" data-fixture={fixture.name}>
+      <Sky sky={fixture.expected} />
+    </div>
+  </body>
+</html>

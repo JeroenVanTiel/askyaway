@@ -1,0 +1,17 @@
+sprint:
+  id: S07
+  status: completed   # in_progress | completed | failed | blocked
+  started_at: 2026-12-06T03:00:00Z
+  completed_at: 2026-12-06T09:00:00Z
+tasks:
+  total: 7
+  completed: 7
+  blocked: 0
+tests:
+  passed: 114
+  failed: 0
+contract_violations: 0
+blocked_items:   # each: {task, reason, needs}
+  - task: T046
+    reason: "Screenshot baselines (web/tests/__screenshots__/win32) were created on this machine; the product owner has not yet signed off the T015 contact sheet. T046 itself is not blocked."
+    needs: "Owner sign-off in docs/qa-checklist.md, then re-approve baselines (npx playwright test sky-fixtures --update-snapshots=all in web/). Linux CI baselines are also needed; CI skips snapshots via WEB_SKIP_SNAPSHOTS until then."

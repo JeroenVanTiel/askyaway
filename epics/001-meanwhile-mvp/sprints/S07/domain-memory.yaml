@@ -1,0 +1,41 @@
+version: "1.0"
+created: 2026-12-06T03:00:00Z
+last_updated: 2026-12-06T03:00:00Z
+goal:
+  original_prompt: "Sprint S07 web of epic 001-meanwhile-mvp"
+  expanded_description: "Astro static site: landing nl/en, /s/<city_id> sky card page, desktop place view with offline city search, SVG sky renderer driven by computeSky."
+  success_criteria:
+    - "Rendered skies match the 12 fixtures (Playwright visual regression)"
+    - "Lighthouse performance >= 90 on / and /s/:id"
+    - "No cookies and no third-party requests"
+    - "WCAG 2.2 AA text contrast on sky backgrounds"
+  constraints:
+    - "Do not modify schemas/** or epics/001-meanwhile-mvp/contracts/**"
+    - "Reuse packages/sky-model and packages/city-search; no duplicated sky logic"
+    - "Strings only from docs/strings, both locales"
+features:
+  - {id: T045, name: "Static site scaffold", status: passing, test_file: web/tests/scaffold.spec.ts, impl_file: web/, priority: 1, dependencies: [], domain: frontend}
+  - {id: T046, name: "Visual regression for the 12 sky fixtures", status: passing, test_file: web/tests/sky-fixtures.spec.ts, impl_file: "", priority: 2, dependencies: [T045], domain: frontend}
+  - {id: T047, name: "Sky renderer component", status: passing, test_file: web/src/lib/sky-svg.test.ts, impl_file: web/src/components/Sky.astro, priority: 3, dependencies: [T046], domain: frontend}
+  - {id: T048, name: "Privacy and performance tests", status: passing, test_file: web/tests/privacy.spec.ts, impl_file: web/lighthouserc.json, priority: 4, dependencies: [T045], domain: frontend}
+  - {id: T049, name: "Landing page nl/en", status: passing, test_file: web/tests/landing.spec.ts, impl_file: "web/src/pages/[locale]/index.astro", priority: 5, dependencies: [T047, T048], domain: frontend}
+  - {id: T050, name: "/s/<city_id> sky card page", status: passing, test_file: web/tests/sky-card.spec.ts, impl_file: "web/src/pages/s/[id].astro", priority: 6, dependencies: [T047, T048], domain: frontend}
+  - {id: T051, name: "Desktop place view with offline city search", status: passing, test_file: web/tests/place.spec.ts, impl_file: "web/src/pages/[locale]/place.astro", priority: 7, dependencies: [T047], domain: frontend}
+log:
+  - {timestamp: 2026-12-06T04:30:00Z, agent: worker, action: completed_feature, feature_id: T047, result: "lib/sky-svg.ts + Sky.astro; 12 unit tests, 15 Playwright tests green; 12 win32 baselines created (pending owner sign-off)"}
+  - {timestamp: 2026-12-06T03:50:00Z, agent: worker, action: tests_written_red, feature_id: T046, result: "sky-fixtures.spec.ts (15 tests) + /test/sky/[name] page; red against stub Sky"}
+  - {timestamp: 2026-12-06T03:30:00Z, agent: worker, action: completed_feature, feature_id: T045, result: "Astro static scaffold, /en/ /nl/, i18n from docs/strings, Playwright (4) + vitest i18n (4) green; CI web job added"}
+  - {timestamp: 2026-12-06T05:00:00Z, agent: worker, action: completed_feature, feature_id: T048, result: "privacy.spec.ts (5 tests), lighthouserc.json (lhci runs on Windows, landing passes >=0.9), scripts/serve.mjs mirrors Pages _redirects for /s/*"}
+  - {timestamp: 2026-12-06T06:00:00Z, agent: worker, action: completed_feature, feature_id: T049, result: "Landing nl/en: hero sky panel from computeSky, store links, privacy copy, axe WCAG 2.2 AA with decidable contrast; 14 landing tests green"}
+  - {timestamp: 2026-12-06T07:00:00Z, agent: worker, action: merged_orchestrator, feature_id: T047, result: "Merged feat/001-meanwhile-mvp (decision 7, shared cloud asset); clouds drawn from assets/sky/clouds.v1.json, no ellipses; 20 sky-svg unit tests; baselines regenerated for 5 changed skies"}
+  - {timestamp: 2026-12-06T08:00:00Z, agent: worker, action: completed_feature, feature_id: T050, result: "/s/<id> static shell (+_redirects rewrite), client fetch, not-found/error views, 404 page, OG fallback PNG; merged calmer cloud asset (2 shapes, 3% drift 16-22s), baselines regenerated"}
+  - {timestamp: 2026-12-06T09:00:00Z, agent: worker, action: completed_feature, feature_id: T051, result: "Place view /{en,nl}/place/: lazy city index (DecompressionStream), offline search, live sky; Vanc test, zero keystroke requests. Curved hill horizon from shared asset. Lighthouse performance 1.00 on / and /s/1717512/ (3 runs each)"}
+tried: {}
+current: {feature_id: null, started_at: null, status: idle}
+tests: {total: 114, passing: 114, failing: 0, skipped: 0, last_run: 2026-12-06T09:00:00Z, command: "npm test (web: 48 of 429); npm run test:e2e -w web (66); npm run lighthouse -w web", coverage: null}
+metadata:
+  workflow_type: sprint
+  parent_epic: 001-meanwhile-mvp
+  sprint_id: S07
+  source: migrated_from_tasks
+  migration_date: 2026-12-06T03:00:00Z

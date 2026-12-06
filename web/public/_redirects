@@ -1,0 +1,2 @@
+# Cloudflare Pages rewrite: every /s/<city_id> is answered by the static sky-card shell.
+/s/*  /s/_/  200
