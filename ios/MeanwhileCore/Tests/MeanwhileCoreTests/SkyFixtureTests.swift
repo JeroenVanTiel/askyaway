@@ -81,6 +81,35 @@ final class SkyFixtureTests: XCTestCase {
         XCTAssertEqual(try Self.loadFixtures().count, 12)
     }
 
+    /// The port should be far tighter than the contract tolerances; this records the actual maxima.
+    func testDeviationsAreFarInsideTolerance() throws {
+        var maxAngle = 0.0, maxPhase = 0.0, maxSunX = 0.0, maxColour = 0, maxEventSeconds = 0.0
+        for fx in try Self.loadFixtures() {
+            let i = fx.inputs
+            let got = try computeSky(SkyInputs(
+                lat: i.lat, lon: i.lon, timeUtc: i.timeUtc, cloudCover: i.cloudCover,
+                precipMm: i.precipMm, snowfallCm: i.snowfallCm, wmoCode: i.wmoCode))
+            let w = fx.expected
+            maxAngle = max(maxAngle, abs(got.sunAltitudeDeg - w.sunAltitudeDeg), abs(got.sunAzimuthDeg - w.sunAzimuthDeg),
+                           abs(got.moonAltitudeDeg - w.moonAltitudeDeg))
+            maxPhase = max(maxPhase, abs(got.moonPhase - w.moonPhase))
+            if let g = got.sunX, let x = w.sunX { maxSunX = max(maxSunX, abs(g - x)) }
+            for (g, x) in zip(got.gradient + [got.horizon], w.gradient + [w.horizon]) {
+                for (a, b) in zip(channels(g), channels(x)) { maxColour = max(maxColour, abs(a - b)) }
+            }
+            for (g, x) in [(got.sunriseUtc, w.sunriseUtc), (got.sunsetUtc, w.sunsetUtc)] {
+                if let g = g, let x = x, let gd = isoDate(g), let xd = isoDate(x) {
+                    maxEventSeconds = max(maxEventSeconds, abs(gd.timeIntervalSince(xd)))
+                }
+            }
+        }
+        print("SKY MAX DEVIATION angle_deg=\(maxAngle) moon_phase=\(maxPhase) sun_x=\(maxSunX) colour_channel=\(maxColour) event_seconds=\(maxEventSeconds)")
+        XCTAssertLessThanOrEqual(maxAngle, 0.0011)
+        XCTAssertLessThanOrEqual(maxPhase, 0.0011)
+        XCTAssertLessThanOrEqual(maxColour, 1)
+        XCTAssertLessThanOrEqual(maxEventSeconds, 1)
+    }
+
     func testSkyModelMatchesEveryFixture() throws {
         for fx in try Self.loadFixtures() {
             let i = fx.inputs
