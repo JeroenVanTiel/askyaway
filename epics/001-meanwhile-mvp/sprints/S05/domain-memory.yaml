@@ -1,6 +1,6 @@
 version: "1.0"
 created: 2026-12-06T02:00:00Z
-last_updated: 2026-12-06T00:51:00Z
+last_updated: 2026-12-06T00:51:55Z
 goal:
   original_prompt: Sprint S05 pipeline-core of epic 001-meanwhile-mvp
   expanded_description: "Cloudflare Worker that builds and serves place files: weather fetch with fallback, sun table, holidays and important days, R2 storage, KV registry and the two public endpoints."
@@ -68,7 +68,7 @@ features:
     domain: backend
   - id: T032
     name: Place-file builder
-    status: untested
+    status: passing
     test_file: pipeline/test/build.test.ts
     impl_file: pipeline/src/build.ts
     priority: 7
@@ -134,17 +134,22 @@ log:
     action: completed_feature
     feature_id: T031
     result: Place-file builder contract tests written (schema, size, sun via sky-model, attribution, abort without write); red confirmed
+  - timestamp: 2026-12-06T00:51:55Z
+    agent: worker
+    action: completed_feature
+    feature_id: T032
+    result: "build.ts: weather+sun+days+attribution, standalone Ajv validator (Workers forbid eval), 24000-byte cap, no write on failure, moments carried over; 336 tests green"
 tried: {}
 current:
   feature_id: null
   started_at: null
   status: idle
 tests:
-  total: 322
-  passing: 322
+  total: 336
+  passing: 336
   failing: 0
   skipped: 0
-  last_run: 2026-12-06T00:51:00Z
+  last_run: 2026-12-06T00:51:55Z
   command: npm test
   coverage: null
 metadata:
