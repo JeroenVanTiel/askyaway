@@ -1,4 +1,4 @@
-import { generateKeyPairSync, createPublicKey, verify } from "node:crypto";
+import { generateKeyPairSync, verify } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -63,7 +63,8 @@ describe("push payload (push-payload.v1)", () => {
   });
 
   it("carries nothing but ids and enums: no moment data, no text", () => {
-    const p = pushPayload("2867714", { ...quake, data: { mag: 6, distance_km: 10 } });
+    const withData: Moment = { ...quake, data: { mag: 6, distance_km: 10 } };
+    const p = pushPayload("2867714", withData);
     expect(JSON.stringify(p)).not.toContain("mag");
   });
 });
@@ -132,7 +133,7 @@ describe("sender", () => {
       iat: 1_800_000_000,
     });
     expect(claims.exp).toBeGreaterThan(claims.iat);
-    expect(verify("RSA-SHA256", Buffer.from(`${h}.${c}`), createPublicKey(publicKey), Buffer.from(s, "base64url"))).toBe(true);
+    expect(verify("RSA-SHA256", Buffer.from(`${h}.${c}`), publicKey, Buffer.from(s, "base64url"))).toBe(true);
   });
 
   it("posts to the project's FCM v1 endpoint with the bearer token", async () => {

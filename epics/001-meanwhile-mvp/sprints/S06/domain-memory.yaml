@@ -1,6 +1,6 @@
 version: "1.0"
 created: 2026-12-06T02:15:00Z
-last_updated: 2026-12-06T01:19:43Z
+last_updated: 2026-12-06T01:19:57Z
 goal:
   original_prompt: Sprint S06 pipeline-moments of epic 001-meanwhile-mvp
   expanded_description: "Moment rules, per-city event log, three cron jobs, FCM topic delivery, GDACS behind a flag and upstream call counters."
@@ -47,8 +47,8 @@ features:
     domain: backend
   - id: T040
     name: FCM HTTP v1 sender
-    status: untested
-    test_file: ""
+    status: passing
+    test_file: "pipeline/test/fcm.test.ts"
     impl_file: pipeline/src/fcm.ts
     priority: 5
     dependencies: [T039]
@@ -106,6 +106,11 @@ progress_log:
     action: completed_feature
     feature_id: T039
     result: "FCM payload and sender tests; red until T040"
+  - timestamp: 2026-12-06T01:19:57Z
+    agent: worker
+    action: completed_feature
+    feature_id: T040
+    result: "FCM v1 sender: RS256 JWT via WebCrypto, token cache, 401 refresh; 16 tests"
 tried: {}
 current:
   feature_id: null
