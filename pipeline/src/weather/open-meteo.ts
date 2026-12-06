@@ -1,3 +1,4 @@
+import { computeOutlook } from "./outlook.ts";
 import { HOURLY_COUNT, round, type Place, type Weather, type WeatherHour } from "./types.ts";
 
 /**
@@ -10,9 +11,12 @@ export function openMeteoUrl(place: Place, apiKey?: string): string {
     latitude: String(place.lat),
     longitude: String(place.lon),
     current: "temperature_2m,weather_code,cloud_cover,precipitation,snowfall,wind_gusts_10m,is_day",
-    hourly: "temperature_2m,weather_code,cloud_cover,precipitation,snowfall",
+    hourly: "temperature_2m,weather_code,cloud_cover,precipitation,snowfall,wind_gusts_10m",
     timezone: "GMT",
-    forecast_days: "3",
+    // 6 days ahead and 1 behind: local days up to day 4 stay complete in any zone, and the last 3
+    // hours of snowfall are available. One call also feeds the moment rules (NFR-004).
+    forecast_days: "6",
+    past_days: "1",
     wind_speed_unit: "kmh",
   });
   if (apiKey) q.set("apikey", apiKey);
@@ -33,7 +37,7 @@ interface OpenMeteoResponse {
   hourly?: Record<string, Array<Num | string>>;
 }
 
-export function parseOpenMeteo(raw: unknown): Weather {
+export function parseOpenMeteo(raw: unknown, place?: Place): Weather {
   const r = raw as OpenMeteoResponse;
   const c = r?.current;
   const h = r?.hourly;
@@ -68,6 +72,20 @@ export function parseOpenMeteo(raw: unknown): Weather {
     });
   }
 
+  const currentGust = round(num(c.wind_gusts_10m as Num, "current.wind_gusts_10m"), 1);
+  const gustCol = Array.isArray(h.wind_gusts_10m) ? (h.wind_gusts_10m as Array<number | null>) : undefined;
+  const outlook = place?.tz
+    ? computeOutlook({
+        times: h.time.map((t) => Date.parse(toIsoUtc(String(t)))),
+        temp: temp.map((v) => (typeof v === "number" ? v : Number.NaN)),
+        snow: snow.map((v) => (typeof v === "number" ? v : 0)),
+        gust: gustCol,
+        nowMs: currentMs,
+        currentGustKmh: currentGust,
+        tz: place.tz,
+      })
+    : undefined;
+
   return {
     source: "open-meteo",
     now: {
@@ -76,9 +94,10 @@ export function parseOpenMeteo(raw: unknown): Weather {
       cloud_cover: Math.round(num(c.cloud_cover as Num, "current.cloud_cover")),
       precip_mm: round(num(c.precipitation as Num, "current.precipitation"), 2),
       snowfall_cm: round(num(c.snowfall as Num, "current.snowfall"), 2),
-      wind_gust_kmh: round(num(c.wind_gusts_10m as Num, "current.wind_gusts_10m"), 1),
+      wind_gust_kmh: currentGust,
       is_day: num(c.is_day as Num, "current.is_day") === 1,
     },
     hourly,
+    ...(outlook ? { outlook } : {}),
   };
 }
