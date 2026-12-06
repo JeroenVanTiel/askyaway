@@ -2,6 +2,7 @@ import type { ScheduledController } from "@cloudflare/workers-types";
 import type { CityMeta } from "../build.ts";
 import type { Env } from "../env.ts";
 import { createFcmSender } from "../fcm.ts";
+import { createMetrics } from "../metrics.ts";
 import { earthquakeWatch } from "./earthquake.ts";
 import { prune } from "./prune.ts";
 import { refreshActiveCities } from "./refresh.ts";
@@ -21,10 +22,20 @@ export interface CronDeps {
 
 /** Cron entry point: runs the job registered for `controller.cron`. Unknown schedules do nothing. */
 export function createScheduled(deps: CronDeps) {
-  const fetcher = deps.fetcher ?? ((input, init) => fetch(input, init));
+  const baseFetcher = deps.fetcher ?? ((input, init) => fetch(input, init));
   const now = deps.now ?? Date.now;
   return async (controller: Pick<ScheduledController, "cron">, env: Env): Promise<void> => {
-    switch (controller.cron) {
+    const metrics = createMetrics(env.REGISTRY, baseFetcher, now());
+    const fetcher = metrics.fetch;
+    try {
+      await run(controller.cron, env, fetcher);
+    } finally {
+      await metrics.flush();
+    }
+  };
+
+  async function run(cron: string, env: Env, fetcher: typeof fetch): Promise<void> {
+    switch (cron) {
       case CRON.refresh_active_cities:
         await refreshActiveCities(env, now());
         break;
@@ -38,5 +49,5 @@ export function createScheduled(deps: CronDeps) {
         await prune(env, now());
         break;
     }
-  };
+  }
 }

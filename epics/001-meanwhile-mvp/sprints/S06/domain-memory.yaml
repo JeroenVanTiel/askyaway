@@ -1,6 +1,6 @@
 version: "1.0"
 created: 2026-12-06T02:15:00Z
-last_updated: 2026-12-06T01:25:57Z
+last_updated: 2026-12-06T01:27:45Z
 goal:
   original_prompt: Sprint S06 pipeline-moments of epic 001-meanwhile-mvp
   expanded_description: "Moment rules, per-city event log, three cron jobs, FCM topic delivery, GDACS behind a flag and upstream call counters."
@@ -71,8 +71,8 @@ features:
     domain: backend
   - id: T043
     name: Upstream call counters in /v1/health
-    status: untested
-    test_file: ""
+    status: passing
+    test_file: "pipeline/test/metrics.test.ts"
     impl_file: pipeline/src/metrics.ts
     priority: 8
     dependencies: [T041]
@@ -121,6 +121,11 @@ progress_log:
     action: completed_feature
     feature_id: T041
     result: "refresh fan-out, earthquake_watch, prune, scheduled dispatch, processCity with moments+FCM; wrangler crons; 559 tests total"
+  - timestamp: 2026-12-06T01:27:45Z
+    agent: worker
+    action: completed_feature
+    feature_id: T043
+    result: "Per-upstream daily KV aggregate, wrapped fetch in routes, queue and cron, upstream_calls_today in /v1/health"
 tried: {}
 current:
   feature_id: null
