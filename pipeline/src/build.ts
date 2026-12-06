@@ -52,7 +52,7 @@ export interface BuildDeps {
   fetcher: typeof fetch;
   /** Holiday cache (see days.ts). */
   kv: Pick<KVNamespace, "get" | "put">;
-  places: Pick<R2Bucket, "get" | "put">;
+  places: Pick<R2Bucket, "get" | "head" | "put">;
   openMeteoKey?: string;
   metUserAgent?: string;
   table?: ImportantDaysTable;
@@ -152,6 +152,9 @@ async function existingMoments(places: BuildDeps["places"], cityId: string): Pro
  */
 export async function buildAndStore(deps: BuildDeps, city: CityMeta, nowMs: number, moments?: Moment[]): Promise<PlaceFile> {
   const { file, body } = await buildPlaceFile(deps, city, nowMs, moments ?? (await existingMoments(deps.places, city.id)));
-  await deps.places.put(placeKey(city.id), body, { httpMetadata: { contentType: "application/json" } });
+  await deps.places.put(placeKey(city.id), body, {
+    httpMetadata: { contentType: "application/json" },
+    customMetadata: { generated_at: file.generated_at },
+  });
   return file;
 }

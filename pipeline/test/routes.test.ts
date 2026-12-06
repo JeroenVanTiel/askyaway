@@ -249,12 +249,12 @@ describe("GET /v1/health", () => {
     const empty = await call("/v1/health");
     expect(empty.status).toBe(200);
     expect(empty.headers.get("cache-control")).toBe("no-store");
-    const e = await empty.json();
+    const e = (await empty.json()) as Record<string, unknown>;
     expect(validateHealth(e), JSON.stringify(validateHealth.errors)).toBe(true);
     expect(e).toMatchObject({ active_cities_7d: 0, place_files: 0 });
 
     await call(`/v1/places/${MUNICH.id}.json`);
-    const h = await (await call("/v1/health")).json();
+    const h = (await (await call("/v1/health")).json()) as Record<string, unknown>;
     expect(validateHealth(h)).toBe(true);
     expect(h).toMatchObject({ active_cities_7d: 1, place_files: 1 });
     expect(typeof h.version).toBe("string");
@@ -266,14 +266,14 @@ describe("GET /v1/health", () => {
     await put("1", "2026-12-06");
     await put("2", "2026-11-30"); // 6 days ago: active
     await put("3", "2026-11-29"); // 7 days ago: not active
-    const h = await (await call("/v1/health")).json();
+    const h = (await (await call("/v1/health")).json()) as Record<string, unknown>;
     expect(h.active_cities_7d).toBe(2);
   });
 
   it("reports the deployed version from BUILD_VERSION", async () => {
     const { router } = setup();
     const res = await router.fetch(new Request("https://data.example.invalid/v1/health"), { ...b.env, BUILD_VERSION: "abc1234" });
-    expect((await res.json()).version).toBe("abc1234");
+    expect(((await res.json()) as { version: string }).version).toBe("abc1234");
   });
 });
 
