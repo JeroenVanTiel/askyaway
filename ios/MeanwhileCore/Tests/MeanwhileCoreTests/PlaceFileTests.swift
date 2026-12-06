@@ -94,6 +94,19 @@ final class PlaceFileTests: XCTestCase {
         }
     }
 
+    func testMomentDataKeepsNumbersAndBooleansApart() throws {
+        let json = #"{"a":1,"b":0,"c":true,"d":0.4,"e":"x","f":null,"g":[1,false]}"#
+        let v = try JSONDecoder().decode([String: JSONValue].self, from: Data(json.utf8))
+        XCTAssertEqual(v["a"], .number(1))
+        XCTAssertEqual(v["b"], .number(0))
+        XCTAssertEqual(v["c"], .bool(true))
+        XCTAssertEqual(v["d"], .number(0.4))
+        XCTAssertEqual(v["f"], .null)
+        XCTAssertEqual(v["g"], .array([.number(1), .bool(false)]))
+        let krakow = try decodeSample("krakow")
+        XCTAssertEqual(krakow.moments.first?.data?["snowfall_cm"], .number(0.4))
+    }
+
     func testInvalidGeneratedAtFailsDecoding() throws {
         var json = try XCTUnwrap(String(data: sample("cebu"), encoding: .utf8))
         json = json.replacingOccurrences(of: "\"generated_at\": \"2026-11-29T15:00:00Z\"", with: "\"generated_at\": \"yesterday\"")
