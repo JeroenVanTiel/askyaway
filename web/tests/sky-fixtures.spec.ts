@@ -11,6 +11,7 @@ interface Fixture {
   name: string;
   expected: {
     moon_phase: number;
+    moon_x: number | null;
     gradient: string[];
     horizon: string;
     overlays: string[];
@@ -76,6 +77,7 @@ test.describe("renders each fixture's expected output", () => {
       const moon = svg.locator('[data-layer="moon"]');
       if (expected.overlays.includes("moon")) {
         expect(Number(await moon.getAttribute("data-phase"))).toBeCloseTo(expected.moon_phase, 3);
+        expect(Number(await moon.getAttribute("data-x"))).toBeCloseTo(expected.moon_x!, 3);
       } else {
         await expect(moon).toHaveCount(0);
       }
