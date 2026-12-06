@@ -17,7 +17,7 @@ features:
   - {id: T009, name: "Implement NOAA solar position and sun events", status: passing, test_file: packages/sky-model/test/sun.test.ts, impl_file: packages/sky-model/src/sun.ts, priority: 3, dependencies: [T008], domain: backend}
   - {id: T010, name: "Moon altitude and phase tests", status: passing, test_file: packages/sky-model/test/moon.test.ts, impl_file: "", priority: 4, dependencies: [T007], domain: backend}
   - {id: T011, name: "Implement moon position and phase", status: passing, test_file: packages/sky-model/test/moon.test.ts, impl_file: packages/sky-model/src/moon.ts, priority: 5, dependencies: [T010], domain: backend}
-  - {id: T012, name: "Gradient and modifier table tests", status: untested, test_file: packages/sky-model/test/sky.test.ts, impl_file: "", priority: 6, dependencies: [T007], domain: backend}
+  - {id: T012, name: "Gradient and modifier table tests", status: failing, test_file: packages/sky-model/test/sky.test.ts, impl_file: "", priority: 6, dependencies: [T007], domain: backend}
   - {id: T013, name: "Implement OKLab gradient engine and modifiers", status: untested, test_file: packages/sky-model/test/sky.test.ts, impl_file: packages/sky-model/src/sky.ts, priority: 7, dependencies: [T009, T011, T012], domain: backend}
   - {id: T014, name: "Fixture generator for the 12 required cases", status: untested, test_file: tools/gen-sky-fixtures.test.ts, impl_file: tools/gen-sky-fixtures.ts, priority: 8, dependencies: [T013], domain: general}
   - {id: T015, name: "Visual review contact sheet", status: untested, test_file: "", impl_file: tools/render-contact-sheet.ts, priority: 9, dependencies: [T014], domain: general}
