@@ -33,13 +33,13 @@ gates:
     status: pending
 sprints:
   total: 15
-  completed: 1
+  completed: 4
   failed: 0
   items:
     - { id: S01, name: contracts-and-scaffold, layer: 1, status: completed }
-    - { id: S02, name: sky-model-reference, layer: 2, status: pending }
-    - { id: S03, name: city-index, layer: 2, status: pending }
-    - { id: S04, name: important-days, layer: 2, status: pending }
+    - { id: S02, name: sky-model-reference, layer: 2, status: completed }
+    - { id: S03, name: city-index, layer: 2, status: completed }
+    - { id: S04, name: important-days, layer: 2, status: completed }
     - { id: S05, name: pipeline-core, layer: 3, status: pending }
     - { id: S06, name: pipeline-moments, layer: 4, status: pending }
     - { id: S07, name: web, layer: 3, status: pending }
@@ -53,7 +53,7 @@ sprints:
     - { id: S14, name: android-parity, layer: 9, status: pending }
 layers:
   total: 9
-  completed: 0
+  completed: 2
 tasks:
   total: 102
 last_updated: 2026-12-06T00:00:00Z
