@@ -21,7 +21,7 @@ export default defineConfig({
   },
   // The test build adds the /test/* pages (fixture rendering); the production build does not.
   webServer: {
-    command: `npm run build:test && npm run preview -- --host 127.0.0.1 --port ${PORT}`,
+    command: `npm run build:test && node scripts/serve.mjs --host 127.0.0.1 --port ${PORT}`,
     url: `http://127.0.0.1:${PORT}/en/`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
