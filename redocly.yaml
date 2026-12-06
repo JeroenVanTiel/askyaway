@@ -1,0 +1,8 @@
+# Lint config for schemas/pipeline-v1.yaml (a locked contract, byte-identical to the epic copy).
+# The contract cannot be edited, so rules that do not fit a public, read-only CDN API are off.
+extends:
+  - recommended
+rules:
+  security-defined: off       # public read-only API, no auth by design (spec: no accounts)
+  operation-4xx-response: off # /v1/health is a liveness probe with a single 200
+  info-license: off           # private project, no license field

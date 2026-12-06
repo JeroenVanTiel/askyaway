@@ -30,6 +30,28 @@ export function validateSchemas(root: string): ValidationResult {
   addFormats(ajv);
 
   const schemaFiles = listJson(schemaDir, ".schema.json");
+
+  // Contracts use `x-*` annotation keywords (e.g. x-search, x-fcm); register them so strict mode
+  // still rejects genuine typos.
+  const extKeywords = new Set<string>();
+  const collect = (node: unknown): void => {
+    if (Array.isArray(node)) return node.forEach(collect);
+    if (node && typeof node === "object") {
+      for (const [k, v] of Object.entries(node)) {
+        if (k.startsWith("x-")) extKeywords.add(k);
+        collect(v);
+      }
+    }
+  };
+  for (const file of schemaFiles) {
+    try {
+      collect(JSON.parse(readFileSync(join(schemaDir, file), "utf8")));
+    } catch {
+      // reported when the schema is added below
+    }
+  }
+  for (const keyword of extKeywords) ajv.addKeyword({ keyword });
+
   if (schemaFiles.length === 0) errors.push(`no *.schema.json files found in ${schemaDir}`);
 
   let compiled = 0;
