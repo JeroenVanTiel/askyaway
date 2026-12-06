@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { DATA_HOST, mockPlaceFiles, trackRequestHosts } from "./helpers.ts";
 
 // Pages checked. Later sprint tasks add their routes here (sky card, place view).
-const PAGES = ["/", "/en/", "/nl/", "/s/1717512/", "/s/999999999/", "/nope/"];
+const PAGES = ["/", "/en/", "/nl/", "/s/1717512/", "/s/999999999/", "/nope/", "/en/place/", "/nl/place/"];
 
 test.describe("no cookies and no third-party requests", () => {
   for (const path of PAGES) {

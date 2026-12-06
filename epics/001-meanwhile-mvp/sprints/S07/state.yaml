@@ -1,14 +1,14 @@
 sprint:
   id: S07
-  status: in_progress   # in_progress | completed | failed | blocked
+  status: completed   # in_progress | completed | failed | blocked
   started_at: 2026-12-06T03:00:00Z
-  completed_at: null
+  completed_at: 2026-12-06T09:00:00Z
 tasks:
   total: 7
-  completed: 6
+  completed: 7
   blocked: 0
 tests:
-  passed: 61
+  passed: 114
   failed: 0
 contract_violations: 0
 blocked_items:   # each: {task, reason, needs}

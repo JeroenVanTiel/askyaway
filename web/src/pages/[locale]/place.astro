@@ -1,0 +1,236 @@
+---
+// Desktop place view: search any city offline, then see its live sky. The city index is only
+// downloaded when the search is first used, and searching never sends a request (REQ-PLC-002).
+import Base from "../../layouts/Base.astro";
+import { LOCALES, t, type Locale } from "../../lib/i18n.ts";
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale } }));
+}
+
+const locale = Astro.params.locale as Locale;
+---
+
+<Base
+  locale={locale}
+  title={`${t(locale, "web.place.title")} - ${t(locale, "web.brand")}`}
+  alternates={LOCALES.map((l): [Locale, string] => [l, `/${l}/place/`])}
+  canonical={`/${locale}/place/`}
+>
+  <header class="top">
+    <a class="brand" href={`/${locale}/`}>{t(locale, "web.brand")}</a>
+  </header>
+  <main>
+    <section class="search">
+      <h1>{t(locale, "web.place.title")}</h1>
+      <label for="city-search">{t(locale, "web.place.search_label")}</label>
+      <input id="city-search" type="search" autocomplete="off" spellcheck="false" placeholder={t(locale, "web.place.search_placeholder")} aria-describedby="privacy-note" />
+      <p id="privacy-note" class="note">{t(locale, "web.place.privacy_note")}</p>
+      <p class="status" role="status" aria-live="polite" data-testid="place-status"></p>
+      <ul class="results" data-results></ul>
+    </section>
+
+    <section class="result" data-result hidden>
+      <div class="sky" data-testid="card-sky"></div>
+      <div class="panel">
+        <h2 data-testid="card-city"></h2>
+        <p class="region" data-testid="card-region"></p>
+        <p class="time" data-testid="card-time"></p>
+        <p data-testid="card-summary"></p>
+        <p data-testid="card-temp"></p>
+        <p data-testid="card-error" hidden></p>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import { createCitySearch, type CityResult } from "@meanwhile/city-search";
+  import { catalogue, format, isLocale } from "../../lib/i18n.ts";
+  import { loadCityIndex } from "../../lib/city-index.ts";
+  import { renderSkySvg } from "../../lib/sky-svg.ts";
+  import { cardView, formatLocalTime, loadPlace, type PlaceFile } from "../../lib/place.ts";
+
+  const lang = document.documentElement.lang;
+  const locale = isLocale(lang) ? lang : "en";
+  const strings = catalogue(locale);
+  const $ = (sel: string) => document.querySelector<HTMLElement>(sel)!;
+  const tid = (id: string) => $(`[data-testid="${id}"]`);
+  const input = $("#city-search") as HTMLInputElement;
+  const status = tid("place-status");
+  const list = $("[data-results]");
+
+  let search: ReturnType<typeof createCitySearch> | null = null;
+  let loading: Promise<void> | null = null;
+
+  // The index is fetched once, the first time the search gets focus or input.
+  function ensureIndex(): Promise<void> {
+    loading ??= (async () => {
+      status.textContent = strings["web.place.loading_index"]!;
+      try {
+        search = createCitySearch(await loadCityIndex());
+        status.textContent = "";
+      } catch {
+        status.textContent = strings["web.place.index_error"]!;
+      }
+    })();
+    return loading;
+  }
+
+  function runSearch() {
+    if (!search) return;
+    const results = search(input.value);
+    list.replaceChildren(...results.map(resultItem));
+    status.textContent = input.value.trim() !== "" && results.length === 0 ? strings["web.place.no_results"]! : "";
+  }
+
+  function resultItem(city: CityResult): HTMLElement {
+    const li = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.cityId = String(city.id);
+    const name = Object.assign(document.createElement("strong"), { textContent: city.name });
+    const region = Object.assign(document.createElement("span"), { textContent: [city.admin1, city.country].filter(Boolean).join(", ") });
+    const time = document.createElement("time");
+    time.textContent = formatLocalTime(new Date(), city.tz, locale);
+    button.append(name, region, time);
+    button.addEventListener("click", () => void choose(city));
+    li.append(button);
+    return li;
+  }
+
+  let timer: number | undefined;
+
+  async function choose(city: CityResult) {
+    clearInterval(timer);
+    const result = $("[data-result]");
+    const error = tid("card-error");
+    result.hidden = false;
+    error.hidden = true;
+    const loaded = await loadPlace((url) => fetch(url), String(city.id));
+    if (loaded.status !== "ok") {
+      tid("card-sky").replaceChildren();
+      tid("card-city").textContent = city.name;
+      for (const id of ["card-region", "card-time", "card-summary", "card-temp"]) tid(id).textContent = "";
+      error.textContent = strings["web.card.error"]!;
+      error.hidden = false;
+      return;
+    }
+    const draw = (place: PlaceFile) => {
+      const view = cardView(place, new Date(), locale, strings);
+      tid("card-sky").innerHTML = renderSkySvg(view.sky, { id: "place", label: view.label });
+      tid("card-city").textContent = view.city;
+      tid("card-region").textContent = view.region;
+      tid("card-time").textContent = format(strings["web.card.local_time"]!, { time: view.time });
+      tid("card-summary").textContent = view.summary;
+      tid("card-temp").textContent = view.temp;
+    };
+    draw(loaded.place);
+    timer = window.setInterval(() => draw(loaded.place), 60_000);
+  }
+
+  input.addEventListener("focus", () => void ensureIndex());
+  input.addEventListener("input", () => void ensureIndex().then(runSearch));
+</script>
+
+<style>
+  .top {
+    padding: var(--space-2) var(--space-3);
+  }
+  .brand {
+    color: var(--text-strong);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  main {
+    display: grid;
+    gap: var(--space-4);
+    max-inline-size: 64rem;
+    margin-inline: auto;
+    padding: var(--space-3);
+  }
+  @media (min-width: 48rem) {
+    main {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      align-items: start;
+    }
+  }
+  h1 {
+    margin-block-end: var(--space-3);
+    font-size: 2rem;
+  }
+  label {
+    display: block;
+    margin-block-end: var(--space-1);
+    font-weight: 600;
+  }
+  input {
+    inline-size: 100%;
+    padding: var(--space-2);
+    border: 2px solid var(--text-muted);
+    border-radius: var(--radius);
+    background: var(--surface-1);
+    color: var(--text-strong);
+    font: inherit;
+  }
+  .note,
+  .status,
+  .region {
+    color: var(--text-muted);
+  }
+  .note,
+  .status {
+    margin-block-start: var(--space-1);
+  }
+  .results {
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .results button {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    inline-size: 100%;
+    padding: var(--space-2);
+    border: 0;
+    border-block-end: 1px solid var(--surface-1);
+    background: transparent;
+    color: var(--text-strong);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .results button:hover {
+    background: var(--surface-1);
+  }
+  .results span {
+    grid-column: 1;
+    color: var(--text-muted);
+  }
+  .results time {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    font-size: 1.25rem;
+  }
+  .result[hidden] {
+    display: none;
+  }
+  .sky {
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--surface-1);
+  }
+  .panel {
+    margin-block-start: var(--space-2);
+    padding: var(--space-3);
+    border-radius: var(--radius);
+    background: var(--surface-1);
+  }
+  .time {
+    margin-block: var(--space-1);
+    font-size: 1.75rem;
+    font-weight: 300;
+  }
+</style>

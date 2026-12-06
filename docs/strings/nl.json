@@ -113,6 +113,13 @@
   "web.card.error": "De lucht kon nu niet worden geladen. Probeer het later opnieuw.",
   "web.notfound.title": "We konden die plek niet vinden",
   "web.notfound.body": "Controleer de link, of zoek een stad op het web.",
+  "web.place.title": "Zoek een stad",
+  "web.place.search_label": "Stad",
+  "web.place.search_placeholder": "Begin met typen, bijvoorbeeld Vancouver",
+  "web.place.privacy_note": "Het zoeken gebeurt op dit apparaat. Er wordt niets verstuurd terwijl je typt.",
+  "web.place.loading_index": "De stadslijst wordt geladen...",
+  "web.place.index_error": "De stadslijst kon niet worden geladen. Laad de pagina opnieuw.",
+  "web.place.no_results": "Geen stad gevonden voor deze zoekopdracht.",
   "web.error404.title": "Deze pagina bestaat niet",
   "web.error404.body": "Ga terug naar de startpagina om je weg te vinden."
 }
