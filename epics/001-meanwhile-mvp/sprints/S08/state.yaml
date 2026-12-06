@@ -1,0 +1,14 @@
+sprint:
+  id: S08
+  status: in_progress   # in_progress | completed | failed | blocked
+  started_at: 2026-12-06T02:00:00Z
+  completed_at: null
+tasks:
+  total: 7
+  completed: 1
+  blocked: 0
+tests:
+  passed: 2
+  failed: 0
+contract_violations: 0
+blocked_items: []   # each: {task, reason, needs}

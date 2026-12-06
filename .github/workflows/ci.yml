@@ -24,3 +24,22 @@ jobs:
       - name: Dependency audit (non-blocking)
         run: npm audit --audit-level=high
         continue-on-error: true
+
+  swift-core:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: compnerd/gha-setup-swift@main
+        with:
+          branch: swift-6.1-release
+          tag: 6.1-RELEASE
+      - run: npm ci
+      - name: Decompress the city index for the Swift tests
+        run: npm run city-index:raw
+      - name: swift test
+        working-directory: ios/MeanwhileCore
+        run: swift test
