@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "push-payload.v1",
+  "title": "FCM topic data message for a new moment (REQ-MOM-002)",
+  "description": "Sent as an FCM data-only message to topic city_<city_id>. Contains no text and no user data; clients build the notification locally. All values are strings because FCM data payloads are string maps.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "city_id", "moment_id", "type", "severity"],
+  "properties": {
+    "v": { "const": "1" },
+    "city_id": { "type": "string", "pattern": "^[0-9]+$" },
+    "moment_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "type": { "enum": ["first_snow", "heat_wave", "cold_snap", "storm", "earthquake", "hazard_alert", "holiday_tomorrow"] },
+    "severity": { "enum": ["normal", "severe"] }
+  },
+  "x-fcm": {
+    "topic": "city_<city_id>",
+    "message_kind": "data-only",
+    "android_priority": "high when severity=severe, else normal",
+    "apns": "content-available=1; client shows the local notification"
+  }
+}

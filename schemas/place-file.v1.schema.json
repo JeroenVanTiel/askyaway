@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "place-file.v1",
+  "type": "object",
+  "required": ["v", "city", "generated_at", "now", "hourly", "sun", "days", "moments"],
+  "properties": {
+    "v": { "const": 1 },
+    "city": {
+      "type": "object",
+      "required": ["id", "name", "country", "lat", "lon", "tz"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[0-9]+$" },
+        "name": { "type": "string" },
+        "country": { "type": "string", "pattern": "^[A-Z]{2}$" },
+        "admin1": { "type": "string" },
+        "lat": { "type": "number" },
+        "lon": { "type": "number" },
+        "tz": { "type": "string" }
+      }
+    },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "source": { "enum": ["open-meteo", "met-norway"] },
+    "now": {
+      "type": "object",
+      "required": ["temp_c", "wmo_code", "cloud_cover", "is_day", "summary_key"],
+      "properties": {
+        "temp_c": { "type": "number" },
+        "wmo_code": { "type": "integer" },
+        "cloud_cover": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "precip_mm": { "type": "number" },
+        "snowfall_cm": { "type": "number" },
+        "wind_gust_kmh": { "type": "number" },
+        "is_day": { "type": "boolean" },
+        "summary_key": { "type": "string", "description": "Localisation key, e.g. wx.rain.light.night" }
+      }
+    },
+    "hourly": {
+      "type": "array",
+      "minItems": 48,
+      "items": {
+        "type": "object",
+        "required": ["t", "temp_c", "wmo_code", "cloud_cover", "precip_mm"],
+        "properties": {
+          "t": { "type": "string", "format": "date-time" },
+          "temp_c": { "type": "number" },
+          "wmo_code": { "type": "integer" },
+          "cloud_cover": { "type": "integer" },
+          "precip_mm": { "type": "number" },
+          "snowfall_cm": { "type": "number" }
+        }
+      }
+    },
+    "sun": {
+      "type": "array",
+      "description": "Next 3 local days",
+      "items": {
+        "type": "object",
+        "required": ["date", "sunrise", "sunset"],
+        "properties": {
+          "date": { "type": "string", "format": "date" },
+          "sunrise": { "type": ["string", "null"], "format": "date-time" },
+          "sunset": { "type": ["string", "null"], "format": "date-time" },
+          "polar": { "enum": ["day", "night", null] }
+        }
+      }
+    },
+    "days": {
+      "type": "array",
+      "description": "Holidays and important days in the next 60 days",
+      "items": {
+        "type": "object",
+        "required": ["date", "kind", "name_key"],
+        "properties": {
+          "date": { "type": "string", "format": "date" },
+          "kind": { "enum": ["public_holiday", "important_day"] },
+          "name_key": { "type": "string" },
+          "name_local": { "type": "string" },
+          "name_en": { "type": "string" }
+        }
+      }
+    },
+    "moments": {
+      "type": "array",
+      "description": "Moments in the last 7 days, newest first",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "severity", "at"],
+        "properties": {
+          "id": { "type": "string" },
+          "type": { "enum": ["first_snow", "heat_wave", "cold_snap", "storm", "earthquake", "hazard_alert", "holiday_tomorrow"] },
+          "severity": { "enum": ["normal", "severe"] },
+          "at": { "type": "string", "format": "date-time" },
+          "data": { "type": "object" }
+        }
+      }
+    },
+    "attribution": { "type": "array", "items": { "type": "string" } }
+  }
+}

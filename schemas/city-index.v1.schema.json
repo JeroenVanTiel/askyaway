@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "city-index.v1",
+  "title": "On-device city search index (REQ-PLC-002, DS-CITY)",
+  "description": "Built from GeoNames cities1000 by /tools/city-index. Bundled with the iOS and Android apps and served as a static asset to the web. Columnar rows keep it small; lookup tables dedupe time zones and admin regions. Search runs fully on the client.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "generated_at", "attribution", "tz", "admin1", "cities"],
+  "properties": {
+    "v": { "const": 1 },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "attribution": { "const": "GeoNames (CC BY 4.0)" },
+    "tz": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "IANA time zone names, referenced by index"
+    },
+    "admin1": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Admin region display names (e.g. 'Washington', 'British Columbia'), referenced by index"
+    },
+    "cities": {
+      "type": "array",
+      "description": "Sorted by population descending, which is the tie-break order for search ranking",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          { "type": "integer", "description": "0: GeoNames id" },
+          { "type": "string", "description": "1: display name (UTF-8)" },
+          { "type": "string", "description": "2: search key: ASCII-folded, lower-case name plus '|' separated selected alternate names" },
+          { "type": "string", "pattern": "^[A-Z]{2}$", "description": "3: ISO country code" },
+          { "type": ["integer", "null"], "description": "4: index into admin1, null if unknown" },
+          { "type": "number", "description": "5: lat, 4 decimals" },
+          { "type": "number", "description": "6: lon, 4 decimals" },
+          { "type": "integer", "description": "7: index into tz" },
+          { "type": "integer", "description": "8: population" }
+        ],
+        "items": false,
+        "minItems": 9
+      }
+    }
+  },
+  "x-search": {
+    "algorithm": "Prefix match on any '|' segment of the search key after ASCII-folding and lower-casing the query; rank exact-name-prefix before alternate-name-prefix, then population descending.",
+    "golden_test": "Query 'Vanc' offline returns Vancouver CA (6173331) then Vancouver US-WA (5814616) as the top two."
+  }
+}
