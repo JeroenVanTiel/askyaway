@@ -7,6 +7,7 @@
 // Motion: slow seamless loops (clouds 12-22 s, snow 7-12 s, rain about 1.6 s, sun halo about 6 s),
 // transform and opacity only, and none at all when the OS asks for reduced motion.
 import type { SkyExpected } from "@meanwhile/sky-model";
+import cloudAsset from "../../../assets/sky/clouds.v1.json";
 
 /** The part of `computeSky` output the renderer reads. */
 export type SkyView = Pick<
@@ -42,11 +43,18 @@ const n = (v: number): string => String(Math.round(v * 100) / 100);
 const n4 = (v: number): string => String(Math.round(v * 1e4) / 1e4);
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** Cloud tints follow how bright the sky is, so clouds do not glow white at night. */
-function cloudTints(sunAltitude: number, heavy: boolean): { back: string; front: string } {
-  if (sunAltitude > 0) return heavy ? { back: "#DCE2EB", front: "#B7C0CD" } : { back: "#FFFFFF", front: "#F4F7FB" };
-  if (sunAltitude > -12) return heavy ? { back: "#A3ABBF", front: "#848DA3" } : { back: "#CBD0DE", front: "#B4BBCD" };
-  return heavy ? { back: "#69728A", front: "#556079" } : { back: "#8892AB", front: "#737E98" };
+// Cloud shapes, layouts and tones are shared with iOS and Android (assets/sky/clouds.v1.json).
+interface CloudAsset {
+  shapes: Record<string, { box_w: number; box_h: number; d: string }>;
+  layouts: Record<"clouds_light" | "clouds_heavy", Array<{ shape: string; x: number; y: number; w: number; tone: string; opacity: number }>>;
+  tones: Record<string, { day: number; night: number }>;
+}
+const CLOUDS = cloudAsset as unknown as CloudAsset;
+
+/** Mixes a #RRGGBB colour towards white by t (0..1) in sRGB, as the asset's `tones` note describes. */
+function towardsWhite(hex: string, t: number): string {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return "#" + c.map((v) => Math.round(v + (255 - v) * t).toString(16).padStart(2, "0").toUpperCase()).join("");
 }
 
 const CSS = `
@@ -78,30 +86,30 @@ function stars(rand: () => number, id: string): string {
   return `<g data-layer="stars" data-overlay="stars" id="${id}-stars">${groups.join("")}</g>`;
 }
 
-function cloudLayer(rand: () => number, id: string, kind: "clouds_light" | "clouds_heavy", depth: "back" | "front", sunAlt: number): string {
-  const heavy = kind === "clouds_heavy";
-  const count = heavy ? (depth === "back" ? 4 : 3) : depth === "back" ? 2 : 1;
-  const grad = `url(#${id}-cloud-${depth})`;
-  const base = heavy ? (depth === "back" ? 0.55 : 0.7) : depth === "back" ? 0.38 : 0.45;
-  const clouds: string[] = [];
-  for (let i = 0; i < count; i++) {
-    const w = (heavy ? 150 : 100) + rand() * 70 + (depth === "front" ? 30 : 0);
-    const cx = ((i + 0.5) / count) * W + (rand() - 0.5) * 60;
-    const cy = 90 + rand() * (heavy ? 240 : 190) + (depth === "front" ? 40 : 0);
-    const dur = 12 + Math.round(rand() * 10); // 12-22 s
-    const dx = 14 + Math.round(rand() * 22);
-    const puffs = [
-      [0, 0, 1, 0.34],
-      [-0.42, 0.06, 0.62, 0.3],
-      [0.4, 0.05, 0.66, 0.3],
-      [0.1, -0.12, 0.55, 0.28],
-    ]
-      .map(([ox, oy, sw, sh]) => `<ellipse cx="${n(cx + w * ox!)}" cy="${n(cy + w * oy!)}" rx="${n(w * sw! * 0.5)}" ry="${n(w * sh! * 0.5)}"/>`)
-      .join("");
-    clouds.push(`<g class="mw-drift" style="--dur: ${dur}s;--dx: ${dx}px" fill="${grad}" opacity="${n(base)}">${puffs}</g>`);
+function cloudLayer(kind: "clouds_light" | "clouds_heavy", depth: "back" | "front", gradientMid: string, sunAlt: number): string {
+  // The asset lists clouds back to front: the first half is drawn in the back layer, the rest in
+  // the front layer.
+  const layout = CLOUDS.layouts[kind];
+  const split = Math.ceil(layout.length / 2);
+  const [from, to] = depth === "back" ? [0, split] : [split, layout.length];
+  const paths: string[] = [];
+  for (let i = from!; i < to!; i++) {
+    const item = layout[i]!;
+    const shape = CLOUDS.shapes[item.shape]!;
+    const tone = CLOUDS.tones[item.tone]!;
+    const scale = (item.w * W) / shape.box_w;
+    const fill = towardsWhite(gradientMid, sunAlt > 0 ? tone.day : tone.night);
+    // Drift (asset `motion`): up to 4% of the sky width, 12-22 s, alternating direction, back slower.
+    const dur = depth === "back" ? 18 + (i % 3) * 2 : 12 + (i % 3) * 2;
+    const reverse = i % 2 === 1 ? ";animation-direction:alternate-reverse" : "";
+    paths.push(
+      `<g class="mw-drift" style="--dur: ${dur}s;--dx: ${0.04 * W}px${reverse}">` +
+        `<path transform="translate(${n(item.x * W)} ${n(item.y * HORIZON_Y)}) scale(${n4(scale)})" d="${shape.d}" fill="${fill}" opacity="${item.opacity}"/></g>`,
+    );
   }
-  return `<g data-layer="clouds-${depth}" data-overlay="${kind}">${clouds.join("")}</g>`;
+  return `<g data-layer="clouds-${depth}" data-overlay="${kind}">${paths.join("")}</g>`;
 }
+
 
 /** A vertical tile of streaks, repeated and slid by exactly one tile height for a seamless loop. */
 function fallingTile(rand: () => number, id: string, name: string, opts: { count: number; tile: number; dur: number; draw: (x: number, y: number, r: () => number) => string; layer: string; overlay: string }): string {
@@ -133,9 +141,9 @@ export function renderSkySvg(sky: SkyView, options: SkyOptions = {}): string {
   const [top, mid, low] = sky.gradient;
   const parts: string[] = [];
 
-  // Light clouds and heavy clouds get one tint pair per sky.
-  const heavy = has("clouds_heavy");
-  const tints = cloudTints(sunAlt, heavy);
+  // Fog uses the same tone family as the clouds so it follows day and night.
+  const fogTone = CLOUDS.tones["bright"]!;
+  const fogTint = towardsWhite(mid!, sunAlt > 0 ? fogTone.day : fogTone.night);
 
   parts.push(
     `<defs>` +
@@ -146,9 +154,7 @@ export function renderSkySvg(sky: SkyView, options: SkyOptions = {}): string {
       `<stop offset="0" stop-color="${sky.horizon}" stop-opacity="0"/><stop offset="0.85" stop-color="${sky.horizon}" stop-opacity="1"/></linearGradient>` +
       `<radialGradient id="${id}-sun-glow"><stop offset="0" stop-color="#FFF1B8" stop-opacity="0.6"/><stop offset="1" stop-color="#FFF1B8" stop-opacity="0"/></radialGradient>` +
       `<radialGradient id="${id}-moon-glow"><stop offset="0" stop-color="#F2F0E4" stop-opacity="0.28"/><stop offset="1" stop-color="#F2F0E4" stop-opacity="0"/></radialGradient>` +
-      `<radialGradient id="${id}-cloud-back"><stop offset="0" stop-color="${tints.back}" stop-opacity="1"/><stop offset="1" stop-color="${tints.back}" stop-opacity="0"/></radialGradient>` +
-      `<radialGradient id="${id}-cloud-front"><stop offset="0" stop-color="${tints.front}" stop-opacity="1"/><stop offset="1" stop-color="${tints.front}" stop-opacity="0"/></radialGradient>` +
-      `<linearGradient id="${id}-fog-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tints.back}" stop-opacity="0"/><stop offset="0.5" stop-color="${tints.back}" stop-opacity="0.7"/><stop offset="1" stop-color="${tints.back}" stop-opacity="0"/></linearGradient>` +
+      `<linearGradient id="${id}-fog-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${fogTint}" stop-opacity="0"/><stop offset="0.5" stop-color="${fogTint}" stop-opacity="0.7"/><stop offset="1" stop-color="${fogTint}" stop-opacity="0"/></linearGradient>` +
       `</defs>`,
   );
 
@@ -180,8 +186,8 @@ export function renderSkySvg(sky: SkyView, options: SkyOptions = {}): string {
 
   for (const kind of ["clouds_light", "clouds_heavy"] as const) {
     if (has(kind)) {
-      parts.push(cloudLayer(rand, id, kind, "back", sunAlt));
-      parts.push(cloudLayer(rand, id, kind, "front", sunAlt));
+      parts.push(cloudLayer(kind, "back", mid!, sunAlt));
+      parts.push(cloudLayer(kind, "front", mid!, sunAlt));
     }
   }
 

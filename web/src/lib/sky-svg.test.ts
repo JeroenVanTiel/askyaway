@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { computeSky } from "@meanwhile/sky-model";
 import { renderSkySvg, type SkyView } from "./sky-svg.ts";
+import clouds from "../../../assets/sky/clouds.v1.json";
 
 const base: SkyView = {
   gradient: ["#4E7DB8", "#7FB0DD", "#B9DDF4"],
@@ -99,6 +100,73 @@ describe("renderSkySvg", () => {
   it("exposes an accessible name when given a label, otherwise hides the decoration", () => {
     expect(renderSkySvg(base, { label: 'Cebu "now"' })).toMatch(/role="img" aria-label="Cebu &quot;now&quot;"/);
     expect(renderSkySvg(base)).toMatch(/aria-hidden="true"/);
+  });
+
+  describe("clouds come from the shared asset assets/sky/clouds.v1.json", () => {
+    type Item = { shape: string; x: number; y: number; w: number; tone: string; opacity: number };
+    const layouts = clouds.layouts as unknown as Record<string, Item[]>;
+    const shapes = clouds.shapes as unknown as Record<string, { box_w: number; box_h: number; d: string }>;
+    const tones = clouds.tones as unknown as Record<string, { day: number; night: number }>;
+    const towardsWhite = (hex: string, t: number) =>
+      "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) + (255 - parseInt(hex.slice(i, i + 2), 16)) * t).toString(16).padStart(2, "0").toUpperCase()).join("");
+    const cloudPaths = (svg: string) =>
+      [...svg.matchAll(/<g data-layer="clouds-(?:back|front)"[^>]*>([\s\S]*?)<\/g><\/g>/g)].flatMap((m) =>
+        [...m[1]!.matchAll(/<path transform="translate\(([\d.-]+) ([\d.-]+)\) scale\(([\d.]+)\)" d="([^"]+)" fill="([^"]+)" opacity="([\d.]+)"\/>/g)].map((p) => ({
+          x: Number(p[1]), y: Number(p[2]), scale: Number(p[3]), d: p[4]!, fill: p[5]!, opacity: Number(p[6]),
+        })),
+      );
+
+    it("emits no <ellipse> anywhere, even with every overlay on", () => {
+      const all: SkyView = { ...base, sun_x: 0.4, sun_altitude_deg: 30, overlays: ["sun", "moon", "stars", "clouds_light", "clouds_heavy", "rain", "snow", "fog"] };
+      expect(renderSkySvg(all)).not.toMatch(/<ellipse/);
+      expect(renderSkySvg({ ...base, overlays: ["clouds_heavy"] })).not.toMatch(/<ellipse/);
+    });
+
+    for (const kind of ["clouds_light", "clouds_heavy"] as const) {
+      it(`${kind} draws each layout entry's shape in listed order, positioned by the layout`, () => {
+        const sky: SkyView = { ...base, overlays: [kind], sun_altitude_deg: 30 };
+        const drawn = cloudPaths(renderSkySvg(sky));
+        const layout = layouts[kind]!;
+        expect(drawn).toHaveLength(layout.length);
+        layout.forEach((item, i) => {
+          const shape = shapes[item.shape]!;
+          expect(drawn[i]!.d).toBe(shape.d);
+          expect(drawn[i]!.x).toBeCloseTo(item.x * 400, 1);
+          expect(drawn[i]!.y).toBeCloseTo(item.y * 520, 1);
+          expect(drawn[i]!.scale).toBeCloseTo((item.w * 400) / shape.box_w, 3);
+          expect(drawn[i]!.opacity).toBe(item.opacity);
+        });
+      });
+
+      it(`${kind} is tinted from gradient[1] towards white, more by day than by night`, () => {
+        const day = cloudPaths(renderSkySvg({ ...base, overlays: [kind], sun_altitude_deg: 30 }));
+        const night = cloudPaths(renderSkySvg({ ...base, overlays: [kind], sun_altitude_deg: -30 }));
+        layouts[kind]!.forEach((item, i) => {
+          expect(day[i]!.fill).toBe(towardsWhite(base.gradient[1], tones[item.tone]!.day));
+          expect(night[i]!.fill).toBe(towardsWhite(base.gradient[1], tones[item.tone]!.night));
+        });
+        expect(day[0]!.fill).not.toBe(night[0]!.fill);
+      });
+
+      it(`${kind} splits back to front across the back and front layers`, () => {
+        const svg = renderSkySvg({ ...base, overlays: [kind] });
+        const counts = [...svg.matchAll(/<g data-layer="clouds-(back|front)"[^>]*>([\s\S]*?)<\/g><\/g>/g)].map((m) => [m[1], (m[2]!.match(/<path/g) ?? []).length]);
+        expect(counts.map(([l]) => l)).toEqual(["back", "front"]);
+        expect(counts.reduce((n, [, c]) => n + (c as number), 0)).toBe(layouts[kind]!.length);
+      });
+    }
+
+    it("drifts by at most 4% of the sky width with 12-22 s loops, only when motion is allowed", () => {
+      const svg = renderSkySvg({ ...base, overlays: ["clouds_heavy"] });
+      const dx = [...svg.matchAll(/--dx: ([\d.]+)px/g)].map((m) => Number(m[1]));
+      const dur = [...svg.matchAll(/--dur: ([\d.]+)s/g)].map((m) => Number(m[1]));
+      expect(dx.length).toBeGreaterThan(0);
+      expect(Math.max(...dx)).toBeLessThanOrEqual(0.04 * 400);
+      for (const d of dur) {
+        expect(d).toBeGreaterThanOrEqual(12);
+        expect(d).toBeLessThanOrEqual(22);
+      }
+    });
   });
 
   it("renders real computeSky output without duplicating sky logic", () => {
