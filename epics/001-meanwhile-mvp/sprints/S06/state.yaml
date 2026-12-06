@@ -1,0 +1,14 @@
+sprint:
+  id: S06
+  status: in_progress
+  started_at: 2026-12-06T02:15:00Z
+  completed_at: null
+tasks:
+  total: 9
+  completed: 0
+  blocked: 0
+tests:
+  passed: 434
+  failed: 0
+contract_violations: 0
+blocked_items: []

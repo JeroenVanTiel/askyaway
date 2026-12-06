@@ -1,0 +1,104 @@
+version: "1.0"
+created: 2026-12-06T02:15:00Z
+last_updated: 2026-12-06T02:15:00Z
+goal:
+  original_prompt: Sprint S06 pipeline-moments of epic 001-meanwhile-mvp
+  expanded_description: "Moment rules, per-city event log, three cron jobs, FCM topic delivery, GDACS behind a flag and upstream call counters."
+  success_criteria:
+    - All 7 moment rules have trigger and non-trigger fixture tests
+    - FCM payload validates against push-payload.v1; credentials only from a Workers secret
+    - Tests never hit the network
+  constraints:
+    - Do not modify schemas/** or epics/001-meanwhile-mvp/contracts/**
+    - T044 is manual (needs Cloudflare account); do not run it
+    - GDACS behind flag hazards_gdacs, default off
+features:
+  - id: T036
+    name: Moment rule fixture tests
+    status: untested
+    test_file: ""
+    impl_file: pipeline/test/moments
+    priority: 1
+    dependencies: []
+    domain: backend
+  - id: T037
+    name: Moment rule engine
+    status: untested
+    test_file: ""
+    impl_file: pipeline/src/moments
+    priority: 2
+    dependencies: [T036]
+    domain: backend
+  - id: T038
+    name: Per-city event log with historical snowfall fallback
+    status: untested
+    test_file: ""
+    impl_file: pipeline/src/event-log.ts
+    priority: 3
+    dependencies: [T037]
+    domain: backend
+  - id: T039
+    name: FCM sender payload test
+    status: untested
+    test_file: ""
+    impl_file: pipeline/test/fcm.test.ts
+    priority: 4
+    dependencies: []
+    domain: backend
+  - id: T040
+    name: FCM HTTP v1 sender
+    status: untested
+    test_file: ""
+    impl_file: pipeline/src/fcm.ts
+    priority: 5
+    dependencies: [T039]
+    domain: backend
+  - id: T041
+    name: Cron jobs: refresh_active_cities, earthquake_watch, prune
+    status: untested
+    test_file: ""
+    impl_file: pipeline/src/cron
+    priority: 6
+    dependencies: [T038, T040]
+    domain: backend
+  - id: T042
+    name: GDACS adapter behind hazards_gdacs flag
+    status: untested
+    test_file: ""
+    impl_file: pipeline/src/hazards/gdacs.ts
+    priority: 7
+    dependencies: [T037]
+    domain: backend
+  - id: T043
+    name: Upstream call counters in /v1/health
+    status: untested
+    test_file: ""
+    impl_file: pipeline/src/metrics.ts
+    priority: 8
+    dependencies: [T041]
+    domain: backend
+  - id: T044
+    name: M0 exit run: 500 sample cities on staging
+    status: untested
+    test_file: ""
+    impl_file: tools/m0-run.ts
+    priority: 9
+    dependencies: [T041, T043]
+    domain: backend
+progress_log: []
+tried: {}
+current:
+  feature_id: null
+  started_at: null
+  status: idle
+tests:
+  total: 434
+  passing: 434
+  failing: 0
+  skipped: 0
+  last_run: 2026-12-06T02:15:00Z
+  command: npm test
+metadata:
+  workflow_type: sprint
+  parent_epic: 001-meanwhile-mvp
+  sprint_id: S06
