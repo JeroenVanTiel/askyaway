@@ -1,0 +1,77 @@
+{
+ "type": "holiday_tomorrow",
+ "severity": "normal",
+ "cases": [
+  {
+   "name": "public holiday on tomorrow's local date",
+   "ctx": {
+    "days": [
+     {
+      "date": "2026-07-11",
+      "kind": "public_holiday",
+      "name_key": "holiday.test"
+     }
+    ]
+   },
+   "expect": true
+  },
+  {
+   "name": "public holiday today is not tomorrow",
+   "ctx": {
+    "days": [
+     {
+      "date": "2026-07-10",
+      "kind": "public_holiday",
+      "name_key": "holiday.test"
+     }
+    ]
+   },
+   "expect": false
+  },
+  {
+   "name": "public holiday in two days",
+   "ctx": {
+    "days": [
+     {
+      "date": "2026-07-12",
+      "kind": "public_holiday",
+      "name_key": "holiday.test"
+     }
+    ]
+   },
+   "expect": false
+  },
+  {
+   "name": "important day (not a public holiday) tomorrow",
+   "ctx": {
+    "days": [
+     {
+      "date": "2026-07-11",
+      "kind": "important_day",
+      "name_key": "holiday.test"
+     }
+    ]
+   },
+   "expect": false
+  },
+  {
+   "name": "local date, not UTC: Auckland is already on the 11th at 12:00Z",
+   "ctx": {
+    "city": {
+     "id": "2193733",
+     "lat": -36.85,
+     "lon": 174.76,
+     "tz": "Pacific/Auckland"
+    },
+    "days": [
+     {
+      "date": "2026-07-12",
+      "kind": "public_holiday",
+      "name_key": "holiday.test"
+     }
+    ]
+   },
+   "expect": true
+  }
+ ]
+}

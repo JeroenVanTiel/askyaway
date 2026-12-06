@@ -1,0 +1,95 @@
+{
+ "type": "heat_wave",
+ "severity": "normal",
+ "cases": [
+  {
+   "name": "3 days at 36 starting today",
+   "ctx": {
+    "tmax": [
+     36,
+     36,
+     36,
+     20,
+     20
+    ]
+   },
+   "expect": true
+  },
+  {
+   "name": "exactly 35.0 counts (>=)",
+   "ctx": {
+    "tmax": [
+     35,
+     35,
+     35,
+     20,
+     20
+    ]
+   },
+   "expect": true
+  },
+  {
+   "name": "window starts on day 3 (36h from now, within 48h)",
+   "ctx": {
+    "tmax": [
+     20,
+     20,
+     35,
+     35,
+     35
+    ]
+   },
+   "expect": true
+  },
+  {
+   "name": "34.9 on one day breaks the window",
+   "ctx": {
+    "tmax": [
+     35,
+     34.9,
+     35,
+     20,
+     20
+    ]
+   },
+   "expect": false
+  },
+  {
+   "name": "only 2 consecutive hot days",
+   "ctx": {
+    "tmax": [
+     36,
+     36,
+     30,
+     36,
+     36
+    ]
+   },
+   "expect": false
+  },
+  {
+   "name": "window starts 60h from now (outside 48h)",
+   "ctx": {
+    "tmax": [
+     20,
+     20,
+     20,
+     36,
+     36,
+     36
+    ]
+   },
+   "expect": false
+  },
+  {
+   "name": "forecast too short to prove 3 days",
+   "ctx": {
+    "tmax": [
+     36,
+     36
+    ]
+   },
+   "expect": false
+  }
+ ]
+}

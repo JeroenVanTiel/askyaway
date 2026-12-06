@@ -1,6 +1,6 @@
 version: "1.0"
 created: 2026-12-06T02:15:00Z
-last_updated: 2026-12-06T02:15:00Z
+last_updated: 2026-12-06T01:17:05Z
 goal:
   original_prompt: Sprint S06 pipeline-moments of epic 001-meanwhile-mvp
   expanded_description: "Moment rules, per-city event log, three cron jobs, FCM topic delivery, GDACS behind a flag and upstream call counters."
@@ -15,8 +15,8 @@ goal:
 features:
   - id: T036
     name: Moment rule fixture tests
-    status: untested
-    test_file: ""
+    status: passing
+    test_file: "pipeline/test/moments/rules.test.ts"
     impl_file: pipeline/test/moments
     priority: 1
     dependencies: []
@@ -85,7 +85,12 @@ features:
     priority: 9
     dependencies: [T041, T043]
     domain: backend
-progress_log: []
+progress_log:
+  - timestamp: 2026-12-06T01:17:05Z
+    agent: worker
+    action: completed_feature
+    feature_id: T036
+    result: "Fixture tests for 7 rules, ids, dedupe; red until T037"
 tried: {}
 current:
   feature_id: null

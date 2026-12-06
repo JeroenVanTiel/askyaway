@@ -1,0 +1,34 @@
+{
+ "type": "storm",
+ "severity": "normal",
+ "cases": [
+  {
+   "name": "gust 95 km/h in the next 24h",
+   "ctx": {
+    "maxGustNext24hKmh": 95
+   },
+   "expect": true
+  },
+  {
+   "name": "gust exactly 90 km/h counts (>=)",
+   "ctx": {
+    "maxGustNext24hKmh": 90
+   },
+   "expect": true
+  },
+  {
+   "name": "gust 89.9 km/h does not",
+   "ctx": {
+    "maxGustNext24hKmh": 89.9
+   },
+   "expect": false
+  },
+  {
+   "name": "calm",
+   "ctx": {
+    "maxGustNext24hKmh": 12
+   },
+   "expect": false
+  }
+ ]
+}
