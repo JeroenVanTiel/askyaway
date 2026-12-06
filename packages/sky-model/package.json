@@ -1,0 +1,12 @@
+{
+  "name": "@meanwhile/sky-model",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "devDependencies": {
+    "astronomy-engine": "^2.1.19"
+  }
+}
