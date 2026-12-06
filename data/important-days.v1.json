@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "rules": [
+    { "key": "mothers_day", "countries": ["NL"], "rule": { "month": 5, "weekday": 7, "nth": 2 }, "source_url": "https://nl.wikipedia.org/wiki/Moederdag" },
+    { "key": "mothers_day", "countries": ["US", "BE", "DE", "CA", "AU", "PH", "IN", "TR", "SR", "BR"], "rule": { "month": 5, "weekday": 7, "nth": 2 }, "source_url": "https://en.wikipedia.org/wiki/Mother%27s_Day" },
+    { "key": "mothers_day", "countries": ["MX"], "rule": { "fixed": "05-10" }, "source_url": "https://es.wikipedia.org/wiki/D%C3%ADa_de_la_Madre" },
+    { "key": "mothers_day", "countries": ["PL"], "rule": { "fixed": "05-26" }, "source_url": "https://pl.wikipedia.org/wiki/Dzie%C5%84_Matki" },
+    { "key": "mothers_day", "countries": ["EG", "JO"], "rule": { "fixed": "03-21" }, "source_url": "https://en.wikipedia.org/wiki/Mother%27s_Day" },
+    { "key": "mothers_day", "countries": ["GB", "IE"], "rule": { "easter": "western", "offset_days": -21 }, "source_url": "https://en.wikipedia.org/wiki/Mothering_Sunday" },
+    { "key": "mothers_day", "countries": ["FR"], "rule": { "month": 5, "weekday": 7, "nth": -1 }, "source_url": "https://fr.wikipedia.org/wiki/F%C3%AAte_des_m%C3%A8res" },
+    { "key": "mothers_day", "countries": ["MA"], "rule": { "month": 5, "weekday": 7, "nth": -1 }, "source_url": "https://en.wikipedia.org/wiki/Mother%27s_Day" },
+    { "key": "mothers_day", "countries": ["ID"], "rule": { "fixed": "12-22" }, "source_url": "https://id.wikipedia.org/wiki/Hari_Ibu" },
+
+    { "key": "fathers_day", "countries": ["NL"], "rule": { "month": 6, "weekday": 7, "nth": 3 }, "source_url": "https://nl.wikipedia.org/wiki/Vaderdag" },
+    { "key": "fathers_day", "countries": ["FR"], "rule": { "month": 6, "weekday": 7, "nth": 3 }, "source_url": "https://fr.wikipedia.org/wiki/F%C3%AAte_des_p%C3%A8res" },
+    { "key": "fathers_day", "countries": ["US", "CA", "GB", "IE", "MX", "PH", "IN", "TR", "MA", "SR"], "rule": { "month": 6, "weekday": 7, "nth": 3 }, "source_url": "https://en.wikipedia.org/wiki/Father%27s_Day" },
+    { "key": "fathers_day", "countries": ["BE"], "rule": { "month": 6, "weekday": 7, "nth": 2 }, "source_url": "https://en.wikipedia.org/wiki/Father%27s_Day" },
+    { "key": "fathers_day", "countries": ["DE"], "rule": { "easter": "western", "offset_days": 39 }, "source_url": "https://en.wikipedia.org/wiki/Father%27s_Day" },
+    { "key": "fathers_day", "countries": ["PL"], "rule": { "fixed": "06-23" }, "source_url": "https://pl.wikipedia.org/wiki/Dzie%C5%84_Ojca" },
+    { "key": "fathers_day", "countries": ["AU"], "rule": { "month": 9, "weekday": 7, "nth": 1 }, "source_url": "https://en.wikipedia.org/wiki/Father%27s_Day" },
+    { "key": "fathers_day", "countries": ["BR"], "rule": { "month": 8, "weekday": 7, "nth": 2 }, "source_url": "https://en.wikipedia.org/wiki/Father%27s_Day" },
+    { "key": "fathers_day", "countries": ["EG", "JO"], "rule": { "fixed": "06-21" }, "source_url": "https://en.wikipedia.org/wiki/Father%27s_Day" },
+    { "key": "fathers_day", "countries": ["ID"], "rule": { "fixed": "11-12" }, "source_url": "https://id.wikipedia.org/wiki/Hari_Ayah" }
+  ]
+}

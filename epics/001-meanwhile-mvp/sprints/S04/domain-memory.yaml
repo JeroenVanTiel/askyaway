@@ -1,0 +1,33 @@
+version: "1.0"
+created: 2026-12-06T02:00:00Z
+last_updated: 2026-12-06T02:00:00Z
+goal:
+  original_prompt: "Sprint S04 important-days of epic 001-meanwhile-mvp"
+  expanded_description: "Important-days rule table for 20 countries and a zero-dependency TypeScript rule evaluator."
+  success_criteria:
+    - "Table validates against important-days.v1"
+    - "Evaluator tests pass for years 2026-2030 for every rule kind"
+    - "day.<key> strings exist in en and nl"
+  constraints:
+    - "Do not modify schemas/** or epics/001-meanwhile-mvp/contracts/**"
+features:
+  - {id: T021, name: "Evaluator tests for every rule kind", status: passing, test_file: packages/important-days/test/evaluate.test.ts, impl_file: "", priority: 1, dependencies: [], domain: general}
+  - {id: T022, name: "Rule evaluator", status: passing, test_file: packages/important-days/test/evaluate.test.ts, impl_file: packages/important-days/src/evaluate.ts, priority: 2, dependencies: [T021], domain: general}
+  - {id: T023, name: "Compile rule table for 20 countries", status: passing, test_file: packages/important-days/test/table.test.ts, impl_file: data/important-days.v1.json, priority: 3, dependencies: [], domain: general}
+  - {id: T024, name: "Name strings for important days", status: passing, test_file: packages/important-days/test/table.test.ts, impl_file: docs/strings, priority: 4, dependencies: [T023], domain: general}
+  - {id: T025, name: "Verify each rule against its source", status: blocked, test_file: "", impl_file: docs/qa-checklist.md, priority: 5, dependencies: [T023], domain: general}
+log:
+  - {timestamp: 2026-12-06T03:10:00Z, agent: worker, action: blocked_feature, feature_id: T025, result: "19 unchecked checklist lines appended to docs/qa-checklist.md; manual verification by product owner required"}
+  - {timestamp: 2026-12-06T03:00:00Z, agent: worker, action: completed_feature, feature_id: T024, result: "day.mothers_day and day.fathers_day already in en and nl from S01 (Mother's Day/Moederdag, Father's Day/Vaderdag); added test guarding every table key; no catalogue edits needed"}
+  - {timestamp: 2026-12-06T02:50:00Z, agent: worker, action: completed_feature, feature_id: T023, result: "table for 20 countries, 19 rule entries; all 12 source URLs return 200; validate:schemas now covers data table; needs-verification list in package README"}
+  - {timestamp: 2026-12-06T02:25:00Z, agent: worker, action: completed_feature, feature_id: T022, result: "easter.ts + evaluate.ts; 74 evaluator tests green; FR Pentecost rule in evaluator"}
+  - {timestamp: 2026-12-06T02:10:00Z, agent: worker, action: completed_feature, feature_id: T021, result: "tests written; red confirmed (src missing); expected dates hand-derived"}
+tried: {}
+current: {feature_id: null, started_at: null, status: idle}
+tests: {total: 119, passing: 119, failing: 0, skipped: 0, last_run: null, command: "npm test", coverage: null}
+metadata:
+  workflow_type: sprint
+  parent_epic: 001-meanwhile-mvp
+  sprint_id: S04
+  source: migrated_from_tasks
+  migration_date: 2026-12-06T02:00:00Z

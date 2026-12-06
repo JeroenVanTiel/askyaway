@@ -60,6 +60,40 @@ describe("validateSchemas", () => {
   });
 });
 
+describe("important-days table", () => {
+  const daysSchema = {
+    $schema: "https://json-schema.org/draft/2020-12/schema",
+    $id: "important-days.v1",
+    type: "object",
+    required: ["v", "rules"],
+    properties: { v: { const: 1 }, rules: { type: "array" } },
+  };
+
+  function rootWithTable(table: string | null) {
+    const root = makeRoot({});
+    writeFileSync(join(root, "schemas", "important-days.v1.schema.json"), JSON.stringify(daysSchema));
+    if (table !== null) {
+      mkdirSync(join(root, "data"));
+      writeFileSync(join(root, "data", "important-days.v1.json"), table);
+    }
+    return root;
+  }
+
+  it("validates /data/important-days.v1.json against important-days.v1", () => {
+    const r = validateSchemas(rootWithTable('{"v":1,"rules":[]}'));
+    expect(r.errors).toEqual([]);
+  });
+
+  it("fails when the table does not validate", () => {
+    const r = validateSchemas(rootWithTable('{"v":2,"rules":[]}'));
+    expect(r.errors.join("\n")).toMatch(/important-days\.v1\.json.*does not validate/);
+  });
+
+  it("is skipped when there is no table", () => {
+    expect(validateSchemas(rootWithTable(null)).errors).toEqual([]);
+  });
+});
+
 describe("repository contracts", () => {
   it("all published schemas compile and all place-file fixtures validate", () => {
     const r = validateSchemas(repoRoot);

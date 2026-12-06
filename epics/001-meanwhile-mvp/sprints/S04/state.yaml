@@ -1,0 +1,16 @@
+sprint:
+  id: S04
+  status: completed   # in_progress | completed | failed | blocked
+  started_at: 2026-12-06T02:00:00Z
+  completed_at: 2026-12-06T03:15:00Z
+tasks:
+  total: 5
+  completed: 4
+  blocked: 1
+tests:
+  passed: 119
+  failed: 0
+contract_violations: 0
+blocked_items:
+  - {task: T025, reason: "manual task: rules must be checked by a person against each source", needs: "product owner verifies each rule against its source (docs/qa-checklist.md)"}
+
