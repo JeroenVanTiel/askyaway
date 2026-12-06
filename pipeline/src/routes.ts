@@ -1,6 +1,10 @@
 import type { MessageBatch } from "@cloudflare/workers-types";
 import { buildAndStore, placeKey, type BuildDeps, type CityMeta } from "./build.ts";
 import type { Env, RebuildMessage } from "./env.ts";
+import { loadGdacsAreas } from "./hazards/gdacs.ts";
+import { cityJobDeps } from "./jobs.ts";
+import { createMetrics, readUpstreamCalls } from "./metrics.ts";
+import { processCity } from "./process-city.ts";
 import { countActiveCities, countPlaceFiles, recordRequest } from "./registry.ts";
 
 // Public, read-only API (schemas/pipeline-v1.yaml). Only GET routes exist; no request body is read.
@@ -72,10 +76,11 @@ export function createRouter(deps: RouterDeps) {
       return new Response(existing.body as unknown as BodyInit, { status: 200, headers: PLACE_HEADERS });
     }
 
+    const metrics = createMetrics(env.REGISTRY, fetcher, now());
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const file = await Promise.race([
-        buildAndStore(buildDepsFor(env, fetcher), city, now()),
+        buildAndStore(buildDepsFor(env, metrics.fetch), city, now()),
         new Promise<never>((_, reject) => {
           timer = setTimeout(() => reject(new SyncBuildTimeout()), timeoutMs);
         }),
@@ -85,12 +90,17 @@ export function createRouter(deps: RouterDeps) {
       return errorResponse(503, "build_failed", { "Retry-After": String(RETRY_AFTER_SECONDS) });
     } finally {
       clearTimeout(timer);
+      track(metrics.flush());
     }
   }
 
   async function getHealth(env: Env): Promise<Response> {
-    const [active, files] = await Promise.all([countActiveCities(env.REGISTRY, now()), countPlaceFiles(env.PLACES)]);
-    return new Response(JSON.stringify({ version: env.BUILD_VERSION ?? "dev", active_cities_7d: active, place_files: files }), {
+    const [active, files, calls] = await Promise.all([
+      countActiveCities(env.REGISTRY, now()),
+      countPlaceFiles(env.PLACES),
+      readUpstreamCalls(env.REGISTRY, now()),
+    ]);
+    return new Response(JSON.stringify({ version: env.BUILD_VERSION ?? "dev", active_cities_7d: active, place_files: files, upstream_calls_today: calls }), {
       status: 200,
       headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" },
     });
@@ -109,8 +119,21 @@ export function createRouter(deps: RouterDeps) {
     return new Response("Not found", { status: 404, headers: { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" } });
   }
 
-  /** Rebuild queue consumer: refreshes stale cities; skips ones rebuilt since they were queued. */
+  /**
+   * Rebuild queue consumer. Stale-triggered messages refresh a city unless it was rebuilt since;
+   * `refresh` messages (from the refresh_active_cities cron) always rebuild, evaluate moments and push.
+   */
   async function queueHandler(batch: Pick<MessageBatch<RebuildMessage>, "messages">, env: Env): Promise<void> {
+    const metrics = createMetrics(env.REGISTRY, fetcher, now());
+    try {
+      await handleBatch(batch, env, metrics.fetch);
+    } finally {
+      await metrics.flush();
+    }
+  }
+
+  async function handleBatch(batch: Pick<MessageBatch<RebuildMessage>, "messages">, env: Env, fetcher: typeof fetch): Promise<void> {
+    const areas = batch.messages.some((m) => m.body?.refresh === true) ? await loadGdacsAreas(fetcher, env) : [];
     for (const msg of batch.messages) {
       const id = msg.body?.city_id;
       const city = typeof id === "string" && /^[0-9]+$/.test(id) ? deps.lookup(id) : null;
@@ -119,6 +142,11 @@ export function createRouter(deps: RouterDeps) {
         continue;
       }
       try {
+        if (msg.body.refresh === true) {
+          await processCity(cityJobDeps(env, fetcher, areas), city, now());
+          msg.ack();
+          continue;
+        }
         const current = await env.PLACES.head(placeKey(city.id));
         if (!current || !isFresh(current, now())) await buildAndStore(buildDepsFor(env, fetcher), city, now());
         msg.ack();

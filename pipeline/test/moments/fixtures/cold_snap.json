@@ -1,0 +1,85 @@
+{
+ "type": "cold_snap",
+ "severity": "normal",
+ "cases": [
+  {
+   "name": "2 days at -12 starting today",
+   "ctx": {
+    "tmin": [
+     -12,
+     -12,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": true
+  },
+  {
+   "name": "exactly -10.0 counts (<=)",
+   "ctx": {
+    "tmin": [
+     -10,
+     -10,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": true
+  },
+  {
+   "name": "window starts on day 3",
+   "ctx": {
+    "tmin": [
+     0,
+     0,
+     -11,
+     -11,
+     0
+    ]
+   },
+   "expect": true
+  },
+  {
+   "name": "-9.9 on one day breaks the window",
+   "ctx": {
+    "tmin": [
+     -10,
+     -9.9,
+     -10,
+     0,
+     0
+    ]
+   },
+   "expect": false
+  },
+  {
+   "name": "only one cold day",
+   "ctx": {
+    "tmin": [
+     -15,
+     0,
+     -15,
+     0,
+     0
+    ]
+   },
+   "expect": false
+  },
+  {
+   "name": "window starts 60h from now (outside 48h)",
+   "ctx": {
+    "tmin": [
+     0,
+     0,
+     0,
+     -12,
+     -12,
+     -12
+    ]
+   },
+   "expect": false
+  }
+ ]
+}

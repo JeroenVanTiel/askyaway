@@ -1,0 +1,22 @@
+sprint:
+  id: S06
+  status: completed_with_blocked
+  started_at: 2026-12-06T02:15:00Z
+  completed_at: 2026-12-06T03:00:00Z
+tasks:
+  total: 9
+  completed: 8
+  blocked: 1
+tests:
+  passed: 576
+  failed: 0
+contract_violations: 0
+blocked_items:
+  - task: T044
+    blocked_by: cloudflare-account
+    reason: "Manual task: 500-city staging run"
+    needs: Cloudflare account, staging deploy, then run tools/m0-run.ts --base-url <staging> and fill docs/nfr-results.md
+  - task: FCM_delivery
+    blocked_by: firebase-account
+    reason: "Real FCM delivery untested; sender is verified against mocks only"
+    needs: Firebase project, service account JSON set with wrangler secret put FCM_SERVICE_ACCOUNT

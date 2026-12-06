@@ -34,7 +34,7 @@ export async function fetchWeather(fetcher: typeof fetch, place: Place, opts: We
   const timeoutMs = opts.timeoutMs ?? 3500;
   const causes: unknown[] = [];
   try {
-    return parseOpenMeteo(await getJson(fetcher, openMeteoUrl(place, opts.openMeteoKey), {}, timeoutMs));
+    return parseOpenMeteo(await getJson(fetcher, openMeteoUrl(place, opts.openMeteoKey), {}, timeoutMs), place);
   } catch (e) {
     causes.push(e);
   }

@@ -1,0 +1,150 @@
+version: "1.0"
+created: 2026-12-06T02:15:00Z
+last_updated: 2026-12-06T01:28:47Z
+goal:
+  original_prompt: Sprint S06 pipeline-moments of epic 001-meanwhile-mvp
+  expanded_description: "Moment rules, per-city event log, three cron jobs, FCM topic delivery, GDACS behind a flag and upstream call counters."
+  success_criteria:
+    - All 7 moment rules have trigger and non-trigger fixture tests
+    - FCM payload validates against push-payload.v1; credentials only from a Workers secret
+    - Tests never hit the network
+  constraints:
+    - Do not modify schemas/** or epics/001-meanwhile-mvp/contracts/**
+    - T044 is manual (needs Cloudflare account); do not run it
+    - GDACS behind flag hazards_gdacs, default off
+features:
+  - id: T036
+    name: Moment rule fixture tests
+    status: passing
+    test_file: "pipeline/test/moments/rules.test.ts"
+    impl_file: pipeline/test/moments
+    priority: 1
+    dependencies: []
+    domain: backend
+  - id: T037
+    name: Moment rule engine
+    status: passing
+    test_file: "pipeline/test/moments/rules.test.ts"
+    impl_file: pipeline/src/moments
+    priority: 2
+    dependencies: [T036]
+    domain: backend
+  - id: T038
+    name: Per-city event log with historical snowfall fallback
+    status: passing
+    test_file: "pipeline/test/event-log.test.ts"
+    impl_file: pipeline/src/event-log.ts
+    priority: 3
+    dependencies: [T037]
+    domain: backend
+  - id: T039
+    name: FCM sender payload test
+    status: passing
+    test_file: "pipeline/test/fcm.test.ts"
+    impl_file: pipeline/test/fcm.test.ts
+    priority: 4
+    dependencies: []
+    domain: backend
+  - id: T040
+    name: FCM HTTP v1 sender
+    status: passing
+    test_file: "pipeline/test/fcm.test.ts"
+    impl_file: pipeline/src/fcm.ts
+    priority: 5
+    dependencies: [T039]
+    domain: backend
+  - id: T041
+    name: Cron jobs: refresh_active_cities, earthquake_watch, prune
+    status: passing
+    test_file: "pipeline/test/cron.test.ts"
+    impl_file: pipeline/src/cron
+    priority: 6
+    dependencies: [T038, T040]
+    domain: backend
+  - id: T042
+    name: GDACS adapter behind hazards_gdacs flag
+    status: passing
+    test_file: "pipeline/test/gdacs.test.ts"
+    impl_file: pipeline/src/hazards/gdacs.ts
+    priority: 7
+    dependencies: [T037]
+    domain: backend
+  - id: T043
+    name: Upstream call counters in /v1/health
+    status: passing
+    test_file: "pipeline/test/metrics.test.ts"
+    impl_file: pipeline/src/metrics.ts
+    priority: 8
+    dependencies: [T041]
+    domain: backend
+  - id: T044
+    name: M0 exit run: 500 sample cities on staging
+    status: blocked
+    test_file: "tools/m0-run.test.ts"
+    impl_file: tools/m0-run.ts
+    priority: 9
+    dependencies: [T041, T043]
+    domain: backend
+    blocked_by: cloudflare-account
+progress_log:
+  - timestamp: 2026-12-06T01:17:05Z
+    agent: worker
+    action: completed_feature
+    feature_id: T036
+    result: "Fixture tests for 7 rules, ids, dedupe; red until T037"
+  - timestamp: 2026-12-06T01:17:51Z
+    agent: worker
+    action: completed_feature
+    feature_id: T037
+    result: "Rule engine, deterministic ids, 7-day dedupe; 50 tests"
+  - timestamp: 2026-12-06T01:18:54Z
+    agent: worker
+    action: completed_feature
+    feature_id: T038
+    result: "R2 event log, 130-day trim, archive fallback until log age 120d; 12 tests"
+  - timestamp: 2026-12-06T01:19:43Z
+    agent: worker
+    action: completed_feature
+    feature_id: T039
+    result: "FCM payload and sender tests; red until T040"
+  - timestamp: 2026-12-06T01:19:57Z
+    agent: worker
+    action: completed_feature
+    feature_id: T040
+    result: "FCM v1 sender: RS256 JWT via WebCrypto, token cache, 401 refresh; 16 tests"
+  - timestamp: 2026-12-06T01:20:39Z
+    agent: worker
+    action: completed_feature
+    feature_id: T042
+    result: "GDACS adapter behind hazards_gdacs (default off, no fetch when off); containment incl. holes; 9 tests"
+  - timestamp: 2026-12-06T01:25:57Z
+    agent: worker
+    action: completed_feature
+    feature_id: T041
+    result: "refresh fan-out, earthquake_watch, prune, scheduled dispatch, processCity with moments+FCM; wrangler crons; 559 tests total"
+  - timestamp: 2026-12-06T01:27:45Z
+    agent: worker
+    action: completed_feature
+    feature_id: T043
+    result: "Per-upstream daily KV aggregate, wrapped fetch in routes, queue and cron, upstream_calls_today in /v1/health"
+  - timestamp: 2026-12-06T01:28:47Z
+    agent: worker
+    action: blocked_feature
+    feature_id: T044
+    result: "Tool and mock-mode tests done; the 500-city staging run needs a Cloudflare account, not run"
+tried: {}
+current:
+  feature_id: null
+  started_at: null
+  status: idle
+tests:
+  total: 576
+  passing: 576
+  failing: 0
+  skipped: 0
+  last_run: 2026-12-06T02:15:00Z
+  command: npm test
+metadata:
+  workflow_type: sprint
+  parent_epic: 001-meanwhile-mvp
+  sprint_id: S06

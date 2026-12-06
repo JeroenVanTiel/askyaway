@@ -1,0 +1,104 @@
+{
+ "type": "earthquake",
+ "severity": "severe",
+ "cases": [
+  {
+   "name": "M5.0 at 149.9 km",
+   "ctx": {
+    "quakes": [
+     {
+      "id": "us1",
+      "mag": 5.0,
+      "km": 149.9,
+      "agoMin": 10
+     }
+    ]
+   },
+   "expect": true
+  },
+  {
+   "name": "M5.0 at 150.1 km is outside",
+   "ctx": {
+    "quakes": [
+     {
+      "id": "us1",
+      "mag": 5.0,
+      "km": 150.1,
+      "agoMin": 10
+     }
+    ]
+   },
+   "expect": false
+  },
+  {
+   "name": "M4.0 at 49.9 km",
+   "ctx": {
+    "quakes": [
+     {
+      "id": "us2",
+      "mag": 4.0,
+      "km": 49.9,
+      "agoMin": 10
+     }
+    ]
+   },
+   "expect": true
+  },
+  {
+   "name": "M4.0 at 50.1 km is outside",
+   "ctx": {
+    "quakes": [
+     {
+      "id": "us2",
+      "mag": 4.0,
+      "km": 50.1,
+      "agoMin": 10
+     }
+    ]
+   },
+   "expect": false
+  },
+  {
+   "name": "M4.9 at 100 km is below the far threshold",
+   "ctx": {
+    "quakes": [
+     {
+      "id": "us3",
+      "mag": 4.9,
+      "km": 100,
+      "agoMin": 10
+     }
+    ]
+   },
+   "expect": false
+  },
+  {
+   "name": "M3.9 at 10 km is below the near threshold",
+   "ctx": {
+    "quakes": [
+     {
+      "id": "us4",
+      "mag": 3.9,
+      "km": 10,
+      "agoMin": 10
+     }
+    ]
+   },
+   "expect": false
+  },
+  {
+   "name": "M6.0 at 100 km but 2 hours ago",
+   "ctx": {
+    "quakes": [
+     {
+      "id": "us5",
+      "mag": 6.0,
+      "km": 100,
+      "agoMin": 120
+     }
+    ]
+   },
+   "expect": false
+  }
+ ]
+}

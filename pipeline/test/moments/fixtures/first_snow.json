@@ -1,0 +1,38 @@
+{
+ "type": "first_snow",
+ "severity": "normal",
+ "cases": [
+  {
+   "name": "snow in last 3h, none in 120 days",
+   "ctx": {
+    "snowfallLast3hCm": 0.4,
+    "noSnowInLast120d": true
+   },
+   "expect": true
+  },
+  {
+   "name": "tiny but positive snowfall counts",
+   "ctx": {
+    "snowfallLast3hCm": 0.01,
+    "noSnowInLast120d": true
+   },
+   "expect": true
+  },
+  {
+   "name": "no snowfall now",
+   "ctx": {
+    "snowfallLast3hCm": 0,
+    "noSnowInLast120d": true
+   },
+   "expect": false
+  },
+  {
+   "name": "snow now but snow recorded within 120 days",
+   "ctx": {
+    "snowfallLast3hCm": 1.2,
+    "noSnowInLast120d": false
+   },
+   "expect": false
+  }
+ ]
+}

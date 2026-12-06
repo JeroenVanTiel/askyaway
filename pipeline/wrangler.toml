@@ -29,12 +29,19 @@ queue = "meanwhile-rebuild"
 max_batch_size = 10
 max_batch_timeout = 5
 
+# Cron jobs (spec 7.2): refresh_active_cities, earthquake_watch, prune. Keep in sync with
+# src/cron/index.ts (a test compares them).
+[triggers]
+crons = ["0 */3 * * *", "*/10 * * * *", "0 3 * * *"]
+
 [vars]
 # MET Norway requires an identifying User-Agent. The owner must replace the contact below with a
 # real one before production (see pipeline/README.md).
 MET_USER_AGENT = "Meanwhile/0.1 (+https://example.invalid/contact)"
 BUILD_VERSION = "dev"
+# Feature flag hazards_gdacs (OQ-04). Default off; set to "true" to enable GDACS hazard alerts.
+hazards_gdacs = "false"
 
 # Secrets are referenced by name only and set with `wrangler secret put <NAME>`; never in this file:
 #   OPEN_METEO_KEY       optional; the free endpoint is used when absent
-#   FCM_SERVICE_ACCOUNT  used by the moments/push work in S06
+#   FCM_SERVICE_ACCOUNT  Google service account JSON for FCM HTTP v1 (topic messages)

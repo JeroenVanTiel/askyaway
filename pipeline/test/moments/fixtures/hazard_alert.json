@@ -1,0 +1,49 @@
+{
+ "type": "hazard_alert",
+ "severity": "severe",
+ "cases": [
+  {
+   "name": "orange alert containing the city",
+   "ctx": {
+    "hazards": [
+     {
+      "id": "TC-1001",
+      "level": "orange"
+     }
+    ]
+   },
+   "expect": true
+  },
+  {
+   "name": "red alert containing the city",
+   "ctx": {
+    "hazards": [
+     {
+      "id": "FL-77",
+      "level": "red"
+     }
+    ]
+   },
+   "expect": true
+  },
+  {
+   "name": "green alert is ignored",
+   "ctx": {
+    "hazards": [
+     {
+      "id": "EQ-5",
+      "level": "green"
+     }
+    ]
+   },
+   "expect": false
+  },
+  {
+   "name": "no alerts",
+   "ctx": {
+    "hazards": []
+   },
+   "expect": false
+  }
+ ]
+}
