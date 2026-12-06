@@ -34,6 +34,8 @@ max_batch_timeout = 5
 # real one before production (see pipeline/README.md).
 MET_USER_AGENT = "Meanwhile/0.1 (+https://example.invalid/contact)"
 BUILD_VERSION = "dev"
+# Feature flag hazards_gdacs (OQ-04). Default off; set to "true" to enable GDACS hazard alerts.
+hazards_gdacs = "false"
 
 # Secrets are referenced by name only and set with `wrangler secret put <NAME>`; never in this file:
 #   OPEN_METEO_KEY       optional; the free endpoint is used when absent

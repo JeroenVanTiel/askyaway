@@ -1,6 +1,6 @@
 version: "1.0"
 created: 2026-12-06T02:15:00Z
-last_updated: 2026-12-06T01:19:57Z
+last_updated: 2026-12-06T01:20:39Z
 goal:
   original_prompt: Sprint S06 pipeline-moments of epic 001-meanwhile-mvp
   expanded_description: "Moment rules, per-city event log, three cron jobs, FCM topic delivery, GDACS behind a flag and upstream call counters."
@@ -63,8 +63,8 @@ features:
     domain: backend
   - id: T042
     name: GDACS adapter behind hazards_gdacs flag
-    status: untested
-    test_file: ""
+    status: passing
+    test_file: "pipeline/test/gdacs.test.ts"
     impl_file: pipeline/src/hazards/gdacs.ts
     priority: 7
     dependencies: [T037]
@@ -111,6 +111,11 @@ progress_log:
     action: completed_feature
     feature_id: T040
     result: "FCM v1 sender: RS256 JWT via WebCrypto, token cache, 401 refresh; 16 tests"
+  - timestamp: 2026-12-06T01:20:39Z
+    agent: worker
+    action: completed_feature
+    feature_id: T042
+    result: "GDACS adapter behind hazards_gdacs (default off, no fetch when off); containment incl. holes; 9 tests"
 tried: {}
 current:
   feature_id: null
