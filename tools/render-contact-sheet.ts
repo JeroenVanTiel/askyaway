@@ -1,0 +1,143 @@
+// Renders a contact sheet of the 12 sky fixtures to docs/qa/sky-contact-sheet.png for the product
+// owner's visual review (T015). The panels are a quick QA preview built from each fixture's
+// `expected` block, not the production renderers (S07, S09, S10, S14).
+// Usage: npx tsx tools/render-contact-sheet.ts
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Resvg } from "@resvg/resvg-js";
+
+export interface SkyFixtureFile {
+  name: string;
+  expected: {
+    sun_altitude_deg: number;
+    moon_altitude_deg: number;
+    moon_phase: number;
+    gradient: string[];
+    horizon: string;
+    overlays: string[];
+    sun_x: number | null;
+  };
+}
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = resolve(here, "..");
+
+export function loadFixtures(dir = join(root, "fixtures", "sky")): SkyFixtureFile[] {
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".json"))
+    .sort()
+    .map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as SkyFixtureFile);
+}
+
+const COLS = 4;
+const PANEL_W = 360;
+const SKY_H = 220;
+const LABEL_H = 44;
+const GAP = 16;
+const HORIZON_H = 40;
+
+/** Deterministic pseudo-random numbers in [0, 1) so the sheet is reproducible. */
+function rng(seed: number): () => number {
+  let s = seed >>> 0;
+  return () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+function seedOf(name: string): number {
+  let h = 2166136261;
+  for (const ch of name) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+
+function panel(f: SkyFixtureFile, x0: number, y0: number): string {
+  const e = f.expected;
+  const horizonY = SKY_H - HORIZON_H;
+  const rand = rng(seedOf(f.name));
+  const id = f.name;
+  const parts: string[] = [];
+  parts.push(
+    `<defs>` +
+      `<linearGradient id="g-${id}" x1="0" y1="0" x2="0" y2="1">` +
+      `<stop offset="0" stop-color="${e.gradient[0]}"/><stop offset="0.5" stop-color="${e.gradient[1]}"/>` +
+      `<stop offset="1" stop-color="${e.gradient[2]}"/></linearGradient>` +
+      `<clipPath id="c-${id}"><rect width="${PANEL_W}" height="${SKY_H}"/></clipPath></defs>`,
+  );
+  parts.push(`<g clip-path="url(#c-${id})">`);
+  parts.push(`<rect width="${PANEL_W}" height="${SKY_H}" fill="url(#g-${id})"/>`);
+
+  if (e.overlays.includes("stars")) {
+    for (let i = 0; i < 60; i++) {
+      const cx = (rand() * PANEL_W).toFixed(1);
+      const cy = (rand() * (horizonY - 10)).toFixed(1);
+      parts.push(`<circle cx="${cx}" cy="${cy}" r="${(0.6 + rand() * 0.9).toFixed(2)}" fill="#FFFFFF" opacity="${(0.4 + rand() * 0.5).toFixed(2)}"/>`);
+    }
+  }
+  if (e.overlays.includes("sun") && e.sun_x !== null) {
+    const cx = 30 + e.sun_x * (PANEL_W - 60);
+    const cy = horizonY - (Math.max(e.sun_altitude_deg, 0) / 90) * (horizonY - 40);
+    parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="34" fill="#FFF1B8" opacity="0.28"/>`);
+    parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="16" fill="#FFF6D6"/>`);
+  }
+  if (e.overlays.includes("moon")) {
+    const cy = horizonY - (Math.max(e.moon_altitude_deg, 0) / 90) * (horizonY - 40);
+    // Phase 0.5 is full; the shadow circle slides sideways as the phase moves away from full.
+    const shift = (e.moon_phase - 0.5) * 2 * 30;
+    parts.push(`<circle cx="270" cy="${cy.toFixed(1)}" r="14" fill="#F2F0E4"/>`);
+    parts.push(`<circle cx="${(270 + shift).toFixed(1)}" cy="${cy.toFixed(1)}" r="14" fill="${e.gradient[0]}" opacity="${Math.abs(shift) > 1 ? 0.85 : 0}"/>`);
+  }
+  const cloud = (cx: number, cy: number, w: number, opacity: number, fill: string) =>
+    `<ellipse cx="${cx}" cy="${cy}" rx="${w}" ry="${(w * 0.28).toFixed(1)}" fill="${fill}" opacity="${opacity}"/>`;
+  if (e.overlays.includes("clouds_light")) {
+    parts.push(cloud(110, 70, 55, 0.3, "#FFFFFF"), cloud(250, 100, 70, 0.25, "#FFFFFF"));
+  }
+  if (e.overlays.includes("clouds_heavy")) {
+    parts.push(cloud(70, 50, 80, 0.45, "#CBD2D9"), cloud(220, 70, 100, 0.5, "#B8C0C8"), cloud(300, 40, 70, 0.4, "#CBD2D9"), cloud(150, 110, 110, 0.45, "#A9B2BB"));
+  }
+  if (e.overlays.includes("rain")) {
+    for (let i = 0; i < 70; i++) {
+      const x = rand() * PANEL_W;
+      const y = rand() * horizonY;
+      parts.push(`<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x - 4).toFixed(1)}" y2="${(y + 14).toFixed(1)}" stroke="#DCE6F2" stroke-width="1" opacity="0.5"/>`);
+    }
+  }
+  if (e.overlays.includes("snow")) {
+    for (let i = 0; i < 70; i++) {
+      parts.push(`<circle cx="${(rand() * PANEL_W).toFixed(1)}" cy="${(rand() * horizonY).toFixed(1)}" r="${(1 + rand() * 1.6).toFixed(2)}" fill="#FFFFFF" opacity="0.85"/>`);
+    }
+  }
+  if (e.overlays.includes("fog")) {
+    parts.push(`<rect y="${horizonY - 70}" width="${PANEL_W}" height="110" fill="#EDEFF2" opacity="0.5"/>`);
+  }
+  parts.push(`<rect y="${horizonY}" width="${PANEL_W}" height="${HORIZON_H}" fill="${e.horizon}"/>`);
+  parts.push(`</g>`);
+
+  const label = `<text x="8" y="${SKY_H + 18}" font-family="Arial, sans-serif" font-size="14" fill="#F2F2F2">${f.name}</text>` +
+    `<text x="8" y="${SKY_H + 36}" font-family="Arial, sans-serif" font-size="11" fill="#A0A7B0">sun ${e.sun_altitude_deg.toFixed(1)} deg | ${e.overlays.join(", ") || "no overlays"}</text>`;
+  return `<g transform="translate(${x0} ${y0})">${parts.join("")}${label}</g>`;
+}
+
+export function buildSheetSvg(fixtures: SkyFixtureFile[]): string {
+  const rows = Math.ceil(fixtures.length / COLS);
+  const width = GAP + COLS * (PANEL_W + GAP);
+  const height = GAP + rows * (SKY_H + LABEL_H + GAP);
+  const panels = fixtures.map((f, i) =>
+    panel(f, GAP + (i % COLS) * (PANEL_W + GAP), GAP + Math.floor(i / COLS) * (SKY_H + LABEL_H + GAP)),
+  );
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="#14161B"/>${panels.join("")}</svg>`;
+}
+
+export function renderPng(svg: string): Uint8Array {
+  return new Resvg(svg, { font: { loadSystemFonts: true } }).render().asPng();
+}
+
+const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const out = join(root, "docs", "qa", "sky-contact-sheet.png");
+  mkdirSync(dirname(out), { recursive: true });
+  const png = renderPng(buildSheetSvg(loadFixtures()));
+  writeFileSync(out, png);
+  console.log(`wrote ${out} (${png.length} bytes)`);
+}

@@ -1,14 +1,17 @@
 sprint:
   id: S02
-  status: in_progress   # in_progress | completed | failed | blocked
+  status: completed   # in_progress | completed | failed | blocked
   started_at: 2026-12-06T01:30:00Z
-  completed_at: null
+  completed_at: 2026-12-06T02:45:00Z
 tasks:
   total: 9
   completed: 8
-  blocked: 0
+  blocked: 1
 tests:
-  passed: 144
+  passed: 147
   failed: 0
 contract_violations: 0
-blocked_items: []   # each: {task, reason, needs}
+blocked_items:   # each: {task, reason, needs}
+  - task: T015
+    reason: "Contact sheet rendered to docs/qa/sky-contact-sheet.png; the owner sign-off line in docs/qa-checklist.md is unchecked. A worker cannot give visual sign-off."
+    needs: "product owner visual review"
