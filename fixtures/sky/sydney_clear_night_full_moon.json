@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "name": "sydney_clear_night_full_moon",
+  "description": "Sydney at 22:00 local on the night of the 2026-05-31 full moon: clear, moon high.",
+  "inputs": {
+    "lat": -33.8688,
+    "lon": 151.2093,
+    "time_utc": "2026-05-31T12:00:00Z",
+    "cloud_cover": 0,
+    "precip_mm": 0,
+    "snowfall_cm": 0,
+    "wmo_code": 0
+  },
+  "expected": {
+    "sun_altitude_deg": -62.488,
+    "sun_azimuth_deg": 251.7097,
+    "moon_altitude_deg": 64.1668,
+    "moon_phase": 0.5041,
+    "gradient": [
+      "#0A0F24",
+      "#1A2346",
+      "#2B3458"
+    ],
+    "horizon": "#171D36",
+    "overlays": [
+      "moon",
+      "stars"
+    ],
+    "sun_x": null,
+    "sunrise_utc": "2026-05-30T20:50:49Z",
+    "sunset_utc": "2026-05-31T06:54:38Z"
+  },
+  "tolerance": {
+    "angle_deg": 0.05,
+    "colour_channel": 1,
+    "minutes": 2
+  }
+}

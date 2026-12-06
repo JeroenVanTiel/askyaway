@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "name": "amsterdam_overcast_day",
+  "description": "Amsterdam mid-day, fully overcast and dry.",
+  "inputs": {
+    "lat": 52.3676,
+    "lon": 4.9041,
+    "time_utc": "2026-10-15T11:30:00Z",
+    "cloud_cover": 100,
+    "precip_mm": 0,
+    "snowfall_cm": 0,
+    "wmo_code": 3
+  },
+  "expected": {
+    "sun_altitude_deg": 29.0386,
+    "sun_azimuth_deg": 181.0902,
+    "moon_altitude_deg": -2.9761,
+    "moon_phase": 0.1534,
+    "gradient": [
+      "#446693",
+      "#739ABF",
+      "#C7DAE7"
+    ],
+    "horizon": "#546866",
+    "overlays": [
+      "sun",
+      "clouds_heavy"
+    ],
+    "sun_x": 0.5061,
+    "sunrise_utc": "2026-10-15T06:05:28Z",
+    "sunset_utc": "2026-10-15T16:45:56Z"
+  },
+  "tolerance": {
+    "angle_deg": 0.05,
+    "colour_channel": 1,
+    "minutes": 2
+  }
+}

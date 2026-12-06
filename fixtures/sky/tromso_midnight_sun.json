@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "name": "tromso_midnight_sun",
+  "description": "Tromso at local midnight (22:00Z, UTC+2) near the June solstice: the sun is still up.",
+  "inputs": {
+    "lat": 69.6492,
+    "lon": 18.9553,
+    "time_utc": "2026-06-21T22:00:00Z",
+    "cloud_cover": 10,
+    "precip_mm": 0,
+    "snowfall_cm": 0,
+    "wmo_code": 1
+  },
+  "expected": {
+    "sun_altitude_deg": 3.6644,
+    "sun_azimuth_deg": 349.4193,
+    "moon_altitude_deg": 1.3102,
+    "moon_phase": 0.2501,
+    "gradient": [
+      "#506E9E",
+      "#C29890",
+      "#F3CEA5"
+    ],
+    "horizon": "#414E68",
+    "overlays": [
+      "sun"
+    ],
+    "sun_x": 1,
+    "sunrise_utc": null,
+    "sunset_utc": null
+  },
+  "tolerance": {
+    "angle_deg": 0.05,
+    "colour_channel": 1,
+    "minutes": 2
+  }
+}

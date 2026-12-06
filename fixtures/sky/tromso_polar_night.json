@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "name": "tromso_polar_night",
+  "description": "Tromso at noon on the December solstice: the sun stays below the horizon all day.",
+  "inputs": {
+    "lat": 69.6492,
+    "lon": 18.9553,
+    "time_utc": "2026-12-21T11:00:00Z",
+    "cloud_cover": 60,
+    "precip_mm": 0,
+    "snowfall_cm": 0,
+    "wmo_code": 2
+  },
+  "expected": {
+    "sun_altitude_deg": -3.0362,
+    "sun_azimuth_deg": 184.0803,
+    "moon_altitude_deg": 8.4397,
+    "moon_phase": 0.3982,
+    "gradient": [
+      "#35446F",
+      "#74668A",
+      "#B9969A"
+    ],
+    "horizon": "#343D58",
+    "overlays": [
+      "moon",
+      "clouds_light"
+    ],
+    "sun_x": null,
+    "sunrise_utc": null,
+    "sunset_utc": null
+  },
+  "tolerance": {
+    "angle_deg": 0.05,
+    "colour_channel": 1,
+    "minutes": 2
+  }
+}
