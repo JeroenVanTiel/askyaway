@@ -23,6 +23,7 @@ function state(over: Partial<SkyState> = {}): SkyState {
     sunAltitude: 30,
     sunAzimuth: 180,
     moonAltitude: -20,
+    moonAzimuth: 180,
     cloudCover: 0,
     precipMm: 0,
     snowfallCm: 0,
@@ -250,6 +251,24 @@ describe("sun_x (decision 4)", () => {
   });
 });
 
+describe("moon_x (same mapping as sun_x)", () => {
+  const x = (lat: number, az: number, over: Partial<SkyState> = {}) =>
+    skyFromState(state({ lat, sunAltitude: -30, moonAltitude: 30, moonAzimuth: az, ...over })).moonX;
+  it("maps the moon azimuth like the sun, hemisphere-aware", () => {
+    expect(x(50, 180)).toBe(0.5);
+    expect(x(50, 90)).toBe(0);
+    expect(x(50, 270)).toBe(1);
+    expect(x(50, 30)).toBe(0);
+    expect(x(-33, 0)).toBe(0.5);
+    expect(x(-33, 45)).toBe(0.75);
+  });
+  it("is null when the moon is not drawn", () => {
+    expect(x(50, 180, { moonAltitude: 0 })).toBeNull();
+    expect(x(50, 180, { sunAltitude: 5 })).toBeNull();
+    expect(x(50, 180, { cloudCover: 70 })).toBeNull();
+  });
+});
+
 describe("computeSky", () => {
   const schema = JSON.parse(
     readFileSync(join(resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", ".."), "schemas", "sky-fixture.v1.schema.json"), "utf8"),
@@ -279,7 +298,7 @@ describe("computeSky", () => {
     };
     expect(validate(fixture), JSON.stringify(validate.errors)).toBe(true);
     expect(Object.keys(expected).sort()).toEqual(
-      ["gradient", "horizon", "moon_altitude_deg", "moon_phase", "overlays", "sun_altitude_deg", "sun_azimuth_deg", "sun_x", "sunrise_utc", "sunset_utc"].sort(),
+      ["gradient", "horizon", "moon_altitude_deg", "moon_azimuth_deg", "moon_phase", "moon_x", "overlays", "sun_altitude_deg", "sun_azimuth_deg", "sun_x", "sunrise_utc", "sunset_utc"].sort(),
     );
   });
 
@@ -309,7 +328,7 @@ describe("computeSky", () => {
 
   it("rounds angles and phase to 4 decimals", () => {
     const r = computeSky(input);
-    for (const v of [r.sun_altitude_deg, r.sun_azimuth_deg, r.moon_altitude_deg, r.moon_phase]) {
+    for (const v of [r.sun_altitude_deg, r.sun_azimuth_deg, r.moon_altitude_deg, r.moon_azimuth_deg, r.moon_phase]) {
       expect(Math.abs(v * 1e4 - Math.round(v * 1e4))).toBeLessThan(1e-6);
     }
   });

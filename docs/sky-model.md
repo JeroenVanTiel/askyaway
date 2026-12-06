@@ -95,6 +95,15 @@ When `cloud_cover >= 70` (the `clouds_heavy` threshold), neither `sun` nor `moon
 overlays and `sun_x` is `null`. Colours are unchanged: the gradient still follows sun altitude.
 The rule is in spec §8.3 and in both the TypeScript and Swift models.
 
+## Decision 8: moon azimuth and moon_x (added 2026-12-06)
+
+The output adds `moon_azimuth_deg` (degrees clockwise from north, rounded to 4 decimals) and
+`moon_x`. `moon_x` maps the moon azimuth exactly like `sun_x` (decision 4, viewer faces the
+equator, clamped to 0-1) and is `null` whenever the `moon` overlay is not drawn. Renderers place
+the moon at `moon_x` instead of a fixed spot. The sky-fixture.v1 contract and all fixtures carry
+both fields. Where the sun and moon sit vertically on the curved hill is a rendering rule, in
+`assets/sky/horizon.v1.json` (`body_placement`).
+
 ## Implementation notes (no decision changed)
 
 These pin down details the decisions leave open, so all ports behave the same.

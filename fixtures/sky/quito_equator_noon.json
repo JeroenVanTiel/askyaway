@@ -15,6 +15,7 @@
     "sun_altitude_deg": 87.1811,
     "sun_azimuth_deg": 85.4756,
     "moon_altitude_deg": 65.3701,
+    "moon_azimuth_deg": 59.983,
     "moon_phase": 0.0606,
     "gradient": [
       "#1B63B8",
@@ -26,6 +27,7 @@
       "sun"
     ],
     "sun_x": 0.9749,
+    "moon_x": null,
     "sunrise_utc": "2026-03-20T11:17:59Z",
     "sunset_utc": "2026-03-20T23:24:30Z"
   },

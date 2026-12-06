@@ -15,6 +15,7 @@
     "sun_altitude_deg": 3.6644,
     "sun_azimuth_deg": 349.4193,
     "moon_altitude_deg": 1.3102,
+    "moon_azimuth_deg": 259.3157,
     "moon_phase": 0.2501,
     "gradient": [
       "#506E9E",
@@ -26,6 +27,7 @@
       "sun"
     ],
     "sun_x": 1,
+    "moon_x": null,
     "sunrise_utc": null,
     "sunset_utc": null
   },

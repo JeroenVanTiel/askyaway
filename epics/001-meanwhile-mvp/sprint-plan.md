@@ -94,6 +94,9 @@ it. S02 (T007) writes them into `docs/sky-model.md`. Every platform implements t
    `round_half_up(v × 255)` → uppercase hex. No gamut mapping beyond the clamp.
 7. **Heavy cloud hides the sun and moon** (added 2026-12-06): when `cloud_cover >= 70`, no `sun`
    or `moon` overlay and `sun_x` is `null`. Colours are unchanged. Spec §8.3 updated to match.
+8. **Moon azimuth and `moon_x`** (added 2026-12-06): the model outputs `moon_azimuth_deg` and
+   `moon_x` (same mapping as `sun_x`, `null` when the moon is not drawn). sky-fixture.v1 updated.
+   Renderers place the sun and moon on the hill surface (`horizon.v1.json` `body_placement`).
 
 **Visual direction for renderers** (S07, S09, S10, S14): "atmospheric minimalism", as set out
 in the same notes.

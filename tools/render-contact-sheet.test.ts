@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSheetSvg, loadClouds, loadFixtures, loadHorizon, renderPng } from "./render-contact-sheet.ts";
+import { bodyCentreY, buildSheetSvg, hillSurface, loadClouds, loadFixtures, loadHorizon, renderPng } from "./render-contact-sheet.ts";
 
 describe("sky contact sheet", () => {
   const fixtures = loadFixtures();
@@ -63,6 +63,33 @@ describe("sky contact sheet", () => {
     const h = loadHorizon();
     for (const f of fixtures) expect(svg).toContain(`d="${h.d}" fill="${f.expected.horizon}"`);
     expect(svg).not.toMatch(/<rect y="\d+(\.\d+)?" width="\d+" height="\d+" fill="#[0-9A-F]{6}"\/>/);
+  });
+
+  it("hill surface: 60% of the box at the sides, 15% at the centre (owner, 2026-12-06)", () => {
+    expect(hillSurface(0)).toBeCloseTo(0.6, 6);
+    expect(hillSurface(1)).toBeCloseTo(0.6, 6);
+    expect(hillSurface(0.5)).toBeCloseTo(0.15, 6);
+    expect(hillSurface(0.25)).toBeLessThan(0.6);
+    expect(hillSurface(0.25)).toBeGreaterThan(0.15);
+    expect(hillSurface(0.25)).toBeCloseTo(hillSurface(0.75), 6);
+  });
+
+  it("sun and moon altitude is measured from the hill surface at their own x", () => {
+    for (const x of [0, 0.25, 0.5, 0.8, 1]) {
+      const ground = bodyCentreY(0, x);
+      // At 0 degrees the body centre sits on the hill, so half of it shows.
+      expect(bodyCentreY(-3, x)).toBe(ground);
+      expect(bodyCentreY(10, x)).toBeLessThan(ground);
+      expect(bodyCentreY(90, x)).toBeCloseTo(bodyCentreY(90, 0), 6);
+    }
+    expect(bodyCentreY(0, 0.5)).toBeLessThan(bodyCentreY(0, 0));
+  });
+
+  it("places the moon at moon_x, not a fixed spot", () => {
+    const sydney = fixtures.find((f) => f.name === "sydney_clear_night_full_moon")!;
+    const svg = buildSheetSvg([sydney]);
+    expect(sydney.expected.moon_x).not.toBeNull();
+    expect(svg).not.toContain('cx="270"');
   });
 
   it("rasterises to a PNG", () => {

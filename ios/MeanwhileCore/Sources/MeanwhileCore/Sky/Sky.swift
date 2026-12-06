@@ -59,17 +59,20 @@ public struct SkyState {
     /// Degrees clockwise from north.
     public var sunAzimuth: Double
     public var moonAltitude: Double
+    /// Degrees clockwise from north.
+    public var moonAzimuth: Double
     public var cloudCover: Double
     public var precipMm: Double
     public var snowfallCm: Double
     public var wmoCode: Int
 
     public init(lat: Double, sunAltitude: Double, sunAzimuth: Double, moonAltitude: Double,
-                cloudCover: Double, precipMm: Double, snowfallCm: Double, wmoCode: Int) {
+                moonAzimuth: Double, cloudCover: Double, precipMm: Double, snowfallCm: Double, wmoCode: Int) {
         self.lat = lat
         self.sunAltitude = sunAltitude
         self.sunAzimuth = sunAzimuth
         self.moonAltitude = moonAltitude
+        self.moonAzimuth = moonAzimuth
         self.cloudCover = cloudCover
         self.precipMm = precipMm
         self.snowfallCm = snowfallCm
@@ -83,10 +86,12 @@ public struct SkyColours: Equatable {
     public var overlays: [Overlay]
     /// nil when the sun is not drawn. Unrounded.
     public var sunX: Double?
+    /// nil when the moon is not drawn. Unrounded. Same mapping as sunX.
+    public var moonX: Double?
 }
 
-/// Decision 4: viewer faces the equator; clamp to 0-1.
-private func sunX(lat: Double, azimuth: Double) -> Double {
+/// Decision 4: viewer faces the equator; clamp to 0-1. Used for the sun and the moon.
+private func azimuthX(lat: Double, azimuth: Double) -> Double {
     let raw = lat >= 0 ? (azimuth - 90) / 180 : ((azimuth - 270 + 360).truncatingRemainder(dividingBy: 360)) / 180
     return min(1, max(0, raw))
 }
@@ -119,13 +124,15 @@ public func skyFromState(_ s: SkyState) -> SkyColours {
     let overcast = s.cloudCover >= 70
     let sunDrawn = s.sunAltitude > 0 && !overcast
     if sunDrawn { overlays.insert(.sun) }
-    if s.sunAltitude <= 0 && s.moonAltitude > 0 && !overcast { overlays.insert(.moon) }
+    let moonDrawn = s.sunAltitude <= 0 && s.moonAltitude > 0 && !overcast
+    if moonDrawn { overlays.insert(.moon) }
 
     return SkyColours(
         gradient: stops.map(oklabToHex),
         horizon: oklabToHex(horizon),
         overlays: Overlay.allCases.filter { overlays.contains($0) },
-        sunX: sunDrawn ? sunX(lat: s.lat, azimuth: s.sunAzimuth) : nil
+        sunX: sunDrawn ? azimuthX(lat: s.lat, azimuth: s.sunAzimuth) : nil,
+        moonX: moonDrawn ? azimuthX(lat: s.lat, azimuth: s.moonAzimuth) : nil
     )
 }
 
@@ -155,11 +162,13 @@ public struct SkyExpected: Equatable {
     public var sunAltitudeDeg: Double
     public var sunAzimuthDeg: Double
     public var moonAltitudeDeg: Double
+    public var moonAzimuthDeg: Double
     public var moonPhase: Double
     public var gradient: [String]
     public var horizon: String
     public var overlays: [Overlay]
     public var sunX: Double?
+    public var moonX: Double?
     public var sunriseUtc: String?
     public var sunsetUtc: String?
 }
@@ -181,6 +190,7 @@ public func computeSky(_ inputs: SkyInputs) throws -> SkyExpected {
         sunAltitude: sun.altitude,
         sunAzimuth: sun.azimuth,
         moonAltitude: moon.altitude,
+        moonAzimuth: moon.azimuth,
         cloudCover: inputs.cloudCover,
         precipMm: inputs.precipMm,
         snowfallCm: inputs.snowfallCm,
@@ -191,11 +201,13 @@ public func computeSky(_ inputs: SkyInputs) throws -> SkyExpected {
         sunAltitudeDeg: round4(sun.altitude),
         sunAzimuthDeg: round4(sun.azimuth),
         moonAltitudeDeg: round4(moon.altitude),
+        moonAzimuthDeg: round4(moon.azimuth),
         moonPhase: round4(moonPhase(timeMs: timeMs)),
         gradient: sky.gradient,
         horizon: sky.horizon,
         overlays: sky.overlays,
         sunX: sky.sunX.map(round4),
+        moonX: sky.moonX.map(round4),
         sunriseUtc: events.sunrise.map(formatISO8601Seconds),
         sunsetUtc: events.sunset.map(formatISO8601Seconds)
     )

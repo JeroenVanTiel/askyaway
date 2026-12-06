@@ -6,5 +6,6 @@
   "d": "M 0 12 C 25 0 75 0 100 12 L 100 20 L 0 20 Z",
   "height": 0.22,
   "placement": "Stretch the box to the full panel width and to `height` x panel height, with its bottom on the panel's bottom edge (non-uniform scale is fine). The hill peaks at 15% of the box height (centre) and meets the panel sides at 60%. Draw it after the sun, moon, clouds, precipitation and fog so a low sun sets behind the hill.",
+  "body_placement": "Owner decision 2026-12-06: the sun and moon follow the hill. For a body at panel x fraction px (sun: from sun_x, moon: from moon_x, mapped to the body's centre x), the ground line is the hill surface at px: solve the path's cubic segment for x = px * box_w and take its y. Centre y = ground - (max(altitude, 0) / 90) * (ground - zenith_y), where zenith_y is the renderer's own top line. At 0 degrees the body's centre sits on the hill, so half of it shows; it then sinks behind the hill (the hill is drawn on top).",
   "sky_area": "For overlay placement, the sky area ends where the hill's sides meet the panel (box top + 60% of box height)."
 }
