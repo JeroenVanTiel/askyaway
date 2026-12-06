@@ -1,6 +1,9 @@
 ---
 import "../styles/global.css";
 import { dirOf, type Locale } from "../lib/i18n.ts";
+import { SITE_URL } from "../lib/config.ts";
+
+const abs = (path: string) => new URL(path, SITE_URL).href;
 
 interface Props {
   locale: Locale;
@@ -10,10 +13,12 @@ interface Props {
   ogImage?: string;
   /** Alternate-language links as [locale, path]. */
   alternates?: Array<[Locale, string]>;
+  /** Site-relative path of this page; becomes the canonical link. */
+  canonical?: string;
   noindex?: boolean;
 }
 
-const { locale, title, description, ogImage = "/og-default.png", alternates = [], noindex = false } = Astro.props;
+const { locale, title, description, ogImage = "/og-default.png", alternates = [], canonical, noindex = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -26,11 +31,12 @@ const { locale, title, description, ogImage = "/og-default.png", alternates = []
     {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:title" content={title} />
     {description && <meta property="og:description" content={description} />}
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:image" content={abs(ogImage)} />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    {alternates.map(([alt, path]) => <link rel="alternate" hreflang={alt} href={path} />)}
+    {canonical && <link rel="canonical" href={abs(canonical)} />}
+    {alternates.map(([alt, path]) => <link rel="alternate" hreflang={alt} href={abs(path)} />)}
   </head>
   <body>
     <slot />

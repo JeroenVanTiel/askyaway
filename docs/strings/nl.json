@@ -90,5 +90,19 @@
   "pay.cta": "Doorgaan",
   "pay.restore": "Aankopen herstellen",
 
-  "web.landing.title": "Zie de lucht boven de mensen die je mist"
+  "web.brand": "Meanwhile",
+  "web.lang.switch": "English",
+
+  "web.landing.title": "Zie de lucht boven de mensen die je mist",
+  "web.landing.description": "Meanwhile toont de lucht, het weer en de lokale tijd waar de mensen zijn die je mist.",
+  "web.landing.lede": "De lucht, het weer en de lokale tijd waar de mensen zijn die je mist. Zie in één oogopslag wanneer het een goed moment is om te bellen.",
+  "web.landing.cta.appstore": "Download in de App Store",
+  "web.landing.cta.playstore": "Ontdek het op Google Play",
+  "web.landing.how.title": "Zo werkt het",
+  "web.landing.how.1": "Voeg de mensen toe die je mist, met de stad waar ze wonen.",
+  "web.landing.how.2": "Hun lucht verschijnt, met het echte weer en de lokale tijd.",
+  "web.landing.how.3": "Zet hem op je beginscherm en bel wanneer het uitkomt.",
+  "web.landing.privacy.title": "Privé door ontwerp",
+  "web.landing.privacy.body": "Geen account, geen cookies, geen trackers. Je plekken en namen verlaten je toestel nooit.",
+  "web.landing.try": "Zoek een stad op het web"
 }

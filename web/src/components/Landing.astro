@@ -1,15 +1,137 @@
 ---
 import Base from "../layouts/Base.astro";
-import { t, type Locale } from "../lib/i18n.ts";
+import Sky from "./Sky.astro";
+import { computeSky } from "@meanwhile/sky-model";
+import { APP_STORE_URL, PLAY_STORE_URL } from "../lib/config.ts";
+import { LOCALES, t, type Locale } from "../lib/i18n.ts";
 
 interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
+const other = LOCALES.find((l) => l !== locale)!;
+
+// Decorative hero sky: golden hour over Dubai, computed once at build time by the shared model.
+const hero = computeSky({ lat: 25.2048, lon: 55.2708, time_utc: "2026-11-15T12:50:00Z", cloud_cover: 15, precip_mm: 0, snowfall_cm: 0, wmo_code: 1 });
 ---
 
-<Base locale={locale} title={t(locale, "web.landing.title")}>
+<Base
+  locale={locale}
+  title={`${t(locale, "web.brand")} - ${t(locale, "web.landing.title")}`}
+  description={t(locale, "web.landing.description")}
+  canonical={`/${locale}/`}
+  alternates={LOCALES.map((l): [Locale, string] => [l, `/${l}/`])}
+>
+  <header class="top">
+    <span class="brand">{t(locale, "web.brand")}</span>
+    <a class="lang" href={`/${other}/`} lang={other} hreflang={other}>{t(locale, "web.lang.switch")}</a>
+  </header>
   <main>
-    <h1>{t(locale, "web.landing.title")}</h1>
+    <section class="hero">
+      <div class="sky"><Sky sky={hero} id="hero" /></div>
+      <div class="card">
+        <h1>{t(locale, "web.landing.title")}</h1>
+        <p class="lede">{t(locale, "web.landing.lede")}</p>
+        <p class="cta">
+          <a class="button" href={APP_STORE_URL} rel="noopener">{t(locale, "web.landing.cta.appstore")}</a>
+          <a class="button" href={PLAY_STORE_URL} rel="noopener">{t(locale, "web.landing.cta.playstore")}</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>{t(locale, "web.landing.how.title")}</h2>
+      <ol>
+        <li>{t(locale, "web.landing.how.1")}</li>
+        <li>{t(locale, "web.landing.how.2")}</li>
+        <li>{t(locale, "web.landing.how.3")}</li>
+      </ol>
+    </section>
+
+    <section class="section">
+      <h2>{t(locale, "web.landing.privacy.title")}</h2>
+      <p>{t(locale, "web.landing.privacy.body")}</p>
+      <p><a href={`/${locale}/place/`}>{t(locale, "web.landing.try")}</a></p>
+    </section>
   </main>
 </Base>
+
+<style>
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-2) var(--space-3);
+  }
+  .brand {
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .lang {
+    padding: var(--space-1);
+  }
+  /* The sky is a phone-shaped panel next to the text, like the app's sky panels. Text never sits on
+     the sky, so contrast does not depend on the weather (NFR-005). */
+  .hero {
+    display: grid;
+    gap: var(--space-4);
+    align-items: center;
+    justify-items: center;
+    max-inline-size: 64rem;
+    margin-inline: auto;
+    padding: var(--space-3);
+  }
+  @media (min-width: 48rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+    }
+    .sky {
+      order: 2;
+    }
+  }
+  .sky {
+    inline-size: min(100%, 20rem);
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    border-radius: var(--radius);
+  }
+  .card {
+    max-inline-size: var(--measure);
+    padding: var(--space-4);
+    border-radius: var(--radius);
+    background: var(--surface-1);
+  }
+  h1 {
+    font-size: clamp(1.75rem, 5vw, 2.75rem);
+    line-height: 1.15;
+  }
+  .lede {
+    margin-block: var(--space-2) var(--space-3);
+    color: var(--text-muted);
+    font-size: 1.125rem;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .section {
+    max-inline-size: var(--measure);
+    margin-inline: auto;
+    padding: var(--space-6) var(--space-3) 0;
+  }
+  .section:last-child {
+    padding-block-end: var(--space-6);
+  }
+  h2 {
+    margin-block-end: var(--space-2);
+    font-size: 1.5rem;
+  }
+  ol {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+  }
+  li + li {
+    margin-block-start: var(--space-1);
+  }
+</style>
