@@ -29,6 +29,18 @@ describe("sky contact sheet", () => {
     expect(Object.keys(clouds.layouts).sort()).toEqual(["clouds_heavy", "clouds_light"]);
   });
 
+  it("cloud layouts stay calm: at most two clouds, clear of the time area (owner, 2026-12-06)", () => {
+    const clouds = loadClouds();
+    for (const layout of Object.values(clouds.layouts)) {
+      expect(layout.length).toBeLessThanOrEqual(2);
+      for (const item of layout) {
+        // The time sits top-left in every sky panel (UI examples); clouds start right of 30% width.
+        expect(item.x).toBeGreaterThanOrEqual(0.3);
+        expect(item.x + item.w).toBeLessThanOrEqual(1.0);
+      }
+    }
+  });
+
   it("draws clouds from the shared asset, never as ellipses", () => {
     const svg = buildSheetSvg(fixtures);
     expect(svg).not.toContain("<ellipse");
