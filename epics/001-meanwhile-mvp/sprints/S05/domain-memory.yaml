@@ -1,6 +1,6 @@
 version: "1.0"
 created: 2026-12-06T02:00:00Z
-last_updated: 2026-12-06T00:51:55Z
+last_updated: 2026-12-06T00:53:15Z
 goal:
   original_prompt: Sprint S05 pipeline-core of epic 001-meanwhile-mvp
   expanded_description: "Cloudflare Worker that builds and serves place files: weather fetch with fallback, sun table, holidays and important days, R2 storage, KV registry and the two public endpoints."
@@ -77,7 +77,7 @@ features:
     domain: backend
   - id: T033
     name: Endpoint tests against pipeline-v1.yaml
-    status: untested
+    status: passing
     test_file: pipeline/test/routes.test.ts
     impl_file: ""
     priority: 8
@@ -139,6 +139,11 @@ log:
     action: completed_feature
     feature_id: T032
     result: "build.ts: weather+sun+days+attribution, standalone Ajv validator (Workers forbid eval), 24000-byte cap, no write on failure, moments carried over; 336 tests green"
+  - timestamp: 2026-12-06T00:53:15Z
+    agent: worker
+    action: completed_feature
+    feature_id: T033
+    result: Endpoint tests against pipeline-v1.yaml (fresh/stale/absent/503/400/404, headers, health, GET-only, privacy, queue consumer, city lookup); red confirmed
 tried: {}
 current:
   feature_id: null
@@ -149,7 +154,7 @@ tests:
   passing: 336
   failing: 0
   skipped: 0
-  last_run: 2026-12-06T00:51:55Z
+  last_run: 2026-12-06T00:53:15Z
   command: npm test
   coverage: null
 metadata:
