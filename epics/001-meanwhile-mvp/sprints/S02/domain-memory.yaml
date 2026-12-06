@@ -13,7 +13,7 @@ goal:
     - "Implement the settled sky-model decisions (2026-12-06) exactly"
 features:
   - {id: T007, name: "Write up the settled sky-model decisions", status: passing, test_file: "", impl_file: docs/sky-model.md, priority: 1, dependencies: [], domain: general}
-  - {id: T008, name: "Solar position tests against reference values", status: untested, test_file: packages/sky-model/test/sun.test.ts, impl_file: "", priority: 2, dependencies: [], domain: backend}
+  - {id: T008, name: "Solar position tests against reference values", status: failing, test_file: packages/sky-model/test/sun.test.ts, impl_file: "", priority: 2, dependencies: [], domain: backend}
   - {id: T009, name: "Implement NOAA solar position and sun events", status: untested, test_file: packages/sky-model/test/sun.test.ts, impl_file: packages/sky-model/src/sun.ts, priority: 3, dependencies: [T008], domain: backend}
   - {id: T010, name: "Moon altitude and phase tests", status: untested, test_file: packages/sky-model/test/moon.test.ts, impl_file: "", priority: 4, dependencies: [T007], domain: backend}
   - {id: T011, name: "Implement moon position and phase", status: untested, test_file: packages/sky-model/test/moon.test.ts, impl_file: packages/sky-model/src/moon.ts, priority: 5, dependencies: [T010], domain: backend}
