@@ -3,6 +3,7 @@ import { sunEvents } from "@meanwhile/sky-model";
 import type { ImportantDaysTable } from "@meanwhile/important-days";
 import { validate } from "./generated/validate-place-file.js";
 import { addDays, buildDays, localDate, type PlaceDay } from "./days.ts";
+import type { Moment } from "./moments/types.ts";
 import { summaryKey } from "./summary-key.ts";
 import { fetchWeather, type Weather, type WeatherHour, type WeatherNow } from "./weather/index.ts";
 
@@ -19,13 +20,7 @@ export interface CityMeta {
   tz: string;
 }
 
-export interface Moment {
-  id: string;
-  type: string;
-  severity: "normal" | "severe";
-  at: string;
-  data?: Record<string, unknown>;
-}
+export type { Moment };
 
 interface SunDay {
   date: string;
@@ -56,6 +51,11 @@ export interface BuildDeps {
   openMeteoKey?: string;
   metUserAgent?: string;
   table?: ImportantDaysTable;
+  /**
+   * Moments job hook: called with the fetched weather and days, returns the moments to publish.
+   * It lets one weather call serve both the place file and the moment rules (NFR-004).
+   */
+  momentsFor?: (input: { weather: Weather; days: PlaceDay[] }) => Moment[] | Promise<Moment[]>;
 }
 
 export class BuildError extends Error {
@@ -112,6 +112,8 @@ export async function buildPlaceFile(
   }
   const days = await buildDays({ fetcher: deps.fetcher, kv: deps.kv, table: deps.table }, city, nowMs);
 
+  const published = deps.momentsFor ? await deps.momentsFor({ weather, days }) : moments;
+
   const file: PlaceFile = {
     v: 1,
     city: { id: city.id, name: city.name, country: city.country, ...(city.admin1 ? { admin1: city.admin1 } : {}), lat: city.lat, lon: city.lon, tz: city.tz },
@@ -121,7 +123,7 @@ export async function buildPlaceFile(
     hourly: weather.hourly,
     sun: sunDays(city, nowMs),
     days,
-    moments,
+    moments: published,
     attribution: [SOURCE_ATTRIBUTION[weather.source], "GeoNames (CC BY 4.0)", "Public holidays by Nager.Date (MIT)"],
   };
 
@@ -135,7 +137,7 @@ export async function buildPlaceFile(
   return { file, body };
 }
 
-async function existingMoments(places: BuildDeps["places"], cityId: string): Promise<Moment[]> {
+export async function existingMoments(places: BuildDeps["places"], cityId: string): Promise<Moment[]> {
   try {
     const obj = await places.get(placeKey(cityId));
     const parsed = obj ? (JSON.parse(await obj.text()) as { moments?: Moment[] }) : null;
@@ -151,7 +153,7 @@ async function existingMoments(places: BuildDeps["places"], cityId: string): Pro
  * are carried over, so an hourly rebuild never erases them.
  */
 export async function buildAndStore(deps: BuildDeps, city: CityMeta, nowMs: number, moments?: Moment[]): Promise<PlaceFile> {
-  const { file, body } = await buildPlaceFile(deps, city, nowMs, moments ?? (await existingMoments(deps.places, city.id)));
+  const { file, body } = await buildPlaceFile(deps, city, nowMs, moments ?? (deps.momentsFor ? [] : await existingMoments(deps.places, city.id)));
   await deps.places.put(placeKey(city.id), body, {
     httpMetadata: { contentType: "application/json" },
     customMetadata: { generated_at: file.generated_at },

@@ -40,3 +40,28 @@ export async function countPlaceFiles(bucket: R2Bucket): Promise<number> {
   } while (cursor);
   return count;
 }
+
+async function listRequests(kv: KVNamespace, keep: (date: string) => boolean): Promise<string[]> {
+  const ids: string[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await kv.list<{ d?: string }>({ prefix: REQUEST_PREFIX, cursor });
+    for (const k of page.keys) if (k.metadata?.d && keep(k.metadata.d)) ids.push(k.name.slice(REQUEST_PREFIX.length));
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return ids;
+}
+
+/** Ids of cities requested within the last 7 days (today included). */
+export function listActiveCityIds(kv: KVNamespace, nowMs: number): Promise<string[]> {
+  const cutoff = addDays(utcDate(nowMs), -(ACTIVE_WINDOW_DAYS - 1));
+  return listRequests(kv, (d) => d >= cutoff);
+}
+
+export const IDLE_PRUNE_DAYS = 30;
+
+/** Ids of cities not requested for 30 days or more. */
+export function listIdleCityIds(kv: KVNamespace, nowMs: number): Promise<string[]> {
+  const cutoff = addDays(utcDate(nowMs), -IDLE_PRUNE_DAYS);
+  return listRequests(kv, (d) => d <= cutoff);
+}

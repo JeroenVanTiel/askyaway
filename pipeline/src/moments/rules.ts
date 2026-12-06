@@ -1,6 +1,6 @@
 import { addDays, localDate } from "../days.ts";
 import { haversineKm } from "../geo.ts";
-import type { DailyForecast, Moment, MomentContext, MomentType } from "./types.ts";
+import type { DailyForecast, Moment, MomentContext, MomentType, QuakeEvent } from "./types.ts";
 
 // Thresholds from spec 6.3.1. heat_wave, cold_snap and storm are assumptions, fixed for the MVP.
 export const HEAT_WAVE_TMAX_C = 35;
@@ -47,6 +47,26 @@ const normal = (ctx: MomentContext, type: MomentType, data?: Record<string, unkn
   ...(data ? { data } : {}),
 });
 
+/** Earthquake rule on its own (the earthquake_watch job has no forecast to evaluate). */
+export function evaluateEarthquakes(city: MomentContext["city"], nowMs: number, quakes: QuakeEvent[]): Moment[] {
+  const out: Moment[] = [];
+  for (const q of quakes) {
+    const age = nowMs - q.timeMs;
+    if (age < 0 || age > QUAKE_MAX_AGE_MS) continue;
+    const km = haversineKm(city.lat, city.lon, q.lat, q.lon);
+    const hit = (km <= QUAKE_NEAR.km && q.mag >= QUAKE_NEAR.minMag) || (km <= QUAKE_FAR.km && q.mag >= QUAKE_FAR.minMag);
+    if (!hit) continue;
+    out.push({
+      id: momentId(city.id, "earthquake", localDate(q.timeMs, city.tz), q.id),
+      type: "earthquake",
+      severity: "severe",
+      at: isoSeconds(q.timeMs),
+      data: { mag: q.mag, distance_km: Math.round(km) },
+    });
+  }
+  return out;
+}
+
 /** Evaluates all 7 rules and returns candidates. Dedupe against earlier moments is separate. */
 export function evaluateRules(ctx: MomentContext): Moment[] {
   const out: Moment[] = [];
@@ -65,20 +85,7 @@ export function evaluateRules(ctx: MomentContext): Moment[] {
     out.push(normal(ctx, "storm", { gust_kmh: Math.round(ctx.maxGustNext24hKmh) }));
   }
 
-  for (const q of ctx.quakes) {
-    const age = ctx.nowMs - q.timeMs;
-    if (age < 0 || age > QUAKE_MAX_AGE_MS) continue;
-    const km = haversineKm(ctx.city.lat, ctx.city.lon, q.lat, q.lon);
-    const hit = (km <= QUAKE_NEAR.km && q.mag >= QUAKE_NEAR.minMag) || (km <= QUAKE_FAR.km && q.mag >= QUAKE_FAR.minMag);
-    if (!hit) continue;
-    out.push({
-      id: momentId(ctx.city.id, "earthquake", localDate(q.timeMs, ctx.city.tz), q.id),
-      type: "earthquake",
-      severity: "severe",
-      at: isoSeconds(q.timeMs),
-      data: { mag: q.mag, distance_km: Math.round(km) },
-    });
-  }
+  out.push(...evaluateEarthquakes(ctx.city, ctx.nowMs, ctx.quakes));
 
   const alerts = ctx.hazards.filter((h) => h.level !== "green");
   const alert = alerts.find((h) => h.level === "red") ?? alerts[0];

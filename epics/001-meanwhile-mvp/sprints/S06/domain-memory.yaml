@@ -1,6 +1,6 @@
 version: "1.0"
 created: 2026-12-06T02:15:00Z
-last_updated: 2026-12-06T01:20:39Z
+last_updated: 2026-12-06T01:25:57Z
 goal:
   original_prompt: Sprint S06 pipeline-moments of epic 001-meanwhile-mvp
   expanded_description: "Moment rules, per-city event log, three cron jobs, FCM topic delivery, GDACS behind a flag and upstream call counters."
@@ -55,8 +55,8 @@ features:
     domain: backend
   - id: T041
     name: Cron jobs: refresh_active_cities, earthquake_watch, prune
-    status: untested
-    test_file: ""
+    status: passing
+    test_file: "pipeline/test/cron.test.ts"
     impl_file: pipeline/src/cron
     priority: 6
     dependencies: [T038, T040]
@@ -116,6 +116,11 @@ progress_log:
     action: completed_feature
     feature_id: T042
     result: "GDACS adapter behind hazards_gdacs (default off, no fetch when off); containment incl. holes; 9 tests"
+  - timestamp: 2026-12-06T01:25:57Z
+    agent: worker
+    action: completed_feature
+    feature_id: T041
+    result: "refresh fan-out, earthquake_watch, prune, scheduled dispatch, processCity with moments+FCM; wrangler crons; 559 tests total"
 tried: {}
 current:
   feature_id: null
