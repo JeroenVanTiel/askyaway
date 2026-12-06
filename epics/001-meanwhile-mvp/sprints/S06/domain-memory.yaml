@@ -1,6 +1,6 @@
 version: "1.0"
 created: 2026-12-06T02:15:00Z
-last_updated: 2026-12-06T01:18:54Z
+last_updated: 2026-12-06T01:19:43Z
 goal:
   original_prompt: Sprint S06 pipeline-moments of epic 001-meanwhile-mvp
   expanded_description: "Moment rules, per-city event log, three cron jobs, FCM topic delivery, GDACS behind a flag and upstream call counters."
@@ -39,8 +39,8 @@ features:
     domain: backend
   - id: T039
     name: FCM sender payload test
-    status: untested
-    test_file: ""
+    status: passing
+    test_file: "pipeline/test/fcm.test.ts"
     impl_file: pipeline/test/fcm.test.ts
     priority: 4
     dependencies: []
@@ -101,6 +101,11 @@ progress_log:
     action: completed_feature
     feature_id: T038
     result: "R2 event log, 130-day trim, archive fallback until log age 120d; 12 tests"
+  - timestamp: 2026-12-06T01:19:43Z
+    agent: worker
+    action: completed_feature
+    feature_id: T039
+    result: "FCM payload and sender tests; red until T040"
 tried: {}
 current:
   feature_id: null
