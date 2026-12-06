@@ -60,6 +60,8 @@ export interface SkyState {
   /** Degrees clockwise from north. */
   sunAzimuth: number;
   moonAltitude: number;
+  /** Degrees clockwise from north. */
+  moonAzimuth: number;
   cloudCover: number;
   precipMm: number;
   snowfallCm: number;
@@ -72,10 +74,12 @@ export interface SkyColours {
   overlays: Overlay[];
   /** null when the sun is not drawn. Unrounded. */
   sunX: number | null;
+  /** null when the moon is not drawn. Unrounded. Same mapping as sunX. */
+  moonX: number | null;
 }
 
-/** Decision 4: viewer faces the equator; clamp to 0-1. */
-function sunX(lat: number, azimuth: number): number {
+/** Decision 4: viewer faces the equator; clamp to 0-1. Used for the sun and the moon. */
+function azimuthX(lat: number, azimuth: number): number {
   const raw = lat >= 0 ? (azimuth - 90) / 180 : ((azimuth - 270 + 360) % 360) / 180;
   return Math.min(1, Math.max(0, raw));
 }
@@ -107,13 +111,15 @@ export function skyFromState(s: SkyState): SkyColours {
   const overcast = s.cloudCover >= 70;
   const sunDrawn = s.sunAltitude > 0 && !overcast;
   if (sunDrawn) overlays.add("sun");
-  if (s.sunAltitude <= 0 && s.moonAltitude > 0 && !overcast) overlays.add("moon");
+  const moonDrawn = s.sunAltitude <= 0 && s.moonAltitude > 0 && !overcast;
+  if (moonDrawn) overlays.add("moon");
 
   return {
     gradient: [oklabToHex(stops[0]), oklabToHex(stops[1]), oklabToHex(stops[2])],
     horizon: oklabToHex(horizon),
     overlays: OVERLAY_ORDER.filter((o) => overlays.has(o)),
-    sunX: sunDrawn ? sunX(s.lat, s.sunAzimuth) : null,
+    sunX: sunDrawn ? azimuthX(s.lat, s.sunAzimuth) : null,
+    moonX: moonDrawn ? azimuthX(s.lat, s.moonAzimuth) : null,
   };
 }
 
@@ -132,11 +138,13 @@ export interface SkyExpected {
   sun_altitude_deg: number;
   sun_azimuth_deg: number;
   moon_altitude_deg: number;
+  moon_azimuth_deg: number;
   moon_phase: number;
   gradient: [string, string, string];
   horizon: string;
   overlays: Overlay[];
   sun_x: number | null;
+  moon_x: number | null;
   sunrise_utc: string | null;
   sunset_utc: string | null;
 }
@@ -156,6 +164,7 @@ export function computeSky(inputs: SkyInputs): SkyExpected {
     sunAltitude: sun.altitude,
     sunAzimuth: sun.azimuth,
     moonAltitude: moon.altitude,
+    moonAzimuth: moon.azimuth,
     cloudCover: inputs.cloud_cover,
     precipMm: inputs.precip_mm,
     snowfallCm: inputs.snowfall_cm,
@@ -166,11 +175,13 @@ export function computeSky(inputs: SkyInputs): SkyExpected {
     sun_altitude_deg: round4(sun.altitude),
     sun_azimuth_deg: round4(sun.azimuth),
     moon_altitude_deg: round4(moon.altitude),
+    moon_azimuth_deg: round4(moon.azimuth),
     moon_phase: round4(moonPhase(timeMs)),
     gradient: sky.gradient,
     horizon: sky.horizon,
     overlays: sky.overlays,
     sun_x: sky.sunX === null ? null : round4(sky.sunX),
+    moon_x: sky.moonX === null ? null : round4(sky.moonX),
     sunrise_utc: isoSeconds(events.sunrise),
     sunset_utc: isoSeconds(events.sunset),
   };

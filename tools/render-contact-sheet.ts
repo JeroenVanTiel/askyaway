@@ -13,6 +13,7 @@ export interface SkyFixtureFile {
     sun_altitude_deg: number;
     moon_altitude_deg: number;
     moon_phase: number;
+    moon_x: number | null;
     gradient: string[];
     horizon: string;
     overlays: string[];
@@ -50,6 +51,26 @@ export function loadHorizon(file = join(root, "assets", "sky", "horizon.v1.json"
 
 const HORIZON = loadHorizon();
 
+/**
+ * Hill surface height at a panel x fraction (0..1), as a fraction of the horizon box height from
+ * its top. Follows the asset's first cubic segment (`M x0 y0 C ...`), solved for x by bisection.
+ */
+export function hillSurface(xFrac: number, h: HorizonAsset = HORIZON): number {
+  const n = h.d.match(/-?\d+(\.\d+)?/g)!.map(Number);
+  const [x0, y0, x1, y1, x2, y2, x3, y3] = n as [number, number, number, number, number, number, number, number];
+  const bez = (t: number, a: number, b: number, c: number, d: number) =>
+    (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t ** 2 * c + t ** 3 * d;
+  const target = xFrac * h.box_w;
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 50; i++) {
+    const mid = (lo + hi) / 2;
+    if (bez(mid, x0, x1, x2, x3) < target) lo = mid;
+    else hi = mid;
+  }
+  return bez((lo + hi) / 2, y0, y1, y2, y3) / h.box_h;
+}
+
 /** Mix a #RRGGBB colour towards white by t (0..1) in sRGB; preview-only, not part of the sky model. */
 function towardsWhite(hex: string, t: number): string {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -76,6 +97,18 @@ const COLS = 4;
 const PANEL_W = 360;
 const SKY_H = 220;
 const LABEL_H = 44;
+/** Preview zenith line: a body at 90 degrees is drawn with its centre here. */
+const ZENITH_Y = 40;
+
+/**
+ * Centre y of the sun or moon (horizon.v1.json `body_placement`): altitude is measured from the
+ * hill surface at the body's own x, so at 0 degrees it sits half on the hill wherever it is.
+ */
+export function bodyCentreY(altitudeDeg: number, xFrac: number): number {
+  const hillH = HORIZON.height * SKY_H;
+  const ground = SKY_H - hillH + hillSurface(xFrac) * hillH;
+  return ground - (Math.max(altitudeDeg, 0) / 90) * (ground - ZENITH_Y);
+}
 const GAP = 16;
 
 /** Deterministic pseudo-random numbers in [0, 1) so the sheet is reproducible. */
@@ -121,16 +154,17 @@ function panel(f: SkyFixtureFile, x0: number, y0: number): string {
   }
   if (e.overlays.includes("sun") && e.sun_x !== null) {
     const cx = 30 + e.sun_x * (PANEL_W - 60);
-    const cy = horizonY - (Math.max(e.sun_altitude_deg, 0) / 90) * (horizonY - 40);
+    const cy = bodyCentreY(e.sun_altitude_deg, cx / PANEL_W);
     parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="34" fill="#FFF1B8" opacity="0.28"/>`);
     parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="16" fill="#FFF6D6"/>`);
   }
-  if (e.overlays.includes("moon")) {
-    const cy = horizonY - (Math.max(e.moon_altitude_deg, 0) / 90) * (horizonY - 40);
+  if (e.overlays.includes("moon") && e.moon_x !== null) {
+    const cx = 30 + e.moon_x * (PANEL_W - 60);
+    const cy = bodyCentreY(e.moon_altitude_deg, cx / PANEL_W);
     // Phase 0.5 is full; the shadow circle slides sideways as the phase moves away from full.
     const shift = (e.moon_phase - 0.5) * 2 * 30;
-    parts.push(`<circle cx="270" cy="${cy.toFixed(1)}" r="14" fill="#F2F0E4"/>`);
-    parts.push(`<circle cx="${(270 + shift).toFixed(1)}" cy="${cy.toFixed(1)}" r="14" fill="${e.gradient[0]}" opacity="${Math.abs(shift) > 1 ? 0.85 : 0}"/>`);
+    parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="14" fill="#F2F0E4"/>`);
+    parts.push(`<circle cx="${(cx + shift).toFixed(1)}" cy="${cy.toFixed(1)}" r="14" fill="${e.gradient[0]}" opacity="${Math.abs(shift) > 1 ? 0.85 : 0}"/>`);
   }
   for (const kind of ["clouds_light", "clouds_heavy"]) {
     if (e.overlays.includes(kind)) parts.push(cloudLayer(kind, e, horizonY));

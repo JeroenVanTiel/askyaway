@@ -27,11 +27,12 @@
     "expected": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["sun_altitude_deg", "sun_azimuth_deg", "moon_altitude_deg", "moon_phase", "gradient", "horizon", "overlays"],
+      "required": ["sun_altitude_deg", "sun_azimuth_deg", "moon_altitude_deg", "moon_azimuth_deg", "moon_phase", "gradient", "horizon", "overlays"],
       "properties": {
         "sun_altitude_deg": { "type": "number" },
         "sun_azimuth_deg": { "type": "number" },
         "moon_altitude_deg": { "type": "number" },
+        "moon_azimuth_deg": { "type": "number", "description": "Degrees clockwise from north (added 2026-12-06, owner decision 8)" },
         "moon_phase": { "type": "number", "minimum": 0, "maximum": 1, "description": "0 = new, 0.5 = full" },
         "gradient": {
           "type": "array",
@@ -48,6 +49,7 @@
           "description": "Sorted in the enum order above so output compares byte for byte"
         },
         "sun_x": { "type": ["number", "null"], "minimum": 0, "maximum": 1, "description": "Azimuth-mapped horizontal position, null when sun not drawn" },
+        "moon_x": { "type": ["number", "null"], "minimum": 0, "maximum": 1, "description": "Moon azimuth mapped exactly like sun_x, null when moon not drawn (added 2026-12-06, owner decision 8)" },
         "sunrise_utc": { "type": ["string", "null"], "format": "date-time" },
         "sunset_utc": { "type": ["string", "null"], "format": "date-time" }
       }

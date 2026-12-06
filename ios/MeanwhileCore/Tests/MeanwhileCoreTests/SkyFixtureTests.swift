@@ -30,17 +30,19 @@ final class SkyFixtureTests: XCTestCase {
             let sunAltitudeDeg: Double
             let sunAzimuthDeg: Double
             let moonAltitudeDeg: Double
+            let moonAzimuthDeg: Double
             let moonPhase: Double
             let gradient: [String]
             let horizon: String
             let overlays: [String]
             let sunX: Double?
+            let moonX: Double?
             let sunriseUtc: String?
             let sunsetUtc: String?
             enum CodingKeys: String, CodingKey {
                 case sunAltitudeDeg = "sun_altitude_deg", sunAzimuthDeg = "sun_azimuth_deg"
-                case moonAltitudeDeg = "moon_altitude_deg", moonPhase = "moon_phase"
-                case gradient, horizon, overlays, sunX = "sun_x"
+                case moonAltitudeDeg = "moon_altitude_deg", moonAzimuthDeg = "moon_azimuth_deg", moonPhase = "moon_phase"
+                case gradient, horizon, overlays, sunX = "sun_x", moonX = "moon_x"
                 case sunriseUtc = "sunrise_utc", sunsetUtc = "sunset_utc"
             }
         }
@@ -122,12 +124,15 @@ final class SkyFixtureTests: XCTestCase {
             XCTAssertEqual(got.sunAltitudeDeg, want.sunAltitudeDeg, accuracy: t.angleDeg, "\(n) sun altitude")
             XCTAssertEqual(got.sunAzimuthDeg, want.sunAzimuthDeg, accuracy: t.angleDeg, "\(n) sun azimuth")
             XCTAssertEqual(got.moonAltitudeDeg, want.moonAltitudeDeg, accuracy: t.angleDeg, "\(n) moon altitude")
+            XCTAssertEqual(got.moonAzimuthDeg, want.moonAzimuthDeg, accuracy: t.angleDeg, "\(n) moon azimuth")
             XCTAssertEqual(got.moonPhase, want.moonPhase, accuracy: 0.0005, "\(n) moon phase")
             for k in 0..<3 { assertColour(got.gradient[k], want.gradient[k], t.colourChannel, "\(n) gradient[\(k)]") }
             assertColour(got.horizon, want.horizon, t.colourChannel, "\(n) horizon")
             XCTAssertEqual(got.overlays.map(\.rawValue), want.overlays, "\(n) overlays")
             XCTAssertEqual(got.sunX == nil, want.sunX == nil, "\(n) sun_x presence")
             if let g = got.sunX, let w = want.sunX { XCTAssertEqual(g, w, accuracy: 0.0005, "\(n) sun_x") }
+            XCTAssertEqual(got.moonX == nil, want.moonX == nil, "\(n) moon_x presence")
+            if let g = got.moonX, let w = want.moonX { XCTAssertEqual(g, w, accuracy: 0.0005, "\(n) moon_x") }
             let events = [(got.sunriseUtc, want.sunriseUtc, "sunrise"), (got.sunsetUtc, want.sunsetUtc, "sunset")]
             for (g, w, label) in events {
                 XCTAssertEqual(g == nil, w == nil, "\(n) \(label) presence")

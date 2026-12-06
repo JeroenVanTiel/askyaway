@@ -14,6 +14,8 @@ mostly from the desaturated gradient, not from more clouds.
 - `tones` derives the cloud colour from the computed gradient, so clouds follow day and night.
 - `horizon.v1.json` holds the ground: a gentle curved hill (owner decision 2026-12-06), filled
   with the sky model's `horizon` colour and drawn last, so a low sun sets behind it.
+  `body_placement` says how high to draw the sun and moon: altitude is measured from the hill
+  surface at the body's own x (`sun_x`, `moon_x`), so at 0 degrees it sits half on the hill.
 - Preview all twelve fixture skies with `npx tsx tools/render-contact-sheet.ts`.
 
 This is a rendering asset, not part of the sky model: changing it never changes the fixtures.
