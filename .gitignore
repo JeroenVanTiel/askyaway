@@ -3,3 +3,7 @@ dist/
 coverage/
 .wrangler/
 *.log
+
+# city-index build cache and raw output
+tools/city-index/.cache/
+data/city-index.v1.json
