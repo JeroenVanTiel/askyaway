@@ -8,6 +8,7 @@
 // transform and opacity only, and none at all when the OS asks for reduced motion.
 import type { SkyExpected } from "@meanwhile/sky-model";
 import cloudAsset from "../../../assets/sky/clouds.v1.json";
+import hillAsset from "../../../assets/sky/horizon.v1.json";
 
 /** The part of `computeSky` output the renderer reads. */
 export type SkyView = Pick<
@@ -24,7 +25,11 @@ export interface SkyOptions {
 
 const W = 400;
 const H = 600;
-const HORIZON_Y = 520;
+const HILL = hillAsset as { box_w: number; box_h: number; d: string; height: number };
+const HILL_H = HILL.height * H;
+const HILL_TOP = H - HILL_H;
+/** The sky area ends where the hill's sides meet the panel (asset `sky_area`); overlays are placed above it. */
+const HORIZON_Y = HILL_TOP + 0.6 * HILL_H;
 const SEED = 0x5eed;
 
 /** Small deterministic generator so the same sky always draws the same stars and clouds. */
@@ -150,8 +155,6 @@ export function renderSkySvg(sky: SkyView, options: SkyOptions = {}): string {
       `<linearGradient id="${id}-sky-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${HORIZON_Y}">` +
       `<stop data-stop="0" offset="0" stop-color="${top}"/><stop data-stop="1" offset="0.5" stop-color="${mid}"/>` +
       `<stop data-stop="2" offset="1" stop-color="${low}"/></linearGradient>` +
-      `<linearGradient id="${id}-horizon-fade" x1="0" y1="0" x2="0" y2="1">` +
-      `<stop offset="0" stop-color="${sky.horizon}" stop-opacity="0"/><stop offset="0.85" stop-color="${sky.horizon}" stop-opacity="1"/></linearGradient>` +
       `<radialGradient id="${id}-sun-glow"><stop offset="0" stop-color="#FFF1B8" stop-opacity="0.6"/><stop offset="1" stop-color="#FFF1B8" stop-opacity="0"/></radialGradient>` +
       `<radialGradient id="${id}-moon-glow"><stop offset="0" stop-color="#F2F0E4" stop-opacity="0.28"/><stop offset="1" stop-color="#F2F0E4" stop-opacity="0"/></radialGradient>` +
       `<linearGradient id="${id}-fog-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${fogTint}" stop-opacity="0"/><stop offset="0.5" stop-color="${fogTint}" stop-opacity="0.7"/><stop offset="1" stop-color="${fogTint}" stop-opacity="0"/></linearGradient>` +
@@ -162,7 +165,7 @@ export function renderSkySvg(sky: SkyView, options: SkyOptions = {}): string {
 
   if (has("sun") && sky.sun_x !== null) {
     const x = 40 + sky.sun_x * (W - 80);
-    const y = HORIZON_Y - 36 - (Math.max(sunAlt, 0) / 90) * (HORIZON_Y - 190);
+    const y = HORIZON_Y - 24 - (Math.max(sunAlt, 0) / 90) * (HORIZON_Y - 190);
     parts.push(
       `<g data-layer="sun" data-overlay="sun" data-x="${n4(sky.sun_x)}" data-y="${n(y)}">` +
         `<circle class="mw-breathe" style="--dur: 6s" cx="${n(x)}" cy="${n(y)}" r="96" fill="url(#${id}-sun-glow)"/>` +
@@ -226,11 +229,9 @@ export function renderSkySvg(sky: SkyView, options: SkyOptions = {}): string {
     );
   }
 
-  const hy = HORIZON_Y;
+  // Curved hill (assets/sky/horizon.v1.json), stretched to the panel width, bottom on the panel edge.
   parts.push(
-    `<g data-layer="horizon">` +
-      `<rect y="${hy - 70}" width="${W}" height="84" fill="url(#${id}-horizon-fade)"/>` +
-      `<path data-horizon fill="${sky.horizon}" d="M0 ${hy}C80 ${hy - 18} 160 ${hy - 12} 240 ${hy - 10}S360 ${hy - 14} 400 ${hy - 10}V${H}H0Z"/></g>`,
+    `<g data-layer="horizon"><path data-horizon transform="translate(0 ${n(HILL_TOP)}) scale(${n4(W / HILL.box_w)} ${n4(HILL_H / HILL.box_h)})" d="${HILL.d}" fill="${sky.horizon}"/></g>`,
   );
 
   const a11y = options.label ? `role="img" aria-label="${esc(options.label)}"` : `aria-hidden="true"`;

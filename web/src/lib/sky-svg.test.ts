@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { computeSky } from "@meanwhile/sky-model";
 import { renderSkySvg, type SkyView } from "./sky-svg.ts";
 import clouds from "../../../assets/sky/clouds.v1.json";
+import horizon from "../../../assets/sky/horizon.v1.json";
 
 const base: SkyView = {
   gradient: ["#4E7DB8", "#7FB0DD", "#B9DDF4"],
@@ -102,7 +103,35 @@ describe("renderSkySvg", () => {
     expect(renderSkySvg(base)).toMatch(/aria-hidden="true"/);
   });
 
+  describe("horizon comes from the shared asset assets/sky/horizon.v1.json", () => {
+    it("draws the curved hill path stretched to the panel, filled with the horizon colour", () => {
+      const svg = renderSkySvg(base);
+      const m = svg.match(/<path data-horizon transform="translate\(0 ([\d.]+)\) scale\(([\d.]+) ([\d.]+)\)" d="([^"]+)" fill="([^"]+)"\/>/);
+      expect(m, "horizon path").not.toBeNull();
+      const hillH = horizon.height * 600;
+      expect(Number(m![1])).toBeCloseTo(600 - hillH, 1);
+      expect(Number(m![2])).toBeCloseTo(400 / horizon.box_w, 3);
+      expect(Number(m![3])).toBeCloseTo(hillH / horizon.box_h, 3);
+      expect(m![4]).toBe(horizon.d);
+      expect(m![5]).toBe(base.horizon);
+    });
+
+    it("draws no flat horizon band", () => {
+      const svg = renderSkySvg({ ...base, overlays: ["fog", "rain", "snow"] });
+      const horizonLayer = svg.match(/<g data-layer="horizon">([\s\S]*?)<\/g>/)![1]!;
+      expect(horizonLayer).not.toMatch(/<rect/);
+      expect(svg).not.toMatch(/horizon-fade/);
+    });
+
+    it("is the last layer, after fog, so a low sun sets behind the hill", () => {
+      const svg = renderSkySvg({ ...base, overlays: ["sun", "fog"], sun_x: 0.5, sun_altitude_deg: 2 });
+      expect(svg.lastIndexOf('data-layer="horizon"')).toBeGreaterThan(svg.indexOf('data-layer="fog"'));
+      expect(svg.indexOf('data-layer="sun"')).toBeLessThan(svg.indexOf('data-layer="horizon"'));
+    });
+  });
+
   describe("clouds come from the shared asset assets/sky/clouds.v1.json", () => {
+    const SKY_AREA = 600 * (1 - horizon.height) + 0.6 * horizon.height * 600;
     type Item = { shape: string; x: number; y: number; w: number; tone: string; opacity: number };
     const layouts = clouds.layouts as unknown as Record<string, Item[]>;
     const shapes = clouds.shapes as unknown as Record<string, { box_w: number; box_h: number; d: string }>;
@@ -132,7 +161,7 @@ describe("renderSkySvg", () => {
           const shape = shapes[item.shape]!;
           expect(drawn[i]!.d).toBe(shape.d);
           expect(drawn[i]!.x).toBeCloseTo(item.x * 400, 1);
-          expect(drawn[i]!.y).toBeCloseTo(item.y * 520, 1);
+          expect(drawn[i]!.y).toBeCloseTo(item.y * SKY_AREA, 1);
           expect(drawn[i]!.scale).toBeCloseTo((item.w * 400) / shape.box_w, 3);
           expect(drawn[i]!.opacity).toBe(item.opacity);
         });
