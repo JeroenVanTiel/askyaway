@@ -68,6 +68,15 @@ describe("data/important-days.v1.json", () => {
     );
   });
 
+  it.each(["en", "nl"])("every table key has a non-empty day.<key> string in %s", (locale) => {
+    const strings = JSON.parse(
+      readFileSync(resolve(root, "docs", "strings", `${locale}.json`), "utf8"),
+    ) as Record<string, string>;
+    for (const key of new Set(table.rules.map((r) => r.key))) {
+      expect(strings[`day.${key}`], `day.${key}`).toBeTruthy();
+    }
+  });
+
   it("evaluates to exactly one Mother's Day and one Father's Day per country in 2026-2030", () => {
     for (let y = 2026; y <= 2030; y++) {
       for (const c of COUNTRIES) {
