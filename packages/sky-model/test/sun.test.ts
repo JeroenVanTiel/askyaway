@@ -23,13 +23,25 @@ const QUITO: City = { name: "Quito", lat: -0.1807, lon: -78.4678 };
 const REYKJAVIK: City = { name: "Reykjavik", lat: 64.1466, lon: -21.9426 };
 const TROMSO: City = { name: "Tromso", lat: 69.6492, lon: 18.9553 };
 
-/** Oracle: refracted horizontal coordinates of the Sun via astronomy-engine. */
-function oracleSun(c: City, iso: string) {
-  const date = new Date(iso);
+/**
+ * Oracle: horizontal coordinates of the Sun via astronomy-engine.
+ *
+ * astronomy-engine's "normal" refraction is only physically meaningful down to about -0.5
+ * degrees: it still adds 0.6 degrees at -2 and 0.08 degrees at -78. NOAA's formula (decision 5) also extrapolates
+ * below the horizon, but smoothly towards 0. So above -0.5 degrees the oracle is the refracted
+ * altitude; below that it is the geometric altitude, and the NOAA refraction term, which is
+ * <= 0.05 degrees once the Sun is below -7.5 degrees, must stay inside the tolerance.
+ */
+function oracleSun(c: City, date: Date) {
   const obs = new Astronomy.Observer(c.lat, c.lon, 0);
   const eq = Astronomy.Equator(Astronomy.Body.Sun, date, obs, true, true);
-  const h = Astronomy.Horizon(date, obs, eq.ra, eq.dec, "normal");
-  return { altitude: h.altitude, azimuth: h.azimuth };
+  const geometric = Astronomy.Horizon(date, obs, eq.ra, eq.dec);
+  const refracted = Astronomy.Horizon(date, obs, eq.ra, eq.dec, "normal");
+  return {
+    geometricAltitude: geometric.altitude,
+    altitude: geometric.altitude > -0.5 ? refracted.altitude : geometric.altitude,
+    azimuth: refracted.azimuth,
+  };
 }
 
 function angleDiff(a: number, b: number): number {
@@ -55,11 +67,35 @@ describe("sunPosition vs astronomy-engine oracle", () => {
   for (const [city, iso] of cases) {
     it(`${city.name} ${iso}`, () => {
       const got = sunPosition(city.lat, city.lon, Date.parse(iso));
-      const want = oracleSun(city, iso);
+      const want = oracleSun(city, new Date(iso));
       expect(Math.abs(got.altitude - want.altitude)).toBeLessThanOrEqual(ANGLE_TOL);
       expect(angleDiff(got.azimuth, want.azimuth)).toBeLessThanOrEqual(ANGLE_TOL);
     });
   }
+
+  it("hourly sweep over a day for every city and four seasons, excluding -7.5..-0.5 degrees", () => {
+    let compared = 0;
+    let nearHorizon = 0;
+    for (const city of [CEBU, KRAKOW, QUITO, REYKJAVIK, TROMSO]) {
+      for (const day of ["2026-03-20", "2026-06-21", "2026-09-23", "2026-12-21"]) {
+        for (let m = 0; m < 24 * 60; m += 20) {
+          const date = new Date(Date.parse(`${day}T00:00:00Z`) + m * 60_000);
+          const want = oracleSun(city, date);
+          // NOAA refraction between -7.5 and -0.5 degrees is an extrapolation with no oracle.
+          if (want.geometricAltitude < -0.5 && want.geometricAltitude > -7.5) continue;
+          const got = sunPosition(city.lat, city.lon, date.getTime());
+          expect(Math.abs(got.altitude - want.altitude), `${city.name} ${date.toISOString()}`).toBeLessThanOrEqual(ANGLE_TOL);
+          if (want.geometricAltitude > -85 && want.geometricAltitude < 85) {
+            expect(angleDiff(got.azimuth, want.azimuth), `${city.name} ${date.toISOString()}`).toBeLessThanOrEqual(ANGLE_TOL);
+          }
+          compared++;
+          if (want.geometricAltitude > -0.5 && want.geometricAltitude < 6) nearHorizon++;
+        }
+      }
+    }
+    expect(compared).toBeGreaterThan(1000);
+    expect(nearHorizon).toBeGreaterThan(40);
+  });
 
   it("azimuth is in [0, 360)", () => {
     for (let h = 0; h < 24; h++) {
