@@ -99,11 +99,11 @@ function cloudLayer(kind: "clouds_light" | "clouds_heavy", depth: "back" | "fron
     const tone = CLOUDS.tones[item.tone]!;
     const scale = (item.w * W) / shape.box_w;
     const fill = towardsWhite(gradientMid, sunAlt > 0 ? tone.day : tone.night);
-    // Drift (asset `motion`): up to 4% of the sky width, 12-22 s, alternating direction, back slower.
-    const dur = depth === "back" ? 18 + (i % 3) * 2 : 12 + (i % 3) * 2;
+    // Drift (asset `motion`): up to 3% of the sky width, 16-22 s, alternating direction, back slower.
+    const dur = depth === "back" ? 20 + (i % 2) * 2 : 16 + (i % 2) * 2;
     const reverse = i % 2 === 1 ? ";animation-direction:alternate-reverse" : "";
     paths.push(
-      `<g class="mw-drift" style="--dur: ${dur}s;--dx: ${0.04 * W}px${reverse}">` +
+      `<g class="mw-drift" style="--dur: ${dur}s;--dx: ${0.03 * W}px${reverse}">` +
         `<path transform="translate(${n(item.x * W)} ${n(item.y * HORIZON_Y)}) scale(${n4(scale)})" d="${shape.d}" fill="${fill}" opacity="${item.opacity}"/></g>`,
     );
   }

@@ -13,6 +13,12 @@ export function isLocale(value: string | undefined): value is Locale {
   return value !== undefined && (LOCALES as readonly string[]).includes(value);
 }
 
+/** Locale for pages without a locale in the URL (the sky card): the browser's first language decides. */
+export function pickLocale(languages: readonly string[]): Locale {
+  const first = languages[0]?.toLowerCase() ?? "";
+  return first === "nl" || first.startsWith("nl-") ? "nl" : DEFAULT_LOCALE;
+}
+
 /** Text direction per locale. RTL layout is supported from v1 even though no RTL locale ships. */
 export function dirOf(_locale: Locale): "ltr" | "rtl" {
   return "ltr";

@@ -36,8 +36,22 @@ const isFile = (p) => {
   return existsSync(full) && statSync(full).isFile();
 };
 
+// With --fixtures the server also plays the data host for Lighthouse runs: /v1/places/<id>.json is
+// answered from /fixtures/place-files (404 for other ids), with the CORS header the pipeline sends.
+const useFixtures = process.argv.includes("--fixtures");
+const PLACE_FIXTURES = { 1717512: "cebu.json", 3094802: "krakow.json", 3133895: "tromso-polar-night.json" };
+const fixturesDir = resolve(dist, "..", "..", "fixtures", "place-files");
+
 createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname);
+  const place = useFixtures ? /^\/v1\/places\/(\d+)\.json$/.exec(pathname) : null;
+  if (place) {
+    const file = PLACE_FIXTURES[place[1]];
+    const headers = { "content-type": "application/json", "access-control-allow-origin": "*" };
+    res.writeHead(file ? 200 : 404, headers);
+    res.end(file ? readFileSync(join(fixturesDir, file)) : JSON.stringify({ error: "not_found" }));
+    return;
+  }
   const result = resolvePath(pathname, isFile, rules);
   if ("redirect" in result) {
     res.writeHead(result.status, { location: result.redirect });

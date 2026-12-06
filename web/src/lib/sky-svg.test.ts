@@ -156,14 +156,14 @@ describe("renderSkySvg", () => {
       });
     }
 
-    it("drifts by at most 4% of the sky width with 12-22 s loops, only when motion is allowed", () => {
+    it("drifts by at most 3% of the sky width with 16-22 s loops, only when motion is allowed", () => {
       const svg = renderSkySvg({ ...base, overlays: ["clouds_heavy"] });
       const dx = [...svg.matchAll(/--dx: ([\d.]+)px/g)].map((m) => Number(m[1]));
       const dur = [...svg.matchAll(/--dur: ([\d.]+)s/g)].map((m) => Number(m[1]));
       expect(dx.length).toBeGreaterThan(0);
-      expect(Math.max(...dx)).toBeLessThanOrEqual(0.04 * 400);
+      expect(Math.max(...dx)).toBeLessThanOrEqual(0.03 * 400);
       for (const d of dur) {
-        expect(d).toBeGreaterThanOrEqual(12);
+        expect(d).toBeGreaterThanOrEqual(16);
         expect(d).toBeLessThanOrEqual(22);
       }
     });

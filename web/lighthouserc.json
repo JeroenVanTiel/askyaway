@@ -1,7 +1,7 @@
 {
   "ci": {
     "collect": {
-      "startServerCommand": "npm run build && node scripts/serve.mjs --host 127.0.0.1 --port 4400",
+      "startServerCommand": "cross-env PUBLIC_DATA_BASE_URL=http://127.0.0.1:4400 npm run build && node scripts/serve.mjs --fixtures --host 127.0.0.1 --port 4400",
       "startServerReadyPattern": "serving dist",
       "startServerReadyTimeout": 120000,
       "url": ["http://127.0.0.1:4400/", "http://127.0.0.1:4400/s/1717512/"],

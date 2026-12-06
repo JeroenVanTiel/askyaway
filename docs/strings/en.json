@@ -104,5 +104,15 @@
   "web.landing.how.3": "Keep it on your home screen and call when the time is right.",
   "web.landing.privacy.title": "Private by design",
   "web.landing.privacy.body": "No account, no cookies, no trackers. Your places and names never leave your device.",
-  "web.landing.try": "Look up a city on the web"
+  "web.landing.try": "Look up a city on the web",
+
+  "web.card.loading": "Loading the sky...",
+  "web.card.local_time": "Local time {time}",
+  "web.card.label": "{city}, {time}, {temp}, {summary}",
+  "web.card.install_title": "Keep their sky close with Meanwhile",
+  "web.card.error": "The sky could not be loaded right now. Please try again later.",
+  "web.notfound.title": "We could not find that place",
+  "web.notfound.body": "Check the link, or look up a city on the web.",
+  "web.error404.title": "This page does not exist",
+  "web.error404.body": "Go back to the start page to find your way."
 }
