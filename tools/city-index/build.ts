@@ -58,6 +58,20 @@ export function selectAlternates(name: string, asciiname: string, alternatenames
   return useful.slice(0, cap);
 }
 
+/**
+ * GeoNames junk filter (owner decision 2026-12-06). Returns the display name to use, or null to drop
+ * the row: rows GeoNames marks as duplicates or with a URL in the name, and placeholder names
+ * ("Ninguno" = "none"). A bracketed type label such as "[Fraccionamiento]" is stripped; the place is
+ * kept. Parentheses are part of real names ("Frankfurt (Oder)") and stay. Rows without a population
+ * figure are real places and stay too.
+ */
+export function cleanName(name: string): string | null {
+  if (/\bDUPLICATE\b/i.test(name) || /https?:\/\/|www\./i.test(name)) return null;
+  if (/^ninguno\b/i.test(name)) return null;
+  const cleaned = name.replace(/\s*\[[^\]]*\]/g, "").trim();
+  return cleaned === "" ? null : cleaned;
+}
+
 export interface BuildOptions {
   now?: Date;
   /** false produces a name-only index (used to measure the size trade-off) */
@@ -93,8 +107,10 @@ export function buildIndex(citiesText: string, admin1Text: string, options: Buil
   for (const line of citiesText.split("\n")) {
     if (!line) continue;
     const c = line.split("\t");
-    const [id, name, asciiname, alternatenames, lat, lon, , , country, , a1, , , , pop, , , tzName] = c;
-    if (!id || !name || !country || !tzName) throw new Error(`malformed GeoNames row: ${line.slice(0, 80)}`);
+    const [id, rawName, asciiname, alternatenames, lat, lon, , , country, , a1, , , , pop, , , tzName] = c;
+    if (!id || !rawName || !country || !tzName) throw new Error(`malformed GeoNames row: ${line.slice(0, 80)}`);
+    const name = cleanName(rawName);
+    if (name === null) continue;
     const population = Number(pop);
     if (population < (options.minPopulation ?? 0)) continue;
     const key = [fold(name), ...(withAlternates ? selectAlternates(name, asciiname ?? "", alternatenames ?? "", population) : [])];

@@ -36,6 +36,13 @@ cached file against it (`--refresh` re-downloads and re-records). The build also
 - Admin1 names come from `admin1CodesASCII.txt` column 2 (UTF-8 name) keyed by `CC.admin1code`;
   null when GeoNames has no admin1 or no name for it.
 
+## Junk filter
+
+`cleanName` (owner decision 2026-12-06) drops rows GeoNames marks as duplicates or with a URL in the
+name, and placeholder names starting with "Ninguno" ("none"). A bracketed type label such as
+`[Fraccionamiento]` is stripped from the name; the place is kept. Parentheses stay, they are part of
+real names (`Frankfurt (Oder)`). Rows with population 0 stay: most are real places without a figure.
+
 ## Alternate-name heuristic
 
 `cities1000` lists alternate names without language tags (the tagged data is in `alternateNamesV2`,

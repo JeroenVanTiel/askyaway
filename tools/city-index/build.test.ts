@@ -84,6 +84,32 @@ describe("buildIndex", () => {
     for (const c of big.cities) expect(c[8]).toBeGreaterThanOrEqual(100_000);
   });
 
+  describe("drops GeoNames junk (owner, 2026-12-06)", () => {
+    const row = (id: number, name: string, pop: number) =>
+      [id, name, name, "", "19.4", "-99.1", "P", "PPL", "MX", "", "09", "", "", "", String(pop), "", "2240", "America/Mexico_City", "2024-01-01"].join("\t");
+    const build = (...rows: string[]) => buildIndex(rows.join("\n"), admin1, { now: NOW, alternates: false });
+
+    it("drops rows that GeoNames marks as duplicates or that carry a URL in the name", () => {
+      const out = build(row(1, "Redford DUPLICATE OF https://www.geonames.org/5006917/redford.html", 49504), row(2, "Toluca", 489333));
+      expect(out.cities.map((c) => c[1])).toEqual(["Toluca"]);
+    });
+
+    it("drops placeholder names (Ninguno = 'none')", () => {
+      const out = build(row(3, "Ninguno [CERESO]", 2010), row(4, "Ninguno", 1500), row(5, "Toluca", 489333));
+      expect(out.cities.map((c) => c[1])).toEqual(["Toluca"]);
+    });
+
+    it("strips a bracketed type label but keeps the place and its parentheses", () => {
+      const out = build(row(6, "Real del Valle (El Paraíso) [Fraccionamiento]", 13949), row(7, "Frankfurt (Oder)", 57000));
+      expect(out.cities.map((c) => c[1])).toEqual(["Frankfurt (Oder)", "Real del Valle (El Paraíso)"]);
+      expect(out.cities[1]![2]).toBe("real del valle (el paraiso)");
+    });
+
+    it("keeps real places without a population figure", () => {
+      expect(build(row(8, "Al Karāmah", 0)).cities.map((c) => c[1])).toEqual(["Al Karāmah"]);
+    });
+  });
+
   it("is deterministic for a fixed clock", () => {
     expect(JSON.stringify(buildIndex(cities, admin1, { now: NOW }))).toBe(JSON.stringify(index));
   });
