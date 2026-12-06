@@ -107,7 +107,6 @@
   "web.landing.try": "Look up a city on the web",
 
   "web.card.loading": "Loading the sky...",
-  "web.card.local_time": "Local time {time}",
   "web.card.label": "{city}, {time}, {temp}, {summary}",
   "web.card.install_title": "Keep their sky close with Meanwhile",
   "web.card.error": "The sky could not be loaded right now. Please try again later.",

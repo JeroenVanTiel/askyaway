@@ -107,7 +107,6 @@
   "web.landing.try": "Zoek een stad op het web",
 
   "web.card.loading": "De lucht wordt geladen...",
-  "web.card.local_time": "Lokale tijd {time}",
   "web.card.label": "{city}, {time}, {temp}, {summary}",
   "web.card.install_title": "Houd hun lucht dichtbij met Meanwhile",
   "web.card.error": "De lucht kon nu niet worden geladen. Probeer het later opnieuw.",

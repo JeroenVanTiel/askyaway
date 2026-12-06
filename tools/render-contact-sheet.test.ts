@@ -41,6 +41,19 @@ describe("sky contact sheet", () => {
     }
   });
 
+  it("wide card layouts keep clouds right of the big time (owner, 2026-12-06: overlay like the examples)", () => {
+    const clouds = loadClouds() as ReturnType<typeof loadClouds> & { layouts_wide: typeof clouds.layouts };
+    expect(Object.keys(clouds.layouts_wide).sort()).toEqual(["clouds_heavy", "clouds_light"]);
+    for (const layout of Object.values(clouds.layouts_wide)) {
+      expect(layout.length).toBeLessThanOrEqual(2);
+      for (const item of layout) {
+        expect(Object.keys(clouds.shapes)).toContain(item.shape);
+        expect(item.x).toBeGreaterThanOrEqual(0.5);
+        expect(item.x + item.w).toBeLessThanOrEqual(1.0);
+      }
+    }
+  });
+
   it("draws clouds from the shared asset, never as ellipses", () => {
     const svg = buildSheetSvg(fixtures);
     expect(svg).not.toContain("<ellipse");

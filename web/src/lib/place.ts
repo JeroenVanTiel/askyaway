@@ -67,6 +67,8 @@ export interface CardView {
   city: string;
   region: string;
   time: string;
+  /** Weekday in the city's time zone, capitalised, for the card's bottom line. */
+  weekday: string;
   temp: string;
   summary: string;
   label: string;
@@ -76,9 +78,11 @@ export interface CardView {
 /** Everything a sky card shows, ready for the DOM. `strings` is the catalogue for `locale`. */
 export function cardView(place: PlaceFile, date: Date, locale: string, strings: Record<string, string>): CardView {
   const time = formatLocalTime(date, place.city.tz, locale);
+  const day = new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: place.city.tz }).format(date);
+  const weekday = day.charAt(0).toLocaleUpperCase(locale) + day.slice(1);
   const temp = formatTemperature(place.now.temp_c, locale);
   const summary = strings[place.now.summary_key] ?? "";
   const region = [place.city.admin1, place.city.country].filter(Boolean).join(", ");
   const label = format(strings["web.card.label"] ?? "{city}, {time}, {temp}, {summary}", { city: place.city.name, time, temp, summary });
-  return { city: place.city.name, region, time, temp, summary, label, sky: skyForPlace(place, date) };
+  return { city: place.city.name, region, time, weekday, temp, summary, label, sky: skyForPlace(place, date) };
 }

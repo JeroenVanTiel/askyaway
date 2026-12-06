@@ -13,6 +13,9 @@
   --space-4: 2rem;
   --space-6: 3rem;
   --radius: 1rem;
+  /* Sky cards: rounded like the UI examples; text drawn over the sky is white. */
+  --radius-card: 1.75rem;
+  --on-sky: #ffffff;
   --measure: 38rem;
   color-scheme: dark;
 }

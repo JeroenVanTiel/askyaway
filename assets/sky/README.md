@@ -12,6 +12,8 @@ mostly from the desaturated gradient, not from more clouds.
 - `layouts` gives each cloud's position and width as a fraction of the sky area; draw them in
   order (back to front).
 - `tones` derives the cloud colour from the computed gradient, so clouds follow day and night.
+- `layouts_wide` in `clouds.v1.json` is for wide (5:3) sky cards with the name, the big time and
+  the weather line over the sky, as in the UI examples: every cloud sits right of half the width.
 - `horizon.v1.json` holds the ground: a gentle curved hill (owner decision 2026-12-06), filled
   with the sky model's `horizon` colour and drawn last, so a low sun sets behind it.
   `body_placement` says how high to draw the sun and moon: altitude is measured from the hill

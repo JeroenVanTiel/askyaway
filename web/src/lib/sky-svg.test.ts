@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { computeSky } from "@meanwhile/sky-model";
-import { renderSkySvg, type SkyView } from "./sky-svg.ts";
+import { CARD_TEXT_BANDS, TEXT_SCRIM, renderSkySvg, type SkyView } from "./sky-svg.ts";
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import clouds from "../../../assets/sky/clouds.v1.json";
 import horizon from "../../../assets/sky/horizon.v1.json";
 
@@ -253,5 +255,68 @@ describe("renderSkySvg", () => {
     const svg = renderSkySvg(e);
     expect(svg).toContain(e.gradient[0]);
     expect(svg).toContain('data-overlay="sun"');
+  });
+});
+
+describe("wide card (time and temperature over the sky, like the UI examples)", () => {
+  const all: SkyView = { ...base, sun_x: 0.4, sun_altitude_deg: 30, overlays: ["sun", "clouds_light", "clouds_heavy"] };
+
+  it("draws a 5:3 sky when asked for the wide shape; the default stays tall", () => {
+    expect(renderSkySvg(base)).toContain('viewBox="0 0 400 600"');
+    expect(renderSkySvg(base, { shape: "wide" })).toContain('viewBox="0 0 600 360"');
+  });
+
+  it("uses the wide cloud layouts, all right of half the width", () => {
+    const svg = renderSkySvg(all, { shape: "wide" });
+    const xs = [...svg.matchAll(/<path transform="translate\(([\d.]+) [\d.]+\) scale/g)].map((m) => Number(m[1]));
+    expect(xs.length).toBe(4);
+    for (const x of xs) expect(x).toBeGreaterThanOrEqual(300);
+  });
+
+  it("adds the text scrim on top of everything only when asked", () => {
+    expect(renderSkySvg(all, { shape: "wide" })).not.toContain('data-layer="scrim"');
+    const layers = [...renderSkySvg(all, { shape: "wide", scrim: true }).matchAll(/data-layer="([^"]+)"/g)].map((m) => m[1]);
+    expect(layers.at(-1)).toBe("scrim");
+  });
+
+  // White text over every fixture sky, with the scrim, measured where each text line sits.
+  // WCAG 2.2 AA: 4.5:1 for normal text, 3:1 for large text (the name and the time).
+  it("white card text passes WCAG AA contrast on all 12 fixture skies", () => {
+    const dir = fileURLToPath(new URL("../../../fixtures/sky/", import.meta.url));
+    const lin = (c: number) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const lum = (c: number[]) => 0.2126 * lin(c[0]!) + 0.7152 * lin(c[1]!) + 0.0722 * lin(c[2]!);
+    const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v * (1 - t) + b[i]! * t);
+    const alpha = (y: number) => {
+      for (let i = 1; i < TEXT_SCRIM.length; i++) {
+        const [y0, a0] = TEXT_SCRIM[i - 1]!;
+        const [y1, a1] = TEXT_SCRIM[i]!;
+        if (y <= y1) return a0 + ((a1 - a0) * (y - y0)) / (y1 - y0);
+      }
+      return TEXT_SCRIM.at(-1)![1];
+    };
+    const horizonY = 0.912; // wide sky: gradient ends where the hill meets the sides
+    for (const file of readdirSync(dir).filter((f) => f.endsWith(".json"))) {
+      const e = JSON.parse(readFileSync(dir + file, "utf8")).expected;
+      const [t, m, l] = (e.gradient as string[]).map(rgb) as [number[], number[], number[]];
+      const sky = (y: number) => {
+        const g = Math.min(1, y / horizonY);
+        return g <= 0.5 ? mix(t, m, g / 0.5) : mix(m, l, (g - 0.5) / 0.5);
+      };
+      for (const [name, [from, to, need]] of Object.entries(CARD_TEXT_BANDS)) {
+        for (let y = from; y <= to + 1e-9; y += 0.01) {
+          const ratio = 1.05 / (lum(mix(sky(y), [0, 0, 0], alpha(y))) + 0.05);
+          expect(ratio, `${file} ${name} at ${y.toFixed(2)}`).toBeGreaterThanOrEqual(need);
+        }
+      }
+    }
+  });
+
+  it("the bottom line stays readable even over pure white (fog, snow) thanks to the scrim", () => {
+    const [from] = CARD_TEXT_BANDS.line;
+    const a = TEXT_SCRIM.find(([y]) => y >= from)![1];
+    const v = 255 * (1 - a);
+    const l = ((v / 255 + 0.055) / 1.055) ** 2.4;
+    expect(1.05 / (l + 0.05)).toBeGreaterThanOrEqual(4.5);
   });
 });

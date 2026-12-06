@@ -21,17 +21,57 @@ export interface SkyOptions {
   id?: string;
   /** Accessible name. Without it the sky is decorative and hidden from assistive technology. */
   label?: string;
+  /** "tall" (2:3, default) or "wide" (5:3 card with text over the sky, as in the UI examples). */
+  shape?: "tall" | "wide";
+  /** Darken the sky where card text sits (TEXT_SCRIM), so white text keeps WCAG AA contrast. */
+  scrim?: boolean;
 }
 
-const W = 400;
-const H = 600;
+/**
+ * Text scrim for wide cards: [y as a fraction of card height, black alpha], linear in between.
+ * Tuned so white text passes AA on every fixture sky (see sky-svg.test.ts); strongest at the bottom
+ * line, which can sit over fog or snow, faint behind the time.
+ */
+export const TEXT_SCRIM: ReadonlyArray<readonly [number, number]> = [
+  [0, 0.22],
+  [0.3, 0.22],
+  [0.62, 0.2],
+  [0.8, 0.55],
+  [1, 0.6],
+];
+
+/**
+ * Where card text sits, as [top, bottom, required contrast] in fractions of the card height. The
+ * card CSS (SkyCard.astro) places the text inside these bands; an e2e test checks it.
+ */
+export const CARD_TEXT_BANDS = {
+  name: [0.06, 0.17, 3],
+  region: [0.17, 0.28, 4.5],
+  time: [0.28, 0.62, 3],
+  line: [0.8, 0.95, 4.5],
+} as const;
+
 const HILL = hillAsset as { box_w: number; box_h: number; d: string; height: number };
-const HILL_H = HILL.height * H;
-const HILL_TOP = H - HILL_H;
-/** The sky area ends where the hill's sides meet the panel (asset `sky_area`); overlays are placed above it. */
-const HORIZON_Y = HILL_TOP + 0.6 * HILL_H;
-/** The renderer's own top line for bodies at 90 degrees. */
-const ZENITH_Y = 110;
+
+interface Geometry {
+  W: number;
+  H: number;
+  HILL_H: number;
+  HILL_TOP: number;
+  /** The sky area ends where the hill's sides meet the panel (asset `sky_area`); overlays are placed above it. */
+  HORIZON_Y: number;
+  /** The renderer's own top line for bodies at 90 degrees. */
+  ZENITH_Y: number;
+}
+
+function geometry(W: number, H: number, ZENITH_Y: number): Geometry {
+  const HILL_H = HILL.height * H;
+  const HILL_TOP = H - HILL_H;
+  return { W, H, HILL_H, HILL_TOP, HORIZON_Y: HILL_TOP + 0.6 * HILL_H, ZENITH_Y };
+}
+
+const TALL = geometry(400, 600, 110);
+const WIDE = geometry(600, 360, 60);
 
 /** Hill surface height at panel x fraction, as a fraction of the hill box (cubic solved for x). */
 export function hillSurface(xFrac: number): number {
@@ -49,9 +89,9 @@ export function hillSurface(xFrac: number): number {
 }
 
 /** Sun/moon centre y (asset `body_placement`): on the hill surface at 0 degrees, rising to ZENITH_Y at 90. */
-export function bodyCentreY(altitudeDeg: number, xFrac: number): number {
-  const ground = HILL_TOP + hillSurface(xFrac) * HILL_H;
-  return ground - (Math.max(altitudeDeg, 0) / 90) * (ground - ZENITH_Y);
+export function bodyCentreY(altitudeDeg: number, xFrac: number, g: Geometry = TALL): number {
+  const ground = g.HILL_TOP + hillSurface(xFrac) * g.HILL_H;
+  return ground - (Math.max(altitudeDeg, 0) / 90) * (ground - g.ZENITH_Y);
 }
 const SEED = 0x5eed;
 
@@ -75,6 +115,7 @@ const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/"/g, "&quot
 interface CloudAsset {
   shapes: Record<string, { box_w: number; box_h: number; d: string }>;
   layouts: Record<"clouds_light" | "clouds_heavy", Array<{ shape: string; x: number; y: number; w: number; tone: string; opacity: number }>>;
+  layouts_wide: CloudAsset["layouts"];
   tones: Record<string, { day: number; night: number }>;
 }
 const CLOUDS = cloudAsset as unknown as CloudAsset;
@@ -102,7 +143,7 @@ const CSS = `
 @keyframes mw-fall{from{transform:translateY(0)}to{transform:translateY(var(--tile,120px))}}
 `.replace(/\n/g, "");
 
-function stars(rand: () => number, id: string): string {
+function stars(rand: () => number, id: string, { W, HORIZON_Y }: Geometry): string {
   const groups = [0, 1].map((g) => {
     const dots: string[] = [];
     for (let i = 0; i < 34; i++) {
@@ -114,10 +155,11 @@ function stars(rand: () => number, id: string): string {
   return `<g data-layer="stars" data-overlay="stars" id="${id}-stars">${groups.join("")}</g>`;
 }
 
-function cloudLayer(kind: "clouds_light" | "clouds_heavy", depth: "back" | "front", gradientMid: string, sunAlt: number): string {
+function cloudLayer(kind: "clouds_light" | "clouds_heavy", depth: "back" | "front", gradientMid: string, sunAlt: number, g: Geometry): string {
+  const { W, HORIZON_Y } = g;
   // The asset lists clouds back to front: the first half is drawn in the back layer, the rest in
   // the front layer.
-  const layout = CLOUDS.layouts[kind];
+  const layout = (g === WIDE ? CLOUDS.layouts_wide : CLOUDS.layouts)[kind];
   const split = Math.ceil(layout.length / 2);
   const [from, to] = depth === "back" ? [0, split] : [split, layout.length];
   const paths: string[] = [];
@@ -140,7 +182,7 @@ function cloudLayer(kind: "clouds_light" | "clouds_heavy", depth: "back" | "fron
 
 
 /** A vertical tile of streaks, repeated and slid by exactly one tile height for a seamless loop. */
-function fallingTile(rand: () => number, id: string, name: string, opts: { count: number; tile: number; dur: number; draw: (x: number, y: number, r: () => number) => string; layer: string; overlay: string }): string {
+function fallingTile(rand: () => number, id: string, name: string, { W, HORIZON_Y }: Geometry, opts: { count: number; tile: number; dur: number; draw: (x: number, y: number, r: () => number) => string; layer: string; overlay: string }): string {
   const items: string[] = [];
   for (let i = 0; i < opts.count; i++) items.push(opts.draw(rand() * W, rand() * opts.tile, rand));
   const tiles: string[] = [];
@@ -163,6 +205,8 @@ function moonPath(cx: number, cy: number, r: number, phase: number): string {
 
 export function renderSkySvg(sky: SkyView, options: SkyOptions = {}): string {
   const id = options.id ?? "sky";
+  const g = options.shape === "wide" ? WIDE : TALL;
+  const { W, H, HILL_H, HILL_TOP, HORIZON_Y } = g;
   const rand = rng(SEED);
   const has = (o: SkyView["overlays"][number]) => sky.overlays.includes(o);
   const sunAlt = sky.sun_altitude_deg;
@@ -188,7 +232,7 @@ export function renderSkySvg(sky: SkyView, options: SkyOptions = {}): string {
 
   if (has("sun") && sky.sun_x !== null) {
     const x = 40 + sky.sun_x * (W - 80);
-    const y = bodyCentreY(sunAlt, x / W);
+    const y = bodyCentreY(sunAlt, x / W, g);
     parts.push(
       `<g data-layer="sun" data-overlay="sun" data-x="${n4(sky.sun_x)}" data-y="${n(y)}">` +
         `<circle class="mw-breathe" style="--dur: 6s" cx="${n(x)}" cy="${n(y)}" r="96" fill="url(#${id}-sun-glow)"/>` +
@@ -198,7 +242,7 @@ export function renderSkySvg(sky: SkyView, options: SkyOptions = {}): string {
 
   if (has("moon") && sky.moon_x !== null) {
     const cx = 40 + sky.moon_x * (W - 80);
-    const cy = bodyCentreY(sky.moon_altitude_deg, cx / W);
+    const cy = bodyCentreY(sky.moon_altitude_deg, cx / W, g);
     parts.push(
       `<g data-layer="moon" data-overlay="moon" data-phase="${n4(sky.moon_phase)}" data-x="${n4(sky.moon_x)}" data-y="${n(cy)}">` +
         `<circle class="mw-breathe" style="--dur: 8s" cx="${n(cx)}" cy="${n(cy)}" r="64" fill="url(#${id}-moon-glow)"/>` +
@@ -208,18 +252,18 @@ export function renderSkySvg(sky: SkyView, options: SkyOptions = {}): string {
   }
 
 
-  if (has("stars")) parts.push(stars(rand, id));
+  if (has("stars")) parts.push(stars(rand, id, g));
 
   for (const kind of ["clouds_light", "clouds_heavy"] as const) {
     if (has(kind)) {
-      parts.push(cloudLayer(kind, "back", mid!, sunAlt));
-      parts.push(cloudLayer(kind, "front", mid!, sunAlt));
+      parts.push(cloudLayer(kind, "back", mid!, sunAlt, g));
+      parts.push(cloudLayer(kind, "front", mid!, sunAlt, g));
     }
   }
 
   if (has("rain")) {
     parts.push(
-      fallingTile(rand, id, "rain", {
+      fallingTile(rand, id, "rain", g, {
         count: 26,
         tile: 120,
         dur: 1.6,
@@ -233,7 +277,7 @@ export function renderSkySvg(sky: SkyView, options: SkyOptions = {}): string {
   if (has("snow")) {
     // Overlay order puts snow after rain; both layers keep the precipitation slot.
     parts.push(
-      fallingTile(rand, id, "snow", {
+      fallingTile(rand, id, "snow", g, {
         count: 30,
         tile: 160,
         dur: 9,
@@ -256,6 +300,14 @@ export function renderSkySvg(sky: SkyView, options: SkyOptions = {}): string {
   parts.push(
     `<g data-layer="horizon"><path data-horizon transform="translate(0 ${n(HILL_TOP)}) scale(${n4(W / HILL.box_w)} ${n4(HILL_H / HILL.box_h)})" d="${HILL.d}" fill="${sky.horizon}"/></g>`,
   );
+
+  if (options.scrim) {
+    const stops = TEXT_SCRIM.map(([y, a]) => `<stop offset="${y}" stop-color="#000000" stop-opacity="${a}"/>`).join("");
+    parts.push(
+      `<defs><linearGradient id="${id}-scrim" x1="0" y1="0" x2="0" y2="1">${stops}</linearGradient></defs>` +
+        `<g data-layer="scrim"><rect width="${W}" height="${H}" fill="url(#${id}-scrim)"/></g>`,
+    );
+  }
 
   const a11y = options.label ? `role="img" aria-label="${esc(options.label)}"` : `aria-hidden="true"`;
   return (

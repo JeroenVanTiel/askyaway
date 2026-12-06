@@ -28,8 +28,9 @@ test.describe("known city, English", () => {
     const requested = await open(page, CEBU);
     const s = strings("en");
     await expect(page.getByTestId("card-city")).toHaveText("Cebu City");
-    await expect(page.getByTestId("card-time")).toHaveText(s["web.card.local_time"]!.replace("{time}", "23:30"));
+    await expect(page.getByTestId("card-time")).toHaveText("23:30");
     await expect(page.getByTestId("card-summary")).toHaveText(s["wx.partly_cloudy.none.night"]!);
+    await expect(page.getByTestId("card-line")).toHaveText(/^Sunday · .*25.* · Partly cloudy tonight$/);
     const svg = page.locator("svg[data-sky]");
     await expect(svg).toHaveCount(1);
     await expect(svg).toHaveAttribute("role", "img");
@@ -73,7 +74,42 @@ test.describe("known city, English", () => {
     await expect(page.getByTestId("card-city")).toBeVisible();
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" ")}`)).toEqual([]);
-    expect(results.incomplete.filter((i) => i.id === "color-contrast").map((i) => i.nodes.map((n) => n.target))).toEqual([]);
+    // axe cannot read a colour behind text drawn over the SVG sky, so it reports that text as
+    // "incomplete". Its contrast is checked on all 12 fixture skies in sky-svg.test.ts instead.
+    const targets = results.incomplete.filter((i) => i.id === "color-contrast").flatMap((i) => i.nodes.map((n) => String(n.target)));
+    const undecided: string[] = [];
+    for (const t of targets) {
+      const onSky = await page.locator(t).first().evaluate((el) => el.closest('[data-testid="card"]') !== null);
+      if (!onSky) undecided.push(t);
+    }
+    expect(targets.length).toBeGreaterThan(0);
+    expect(undecided).toEqual([]);
+  });
+
+  test("time and weather are drawn over the sky, laid out like the UI examples", async ({ page }) => {
+    await open(page, CEBU);
+    await expect(page.getByTestId("card-time")).toHaveText("23:30");
+    const card = (await page.getByTestId("card").boundingBox())!;
+    const box = async (id: string) => (await page.getByTestId(id).boundingBox())!;
+    // Bands from CARD_TEXT_BANDS in src/lib/sky-svg.ts, as fractions of the card height.
+    const bands: Record<string, [number, number]> = {
+      "card-city": [0.06, 0.17],
+      "card-region": [0.17, 0.28],
+      "card-time": [0.28, 0.62],
+      "card-line": [0.8, 0.95],
+    };
+    for (const [id, [top, bottom]] of Object.entries(bands)) {
+      const b = await box(id);
+      expect(b.x, id).toBeGreaterThan(card.x);
+      expect((b.y - card.y) / card.height, `${id} top`).toBeGreaterThanOrEqual(top - 0.005);
+      expect((b.y + b.height - card.y) / card.height, `${id} bottom`).toBeLessThanOrEqual(bottom + 0.005);
+    }
+    // The big time stays left of the clouds (wide cloud layouts start at half the width).
+    const time = await box("card-time");
+    expect((time.x + time.width - card.x) / card.width).toBeLessThanOrEqual(0.5);
+    expect(time.height / card.height).toBeGreaterThan(0.2);
+    // The card is wide, like the example's hero card.
+    expect(card.width / card.height).toBeCloseTo(5 / 3, 1);
   });
 });
 
@@ -85,7 +121,8 @@ test.describe("known city, Dutch browser", () => {
     const s = strings("nl");
     await expect(page.locator("html")).toHaveAttribute("lang", "nl");
     await expect(page.getByTestId("card-summary")).toHaveText(s["wx.partly_cloudy.none.night"]!);
-    await expect(page.getByTestId("card-time")).toHaveText(s["web.card.local_time"]!.replace("{time}", "23:30"));
+    await expect(page.getByTestId("card-time")).toHaveText("23:30");
+    await expect(page.getByTestId("card-weekday")).toHaveText("Zondag");
     await expect(page.getByRole("link", { name: s["web.landing.cta.appstore"]! })).toBeVisible();
   });
 });

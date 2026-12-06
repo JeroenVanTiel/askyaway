@@ -11,7 +11,6 @@ const NOW = new Date("2026-11-29T15:30:00Z"); // 23:30 in Manila
 const strings = {
   "wx.partly_cloudy.none.night": "Partly cloudy tonight",
   "web.card.label": "{city}, {time}, {temp}, {summary}",
-  "web.card.local_time": "Local time {time}",
 };
 
 describe("parseCityId", () => {
@@ -69,6 +68,13 @@ describe("cardView", () => {
     expect(view.summary).toBe("Partly cloudy tonight");
     expect(view.label).toBe(`Cebu City, 23:30, ${view.temp}, Partly cloudy tonight`);
     expect(view.sky).toEqual(skyForPlace(cebu, NOW));
+  });
+
+  it("gives the weekday in the city's own time zone for the bottom line, capitalised", () => {
+    expect(cardView(cebu, NOW, "en", strings).weekday).toBe("Sunday");
+    expect(cardView(cebu, NOW, "nl", strings).weekday).toBe("Zondag");
+    // 16:30 UTC is already Monday 00:30 in Cebu (UTC+8).
+    expect(cardView(cebu, new Date("2026-11-29T16:30:00Z"), "en", strings).weekday).toBe("Monday");
   });
 
   it("omits the summary when its key is unknown instead of throwing", () => {

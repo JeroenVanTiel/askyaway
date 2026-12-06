@@ -23,6 +23,17 @@
       { "shape": "cumulus_low", "x": 0.56, "y": 0.40, "w": 0.42, "tone": "soft", "opacity": 0.92 }
     ]
   },
+  "layouts_wide": {
+    "clouds_light": [
+      { "shape": "cumulus_low", "x": 0.54, "y": 0.56, "w": 0.16, "tone": "bright", "opacity": 0.85 },
+      { "shape": "cumulus", "x": 0.68, "y": 0.24, "w": 0.28, "tone": "bright", "opacity": 0.92 }
+    ],
+    "clouds_heavy": [
+      { "shape": "cumulus", "x": 0.5, "y": 0.06, "w": 0.46, "tone": "shade", "opacity": 0.90 },
+      { "shape": "cumulus_low", "x": 0.58, "y": 0.40, "w": 0.40, "tone": "soft", "opacity": 0.92 }
+    ]
+  },
+  "layouts_wide_about": "For wide sky cards (about 5:3) with the name, the big time and the weather line drawn over the sky on the left, as in the UI examples (owner decision 2026-12-06). Same units as `layouts`; every cloud sits right of half the width so none passes behind the time.",
   "layout_units": "x, y: top-left of the shape box as a fraction of the sky area (above the horizon band); w: box width as a fraction of the sky width (height keeps the shape's aspect ratio). Draw in listed order (back to front). Overcast comes mostly from the desaturated gradient, not from more clouds.",
   "tones": {
     "about": "Cloud colours are derived from the computed sky so clouds match day, dusk and night: mix the gradient middle stop towards white by `day` when sun_altitude_deg > 0, otherwise by `night`. Opacity comes from the layout entry.",

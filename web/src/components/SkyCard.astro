@@ -1,0 +1,89 @@
+---
+// Wide sky card with the text drawn over the sky, as in the UI examples ("Their day"): the name and
+// region top-left, the big local time below them, and "weekday · temperature · weather" along the
+// bottom. The page script fills the [data-testid] slots and draws the sky with
+// renderSkySvg(view.sky, { shape: "wide", scrim: true }).
+//
+// Text positions must stay inside CARD_TEXT_BANDS (src/lib/sky-svg.ts): the scrim there is tuned so
+// white text passes WCAG AA on every fixture sky. The card is 5:3, so a band fraction f of the height
+// is f * 60cqi from the top. Clouds use the asset's wide layouts, right of half the width, so the
+// text column is kept under half the width (name and region end at 50%).
+interface Props {
+  /** Heading level for the city name. */
+  heading?: "h1" | "h2";
+}
+const { heading = "h2" } = Astro.props;
+const Heading = heading;
+---
+
+<div class="sky-card" data-testid="card">
+  <div class="sky" data-testid="card-sky" aria-busy="true"></div>
+  <div class="text">
+    <Heading class="name" data-testid="card-city"></Heading>
+    <p class="region" data-testid="card-region"></p>
+    <p class="time" data-testid="card-time"></p>
+    <p class="line" data-testid="card-line">
+      <span data-testid="card-weekday"></span><span aria-hidden="true"> · </span><span data-testid="card-temp"></span><span aria-hidden="true"> · </span><span data-testid="card-summary"></span>
+    </p>
+  </div>
+</div>
+
+<style>
+  .sky-card {
+    position: relative;
+    container-type: inline-size;
+    inline-size: 100%;
+    aspect-ratio: 5 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--surface-1);
+    color: var(--on-sky);
+  }
+  .sky {
+    position: absolute;
+    inset: 0;
+  }
+  .text > * {
+    position: absolute;
+    inset-inline-start: 6cqi;
+    margin: 0;
+    white-space: nowrap;
+  }
+  /* name: band 0.06-0.17 */
+  .name {
+    inset-block-start: 3.6cqi;
+    max-inline-size: 44cqi;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: max(1.125rem, 5.4cqi);
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  /* region: band 0.17-0.28 */
+  .region {
+    inset-block-start: 10.6cqi;
+    max-inline-size: 44cqi;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: max(0.875rem, 3.6cqi);
+    line-height: 1.3;
+  }
+  /* time: band 0.28-0.62 */
+  .time {
+    inset-block-start: 17.6cqi;
+    font-size: 15.5cqi;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  /* weekday · temperature · weather: band 0.80-0.95 */
+  .line {
+    inset-block-end: 3.6cqi;
+    inset-inline-end: 6cqi;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: max(0.875rem, 3.8cqi);
+    line-height: 1.3;
+  }
+</style>

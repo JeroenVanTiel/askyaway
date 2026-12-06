@@ -2,6 +2,7 @@
 // Desktop place view: search any city offline, then see its live sky. The city index is only
 // downloaded when the search is first used, and searching never sends a request (REQ-PLC-002).
 import Base from "../../layouts/Base.astro";
+import SkyCard from "../../components/SkyCard.astro";
 import { LOCALES, t, type Locale } from "../../lib/i18n.ts";
 
 export function getStaticPaths() {
@@ -31,22 +32,15 @@ const locale = Astro.params.locale as Locale;
     </section>
 
     <section class="result" data-result hidden>
-      <div class="sky" data-testid="card-sky"></div>
-      <div class="panel">
-        <h2 data-testid="card-city"></h2>
-        <p class="region" data-testid="card-region"></p>
-        <p class="time" data-testid="card-time"></p>
-        <p data-testid="card-summary"></p>
-        <p data-testid="card-temp"></p>
-        <p data-testid="card-error" hidden></p>
-      </div>
+      <SkyCard />
+      <p class="error" data-testid="card-error" hidden></p>
     </section>
   </main>
 </Base>
 
 <script>
   import { createCitySearch, type CityResult } from "@meanwhile/city-search";
-  import { catalogue, format, isLocale } from "../../lib/i18n.ts";
+  import { catalogue, isLocale } from "../../lib/i18n.ts";
   import { loadCityIndex } from "../../lib/city-index.ts";
   import { renderSkySvg } from "../../lib/sky-svg.ts";
   import { cardView, formatLocalTime, loadPlace, type PlaceFile } from "../../lib/place.ts";
@@ -111,19 +105,20 @@ const locale = Astro.params.locale as Locale;
     if (loaded.status !== "ok") {
       tid("card-sky").replaceChildren();
       tid("card-city").textContent = city.name;
-      for (const id of ["card-region", "card-time", "card-summary", "card-temp"]) tid(id).textContent = "";
+      for (const id of ["card-region", "card-time", "card-weekday", "card-summary", "card-temp"]) tid(id).textContent = "";
       error.textContent = strings["web.card.error"]!;
       error.hidden = false;
       return;
     }
     const draw = (place: PlaceFile) => {
       const view = cardView(place, new Date(), locale, strings);
-      tid("card-sky").innerHTML = renderSkySvg(view.sky, { id: "place", label: view.label });
+      tid("card-sky").innerHTML = renderSkySvg(view.sky, { id: "place", label: view.label, shape: "wide", scrim: true });
       tid("card-city").textContent = view.city;
       tid("card-region").textContent = view.region;
-      tid("card-time").textContent = format(strings["web.card.local_time"]!, { time: view.time });
-      tid("card-summary").textContent = view.summary;
+      tid("card-time").textContent = view.time;
+      tid("card-weekday").textContent = view.weekday;
       tid("card-temp").textContent = view.temp;
+      tid("card-summary").textContent = view.summary;
     };
     draw(loaded.place);
     timer = window.setInterval(() => draw(loaded.place), 60_000);
@@ -151,7 +146,7 @@ const locale = Astro.params.locale as Locale;
   }
   @media (min-width: 48rem) {
     main {
-      grid-template-columns: minmax(0, 1fr) 20rem;
+      grid-template-columns: minmax(0, 1fr) 28rem;
       align-items: start;
     }
   }
@@ -174,8 +169,7 @@ const locale = Astro.params.locale as Locale;
     font: inherit;
   }
   .note,
-  .status,
-  .region {
+  .status {
     color: var(--text-muted);
   }
   .note,
@@ -217,21 +211,7 @@ const locale = Astro.params.locale as Locale;
   .result[hidden] {
     display: none;
   }
-  .sky {
-    aspect-ratio: 2 / 3;
-    overflow: hidden;
-    border-radius: var(--radius);
-    background: var(--surface-1);
-  }
-  .panel {
+  .error {
     margin-block-start: var(--space-2);
-    padding: var(--space-3);
-    border-radius: var(--radius);
-    background: var(--surface-1);
-  }
-  .time {
-    margin-block: var(--space-1);
-    font-size: 1.75rem;
-    font-weight: 300;
   }
 </style>

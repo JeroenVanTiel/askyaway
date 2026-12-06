@@ -4,6 +4,7 @@
 // computes the current sky with the shared model and fills the page in. Nothing about the visitor is
 // stored or sent anywhere except the city id in the data request.
 import Base from "../../layouts/Base.astro";
+import SkyCard from "../../components/SkyCard.astro";
 import { APP_STORE_URL, PLAY_STORE_URL } from "../../lib/config.ts";
 import { DEFAULT_LOCALE, t } from "../../lib/i18n.ts";
 
@@ -17,18 +18,13 @@ const locale = DEFAULT_LOCALE;
 
 <Base locale={locale} title={t(locale, "web.brand")} description={t(locale, "web.landing.description")} noindex>
   <main data-card>
-    <div class="sky" data-testid="card-sky" aria-busy="true"></div>
+    <SkyCard heading="h1" />
 
     <section class="panel" data-view="loading">
       <p data-s="web.card.loading">{t(locale, "web.card.loading")}</p>
     </section>
 
     <section class="panel" data-view="card" hidden>
-      <h1 data-testid="card-city"></h1>
-      <p class="region" data-testid="card-region"></p>
-      <p data-testid="card-time"></p>
-      <p data-testid="card-summary"></p>
-      <p data-testid="card-temp"></p>
       <h2 data-s="web.card.install_title">{t(locale, "web.card.install_title")}</h2>
       <p class="cta">
         <a class="button" href={APP_STORE_URL} rel="noopener" data-s="web.landing.cta.appstore">{t(locale, "web.landing.cta.appstore")}</a>
@@ -49,7 +45,7 @@ const locale = DEFAULT_LOCALE;
 </Base>
 
 <script>
-  import { catalogue, format, pickLocale } from "../../lib/i18n.ts";
+  import { catalogue, pickLocale } from "../../lib/i18n.ts";
   import { renderSkySvg } from "../../lib/sky-svg.ts";
   import { cardView, loadPlace, parseCityId, type PlaceFile } from "../../lib/place.ts";
 
@@ -69,16 +65,18 @@ const locale = DEFAULT_LOCALE;
   function show(view: "loading" | "card" | "not-found" | "error") {
     root.querySelectorAll<HTMLElement>("[data-view]").forEach((el) => (el.hidden = el.dataset.view !== view));
     skyBox.setAttribute("aria-busy", String(view === "loading"));
+    $("card").hidden = view === "not-found" || view === "error";
   }
 
   function render(place: PlaceFile) {
     const view = cardView(place, new Date(), locale, strings);
-    skyBox.innerHTML = renderSkySvg(view.sky, { id: "card", label: view.label });
+    skyBox.innerHTML = renderSkySvg(view.sky, { id: "card", label: view.label, shape: "wide", scrim: true });
     $("card-city").textContent = view.city;
     $("card-region").textContent = view.region;
-    $("card-time").textContent = format(strings["web.card.local_time"]!, { time: view.time });
-    $("card-summary").textContent = view.summary;
+    $("card-time").textContent = view.time;
+    $("card-weekday").textContent = view.weekday;
     $("card-temp").textContent = view.temp;
+    $("card-summary").textContent = view.summary;
     document.title = `${view.city} - ${strings["web.brand"]}`;
   }
 
@@ -104,15 +102,11 @@ const locale = DEFAULT_LOCALE;
     justify-items: center;
     padding: var(--space-3);
   }
-  .sky {
-    inline-size: min(100%, 22rem);
-    aspect-ratio: 2 / 3;
-    overflow: hidden;
-    border-radius: var(--radius);
-    background: var(--surface-1);
+  main > :global(.sky-card),
+  .panel {
+    inline-size: min(100%, 40rem);
   }
   .panel {
-    inline-size: min(100%, 22rem);
     padding: var(--space-3);
     border-radius: var(--radius);
     background: var(--surface-1);
@@ -120,22 +114,13 @@ const locale = DEFAULT_LOCALE;
   .panel[hidden] {
     display: none;
   }
-  h1 {
+  .panel h1 {
     font-size: 2rem;
     line-height: 1.15;
   }
   h2 {
-    margin-block: var(--space-3) var(--space-2);
+    margin-block: 0 var(--space-2);
     font-size: 1.125rem;
-  }
-  [data-testid="card-time"] {
-    margin-block: var(--space-2);
-    font-size: 2.25rem;
-    font-weight: 300;
-    line-height: 1.1;
-  }
-  .region {
-    color: var(--text-muted);
   }
   .cta {
     display: flex;
