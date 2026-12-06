@@ -1,0 +1,40 @@
+name = "meanwhile-pipeline"
+main = "src/index.ts"
+compatibility_date = "2026-07-01"
+# The city lookup is derived from data/city-index.v1.json.gz before every bundle (T034).
+# `wrangler deploy` and `wrangler dev` run this command first.
+[build]
+command = "npx tsx scripts/gen-city-lookup.ts"
+
+# Public place files (spec 7.1), key "places/<city_id>.json".
+[[r2_buckets]]
+binding = "PLACES"
+bucket_name = "meanwhile-places"
+
+# City registry and holiday cache. Key prefixes: "req:<city_id>" (last_requested_at, date only)
+# and "hol:<CC>:<year>" (Nager.Date response cache).
+# The ids below are placeholders: create the namespace with `wrangler kv namespace create` and paste
+# the real id before the first deploy. They are not secrets.
+[[kv_namespaces]]
+binding = "REGISTRY"
+id = "00000000000000000000000000000000"
+
+# Stale place files are rebuilt out of band (spec 7.2).
+[[queues.producers]]
+binding = "REBUILD_QUEUE"
+queue = "meanwhile-rebuild"
+
+[[queues.consumers]]
+queue = "meanwhile-rebuild"
+max_batch_size = 10
+max_batch_timeout = 5
+
+[vars]
+# MET Norway requires an identifying User-Agent. The owner must replace the contact below with a
+# real one before production (see pipeline/README.md).
+MET_USER_AGENT = "Meanwhile/0.1 (+https://example.invalid/contact)"
+BUILD_VERSION = "dev"
+
+# Secrets are referenced by name only and set with `wrangler secret put <NAME>`; never in this file:
+#   OPEN_METEO_KEY       optional; the free endpoint is used when absent
+#   FCM_SERVICE_ACCOUNT  used by the moments/push work in S06

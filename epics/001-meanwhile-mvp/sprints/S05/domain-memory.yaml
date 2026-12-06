@@ -1,0 +1,130 @@
+version: "1.0"
+created: 2026-12-06T02:00:00Z
+last_updated: 2026-12-06T00:45:30Z
+goal:
+  original_prompt: Sprint S05 pipeline-core of epic 001-meanwhile-mvp
+  expanded_description: "Cloudflare Worker that builds and serves place files: weather fetch with fallback, sun table, holidays and important days, R2 storage, KV registry and the two public endpoints."
+  success_criteria:
+    - Built place files validate against place-file.v1 and are < 24000 bytes
+    - Endpoints behave per schemas/pipeline-v1.yaml
+    - Tests never hit the network; no secrets in repo
+  constraints:
+    - Do not modify schemas/** or epics/001-meanwhile-mvp/contracts/**
+    - T035 is manual (needs Cloudflare account); do not attempt
+features:
+  - id: T026
+    name: Worker project with R2, KV, Queues and secrets bindings
+    status: passing
+    test_file: pipeline/test/harness.test.ts
+    impl_file: pipeline/wrangler.toml
+    priority: 1
+    dependencies: []
+    domain: backend
+  - id: T027
+    name: Weather adapter tests with recorded upstream responses
+    status: untested
+    test_file: pipeline/test/weather.test.ts
+    impl_file: ""
+    priority: 2
+    dependencies:
+      - T026
+    domain: backend
+  - id: T028
+    name: Open-Meteo and MET Norway adapters plus summary_key
+    status: untested
+    test_file: pipeline/test/weather.test.ts
+    impl_file: pipeline/src/weather
+    priority: 3
+    dependencies:
+      - T027
+    domain: backend
+  - id: T029
+    name: Days builder tests
+    status: untested
+    test_file: pipeline/test/days.test.ts
+    impl_file: ""
+    priority: 4
+    dependencies:
+      - T026
+    domain: backend
+  - id: T030
+    name: Nager.Date client and days builder
+    status: untested
+    test_file: pipeline/test/days.test.ts
+    impl_file: pipeline/src/days.ts
+    priority: 5
+    dependencies:
+      - T029
+    domain: backend
+  - id: T031
+    name: Place-file builder contract test
+    status: untested
+    test_file: pipeline/test/build.test.ts
+    impl_file: ""
+    priority: 6
+    dependencies:
+      - T028
+      - T030
+    domain: backend
+  - id: T032
+    name: Place-file builder
+    status: untested
+    test_file: pipeline/test/build.test.ts
+    impl_file: pipeline/src/build.ts
+    priority: 7
+    dependencies:
+      - T031
+    domain: backend
+  - id: T033
+    name: Endpoint tests against pipeline-v1.yaml
+    status: untested
+    test_file: pipeline/test/routes.test.ts
+    impl_file: ""
+    priority: 8
+    dependencies:
+      - T026
+    domain: api
+  - id: T034
+    name: Router, R2 storage, KV registry, city id set
+    status: untested
+    test_file: pipeline/test/routes.test.ts
+    impl_file: pipeline/src/routes.ts
+    priority: 9
+    dependencies:
+      - T032
+      - T033
+    domain: backend
+  - id: T035
+    name: Deploy to staging and measure latency (manual)
+    status: blocked
+    test_file: ""
+    impl_file: docs/nfr-results.md
+    priority: 10
+    dependencies:
+      - T034
+    domain: general
+log:
+  - timestamp: 2026-12-06T00:45:30Z
+    agent: worker
+    action: completed_feature
+    feature_id: T026
+    result: Worker project, wrangler.toml bindings (R2, KV, Queue), Miniflare v4 harness in Node pool, gitleaks CI step
+tried: {}
+current:
+  feature_id: null
+  started_at: null
+  status: idle
+tests:
+  total: 294
+  passing: 294
+  failing: 0
+  skipped: 0
+  last_run: 2026-12-06T00:45:30Z
+  command: npm test
+  coverage: null
+metadata:
+  workflow_type: sprint
+  parent_epic: 001-meanwhile-mvp
+  sprint_id: S05
+  source: migrated_from_tasks
+  migration_date: 2026-12-06T02:00:00Z

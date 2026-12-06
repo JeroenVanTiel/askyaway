@@ -7,3 +7,7 @@ coverage/
 # city-index build cache and raw output
 tools/city-index/.cache/
 data/city-index.v1.json
+
+# pipeline: generated city lookup (derived from data/city-index.v1.json.gz) and bundle output
+pipeline/src/generated/
+pipeline/dist/
