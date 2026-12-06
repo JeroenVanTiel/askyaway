@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSheetSvg, loadClouds, loadFixtures, renderPng } from "./render-contact-sheet.ts";
+import { buildSheetSvg, loadClouds, loadFixtures, loadHorizon, renderPng } from "./render-contact-sheet.ts";
 
 describe("sky contact sheet", () => {
   const fixtures = loadFixtures();
@@ -46,6 +46,23 @@ describe("sky contact sheet", () => {
     expect(svg).not.toContain("<ellipse");
     const clouds = loadClouds();
     for (const shape of Object.values(clouds.shapes)) expect(svg).toContain(shape.d);
+  });
+
+  it("horizon asset: a convex hill drawn with only absolute M, L, C, Z", () => {
+    const h = loadHorizon();
+    expect(h.d).toMatch(/^M[\d\s.MLCZ-]*Z$/);
+    expect(h.height).toBeGreaterThan(0);
+    expect(h.height).toBeLessThan(0.5);
+    // Edges sit lower than the middle: first point's y is greater than the curve's control y.
+    const nums = h.d.match(/-?\d+(\.\d+)?/g)!.map(Number);
+    expect(nums[1]).toBeGreaterThan(nums[3]!);
+  });
+
+  it("draws the horizon as the shared curved hill, not a flat band", () => {
+    const svg = buildSheetSvg(fixtures);
+    const h = loadHorizon();
+    for (const f of fixtures) expect(svg).toContain(`d="${h.d}" fill="${f.expected.horizon}"`);
+    expect(svg).not.toMatch(/<rect y="\d+(\.\d+)?" width="\d+" height="\d+" fill="#[0-9A-F]{6}"\/>/);
   });
 
   it("rasterises to a PNG", () => {

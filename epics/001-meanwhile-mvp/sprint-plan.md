@@ -103,6 +103,8 @@ in the same notes.
   stratus silhouettes and layouts in `assets/sky/clouds.v1.json` (paths use only M, L, C, Z, so
   SVG, SwiftUI and Android draw them natively). Cloud colour is derived from the sky gradient.
   At most two clouds per sky, clear of the time (top-left), in the flat style of the UI examples.
+- **Curved horizon** (owner decision 2026-12-06): the ground is the gentle hill in
+  `assets/sky/horizon.v1.json`, filled with the `horizon` colour and drawn after all overlays.
 - **Motion**: slow, seamless loops (clouds 12–22 s, snow 7–12 s, rain about 1–2.5 s; sun halo
   "breathing" about 6 s). Animation uses only transform and opacity, and is off when the OS
   reduced-motion setting is on.

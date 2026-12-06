@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "about": "Horizon ground shape (owner decision 2026-12-06: the horizon is a gentle curved hill, as in the UI examples, not a flat band). Shared by web, iOS and Android renderers. Fill with the sky model's `horizon` colour. Path uses only absolute M, L, C and Z.",
+  "box_w": 100,
+  "box_h": 20,
+  "d": "M 0 12 C 25 0 75 0 100 12 L 100 20 L 0 20 Z",
+  "height": 0.22,
+  "placement": "Stretch the box to the full panel width and to `height` x panel height, with its bottom on the panel's bottom edge (non-uniform scale is fine). The hill peaks at 15% of the box height (centre) and meets the panel sides at 60%. Draw it after the sun, moon, clouds, precipitation and fog so a low sun sets behind the hill.",
+  "sky_area": "For overlay placement, the sky area ends where the hill's sides meet the panel (box top + 60% of box height)."
+}
