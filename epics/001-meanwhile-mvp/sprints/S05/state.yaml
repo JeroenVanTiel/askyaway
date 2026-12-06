@@ -5,10 +5,10 @@ sprint:
   completed_at: null
 tasks:
   total: 10
-  completed: 4
+  completed: 5
   blocked: 1
 tests:
-  passed: 308
+  passed: 322
   failed: 0
 contract_violations: 0
 blocked_items:

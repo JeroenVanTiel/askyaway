@@ -90,42 +90,46 @@ describe("subdivision holidays (REQ-DAY-004)", () => {
 });
 
 describe("important days", () => {
+  const SPRING = Date.parse("2027-04-20T10:00:00Z");
+  const nl = { country: "NL", admin1: "Utrecht", tz: "Europe/Amsterdam" };
+
   it("merges the S04 evaluator output with public holidays, sorted by date", async () => {
     await clearKv();
     const { fetcher } = fakeFetch(() =>
       json([
-        { date: "2026-12-25", localName: "Boże Narodzenie", name: "Christmas Day", counties: null, types: ["Public"] },
-        { date: "2026-12-24", localName: "Wigilia", name: "Christmas Eve", counties: null, types: ["Public"] },
-        { date: "2027-01-01", localName: "Nowy Rok", name: "New Year's Day", counties: null, types: ["Public"] },
+        { date: "2027-05-17", localName: "Tweede Pinksterdag", name: "Whit Monday", counties: null, types: ["Public"] },
+        { date: "2027-04-27", localName: "Koningsdag", name: "King's Day", counties: null, types: ["Public"] },
+        { date: "2027-05-06", localName: "Hemelvaartsdag", name: "Ascension Day", counties: null, types: ["Public"] },
       ]),
     );
-    const days = await buildDays({ fetcher, kv: b.env.REGISTRY }, { country: "PL", admin1: "Lesser Poland", tz: "Europe/Warsaw" }, NOW);
+    const days = await buildDays({ fetcher, kv: b.env.REGISTRY }, nl, SPRING);
     expect(days.map((d) => `${d.date} ${d.kind} ${d.name_key}`)).toEqual([
-      "2026-12-06 important_day day.saint_nicholas",
-      "2026-12-24 public_holiday day.christmas_eve",
-      "2026-12-25 public_holiday day.christmas_day",
-      "2027-01-01 public_holiday day.new_years_day",
+      "2027-04-27 public_holiday day.kings_day",
+      "2027-05-06 public_holiday day.ascension_day",
+      "2027-05-09 important_day day.mothers_day",
+      "2027-05-17 public_holiday day.whit_monday",
     ]);
-    const sorted = [...dates(days)].sort();
-    expect(dates(days)).toEqual(sorted);
+    expect(dates(days)).toEqual([...dates(days)].sort());
   });
 
   it("lists a public holiday once when an important day has the same date and key", async () => {
     await clearKv();
     const { fetcher } = fakeFetch(() =>
-      json([{ date: "2026-12-06", localName: "Mikołajki", name: "St. Nicholas Day", counties: null, types: ["Public"] }]),
+      json([{ date: "2027-05-09", localName: "Moederdag", name: "Mother's Day", counties: null, types: ["Public"] }]),
     );
-    const days = await buildDays({ fetcher, kv: b.env.REGISTRY }, { country: "PL", tz: "Europe/Warsaw" }, NOW);
-    expect(days.filter((d) => d.date === "2026-12-06")).toHaveLength(1);
+    const days = await buildDays({ fetcher, kv: b.env.REGISTRY }, nl, SPRING);
+    expect(days.filter((d) => d.date === "2027-05-09")).toEqual([
+      { date: "2027-05-09", kind: "public_holiday", name_key: "day.mothers_day", name_local: "Moederdag", name_en: "Mother's Day" },
+    ]);
   });
 
   it("still returns important days when Nager.Date is down", async () => {
     await clearKv();
     const { fetcher } = fakeFetch(() => json({}, 503));
-    const days = await buildDays({ fetcher, kv: b.env.REGISTRY }, { country: "PL", tz: "Europe/Warsaw" }, NOW);
-    expect(days.map((d) => d.name_key)).toEqual(["day.saint_nicholas"]);
+    const days = await buildDays({ fetcher, kv: b.env.REGISTRY }, nl, SPRING);
+    expect(days.map((d) => d.name_key)).toEqual(["day.mothers_day"]);
     // A failed fetch is not cached.
-    expect(await b.env.REGISTRY.get("hol:PL:2026")).toBeNull();
+    expect(await b.env.REGISTRY.get("hol:NL:2027")).toBeNull();
   });
 });
 
