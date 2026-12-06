@@ -1,6 +1,6 @@
 version: "1.0"
 created: 2026-12-06T02:15:00Z
-last_updated: 2026-12-06T01:17:51Z
+last_updated: 2026-12-06T01:18:54Z
 goal:
   original_prompt: Sprint S06 pipeline-moments of epic 001-meanwhile-mvp
   expanded_description: "Moment rules, per-city event log, three cron jobs, FCM topic delivery, GDACS behind a flag and upstream call counters."
@@ -31,8 +31,8 @@ features:
     domain: backend
   - id: T038
     name: Per-city event log with historical snowfall fallback
-    status: untested
-    test_file: ""
+    status: passing
+    test_file: "pipeline/test/event-log.test.ts"
     impl_file: pipeline/src/event-log.ts
     priority: 3
     dependencies: [T037]
@@ -96,6 +96,11 @@ progress_log:
     action: completed_feature
     feature_id: T037
     result: "Rule engine, deterministic ids, 7-day dedupe; 50 tests"
+  - timestamp: 2026-12-06T01:18:54Z
+    agent: worker
+    action: completed_feature
+    feature_id: T038
+    result: "R2 event log, 130-day trim, archive fallback until log age 120d; 12 tests"
 tried: {}
 current:
   feature_id: null
