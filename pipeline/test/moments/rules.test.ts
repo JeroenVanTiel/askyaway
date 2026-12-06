@@ -164,7 +164,7 @@ describe("moment ids", () => {
 describe("7-day dedupe", () => {
   const stormAt = (daysAgo: number) => ({
     id: `x-${daysAgo}`,
-    type: "storm",
+    type: "storm" as const,
     severity: "normal" as const,
     at: new Date(NOW - daysAgo * MS_DAY).toISOString(),
   });
@@ -180,7 +180,7 @@ describe("7-day dedupe", () => {
   });
 
   it("only dedupes the same type", () => {
-    expect(dedupeMoments(candidate(), [{ ...stormAt(1), type: "heat_wave" }], NOW)).toHaveLength(1);
+    expect(dedupeMoments(candidate(), [{ ...stormAt(1), type: "heat_wave" as const }], NOW)).toHaveLength(1);
   });
 
   it("drops an exact id repeat (retries do not duplicate), even when old", () => {
