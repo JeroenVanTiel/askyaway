@@ -1,6 +1,6 @@
 version: "1.0"
 created: 2026-12-06T02:15:00Z
-last_updated: 2026-12-06T01:27:45Z
+last_updated: 2026-12-06T01:28:47Z
 goal:
   original_prompt: Sprint S06 pipeline-moments of epic 001-meanwhile-mvp
   expanded_description: "Moment rules, per-city event log, three cron jobs, FCM topic delivery, GDACS behind a flag and upstream call counters."
@@ -79,12 +79,13 @@ features:
     domain: backend
   - id: T044
     name: M0 exit run: 500 sample cities on staging
-    status: untested
-    test_file: ""
+    status: blocked
+    test_file: "tools/m0-run.test.ts"
     impl_file: tools/m0-run.ts
     priority: 9
     dependencies: [T041, T043]
     domain: backend
+    blocked_by: cloudflare-account
 progress_log:
   - timestamp: 2026-12-06T01:17:05Z
     agent: worker
@@ -126,14 +127,19 @@ progress_log:
     action: completed_feature
     feature_id: T043
     result: "Per-upstream daily KV aggregate, wrapped fetch in routes, queue and cron, upstream_calls_today in /v1/health"
+  - timestamp: 2026-12-06T01:28:47Z
+    agent: worker
+    action: blocked_feature
+    feature_id: T044
+    result: "Tool and mock-mode tests done; the 500-city staging run needs a Cloudflare account, not run"
 tried: {}
 current:
   feature_id: null
   started_at: null
   status: idle
 tests:
-  total: 434
-  passing: 434
+  total: 576
+  passing: 576
   failing: 0
   skipped: 0
   last_run: 2026-12-06T02:15:00Z
