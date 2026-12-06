@@ -1,4 +1,4 @@
-import type { KVNamespace, Queue, R2Bucket } from "@cloudflare/workers-types";
+import type { KVNamespace, R2Bucket } from "@cloudflare/workers-types";
 
 /** Messages on the rebuild queue: only the city id, nothing else. */
 export interface RebuildMessage {
@@ -9,7 +9,7 @@ export interface RebuildMessage {
 export interface Env {
   PLACES: R2Bucket;
   REGISTRY: KVNamespace;
-  REBUILD_QUEUE: Pick<Queue<RebuildMessage>, "send">;
+  REBUILD_QUEUE: { send(message: RebuildMessage): Promise<unknown> };
   MET_USER_AGENT?: string;
   BUILD_VERSION?: string;
   /** Secret, optional: commercial Open-Meteo key. The free endpoint is used when absent. */

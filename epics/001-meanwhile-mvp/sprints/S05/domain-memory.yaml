@@ -1,6 +1,6 @@
 version: "1.0"
 created: 2026-12-06T02:00:00Z
-last_updated: 2026-12-06T00:46:58Z
+last_updated: 2026-12-06T00:47:50Z
 goal:
   original_prompt: Sprint S05 pipeline-core of epic 001-meanwhile-mvp
   expanded_description: "Cloudflare Worker that builds and serves place files: weather fetch with fallback, sun table, holidays and important days, R2 storage, KV registry and the two public endpoints."
@@ -31,7 +31,7 @@ features:
     domain: backend
   - id: T028
     name: Open-Meteo and MET Norway adapters plus summary_key
-    status: untested
+    status: passing
     test_file: pipeline/test/weather.test.ts
     impl_file: pipeline/src/weather
     priority: 3
@@ -114,17 +114,22 @@ log:
     action: completed_feature
     feature_id: T027
     result: Weather tests and 4 upstream recordings (Open-Meteo, MET Norway, Nager DE 2026/2027); red confirmed (implementation missing)
+  - timestamp: 2026-12-06T00:47:50Z
+    agent: worker
+    action: completed_feature
+    feature_id: T028
+    result: Open-Meteo + MET adapters, fallback, summary_key; weather tests 14/14 green; tsc clean
 tried: {}
 current:
   feature_id: null
   started_at: null
   status: idle
 tests:
-  total: 294
-  passing: 294
+  total: 308
+  passing: 308
   failing: 0
   skipped: 0
-  last_run: 2026-12-06T00:46:58Z
+  last_run: 2026-12-06T00:47:50Z
   command: npm test
   coverage: null
 metadata:
