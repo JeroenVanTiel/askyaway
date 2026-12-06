@@ -5,7 +5,7 @@ sprint:
   completed_at: null
 tasks:
   total: 7
-  completed: 1
+  completed: 2
   blocked: 0
 tests:
   passed: 2
