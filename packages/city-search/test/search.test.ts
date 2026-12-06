@@ -81,8 +81,8 @@ describe("ranking on a synthetic index", () => {
     admin1: [],
     cities: [
       [1, "Bigville", "bigville|parisot", "AA", null, 0, 0, 0, 1000],
-      [2, "Paris Small", "paris small", "AA", null, 0, 0, 0, 10],
       [3, "Paris Big", "paris big", "AA", null, 0, 0, 0, 500],
+      [2, "Paris Small", "paris small", "AA", null, 0, 0, 0, 10],
     ],
   };
 
