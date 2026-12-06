@@ -42,6 +42,14 @@ export function loadClouds(file = join(root, "assets", "sky", "clouds.v1.json"))
 
 const CLOUDS = loadClouds();
 
+export interface HorizonAsset { box_w: number; box_h: number; d: string; height: number }
+
+export function loadHorizon(file = join(root, "assets", "sky", "horizon.v1.json")): HorizonAsset {
+  return JSON.parse(readFileSync(file, "utf8")) as HorizonAsset;
+}
+
+const HORIZON = loadHorizon();
+
 /** Mix a #RRGGBB colour towards white by t (0..1) in sRGB; preview-only, not part of the sky model. */
 function towardsWhite(hex: string, t: number): string {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -69,7 +77,6 @@ const PANEL_W = 360;
 const SKY_H = 220;
 const LABEL_H = 44;
 const GAP = 16;
-const HORIZON_H = 40;
 
 /** Deterministic pseudo-random numbers in [0, 1) so the sheet is reproducible. */
 function rng(seed: number): () => number {
@@ -88,7 +95,10 @@ function seedOf(name: string): number {
 
 function panel(f: SkyFixtureFile, x0: number, y0: number): string {
   const e = f.expected;
-  const horizonY = SKY_H - HORIZON_H;
+  // Curved hill (assets/sky/horizon.v1.json): the sky area ends where the hill meets the sides.
+  const hillH = HORIZON.height * SKY_H;
+  const hillTop = SKY_H - hillH;
+  const horizonY = hillTop + 0.6 * hillH;
   const rand = rng(seedOf(f.name));
   const id = f.name;
   const parts: string[] = [];
@@ -140,7 +150,10 @@ function panel(f: SkyFixtureFile, x0: number, y0: number): string {
   if (e.overlays.includes("fog")) {
     parts.push(`<rect y="${horizonY - 70}" width="${PANEL_W}" height="110" fill="#EDEFF2" opacity="0.5"/>`);
   }
-  parts.push(`<rect y="${horizonY}" width="${PANEL_W}" height="${HORIZON_H}" fill="${e.horizon}"/>`);
+  parts.push(
+    `<path transform="translate(0 ${hillTop.toFixed(1)}) scale(${(PANEL_W / HORIZON.box_w).toFixed(4)} ${(hillH / HORIZON.box_h).toFixed(4)})" ` +
+      `d="${HORIZON.d}" fill="${e.horizon}"/>`,
+  );
   parts.push(`</g>`);
 
   const label = `<text x="8" y="${SKY_H + 18}" font-family="Arial, sans-serif" font-size="14" fill="#F2F2F2">${f.name}</text>` +
