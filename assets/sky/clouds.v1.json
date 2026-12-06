@@ -1,41 +1,34 @@
 {
   "v": 1,
-  "about": "Cloud silhouettes and layouts for the clouds_light and clouds_heavy overlays (owner decision 2026-12-06: clouds are not ellipses). Shared by web, iOS and Android renderers. Paths use only absolute M, L, C and Z so every platform can draw them natively. Coordinates are in each shape's own box (box_w x box_h, origin top-left, flat base on the bottom edge).",
+  "about": "Cloud silhouettes and layouts for the clouds_light and clouds_heavy overlays. Owner decisions 2026-12-06: clouds are not ellipses; they look like clouds, in the flat, calm style of the UI examples, with at most two per sky and none over the time (top-left). Shared by web, iOS and Android renderers. Paths use only absolute M, L, C and Z so every platform can draw them natively. Coordinates are in each shape's own box (box_w x box_h, origin top-left, flat base on the bottom edge).",
   "shapes": {
-    "cumulus_tall": {
+    "cumulus": {
       "box_w": 100,
-      "box_h": 40,
-      "d": "M 12 40 C 3 40 0 31 7 27 C 5 19 14 14 23 18 C 26 7 41 1 51 9 C 58 2 74 4 77 16 C 87 14 97 22 94 31 C 99 35 96 40 88 40 Z"
+      "box_h": 46,
+      "d": "M 18 46 C 10 46 6 40 6 35 C 6 28 12 24 19 25 C 20 16 28 11 36 13 C 41 4 56 1 65 8 C 72 2 86 6 87 19 C 94 20 98 27 98 33 C 98 40 93 46 86 46 Z"
     },
-    "cumulus_wide": {
+    "cumulus_low": {
       "box_w": 100,
       "box_h": 30,
-      "d": "M 9 30 C 1 30 0 22 8 20 C 10 11 24 8 31 14 C 36 5 52 4 57 13 C 63 8 77 9 80 18 C 90 16 100 23 94 30 Z"
-    },
-    "stratus_deck": {
-      "box_w": 100,
-      "box_h": 30,
-      "d": "M 0 0 L 100 0 L 100 20 C 96 26 88 27 83 23 C 77 30 64 30 58 24 C 52 30 39 30 33 24 C 26 29 14 29 9 23 C 5 26 1 25 0 22 Z"
+      "d": "M 12 30 C 5 30 2 25 3 21 C 4 16 9 13 15 14 C 18 6 30 3 38 8 C 44 2 58 3 61 12 C 68 9 80 10 84 17 C 92 16 98 21 97 25 C 96 29 92 30 88 30 Z"
     }
   },
   "layouts": {
     "clouds_light": [
-      { "shape": "cumulus_wide", "x": 0.06, "y": 0.16, "w": 0.30, "tone": "bright", "opacity": 0.55 },
-      { "shape": "cumulus_tall", "x": 0.52, "y": 0.30, "w": 0.34, "tone": "bright", "opacity": 0.75 }
+      { "shape": "cumulus_low", "x": 0.32, "y": 0.58, "w": 0.18, "tone": "bright", "opacity": 0.85 },
+      { "shape": "cumulus", "x": 0.62, "y": 0.36, "w": 0.28, "tone": "bright", "opacity": 0.92 }
     ],
     "clouds_heavy": [
-      { "shape": "stratus_deck", "x": -0.02, "y": -0.02, "w": 1.04, "tone": "shade", "opacity": 0.85 },
-      { "shape": "cumulus_wide", "x": -0.08, "y": 0.22, "w": 0.52, "tone": "soft", "opacity": 0.80 },
-      { "shape": "cumulus_tall", "x": 0.38, "y": 0.14, "w": 0.50, "tone": "soft", "opacity": 0.85 },
-      { "shape": "cumulus_wide", "x": 0.60, "y": 0.34, "w": 0.48, "tone": "bright", "opacity": 0.80 }
+      { "shape": "cumulus", "x": 0.36, "y": 0.10, "w": 0.46, "tone": "shade", "opacity": 0.90 },
+      { "shape": "cumulus_low", "x": 0.56, "y": 0.40, "w": 0.42, "tone": "soft", "opacity": 0.92 }
     ]
   },
-  "layout_units": "x, y: top-left of the shape box as a fraction of the sky area (above the horizon band); w: box width as a fraction of the sky width (height keeps the shape's aspect ratio). Draw in listed order (back to front).",
+  "layout_units": "x, y: top-left of the shape box as a fraction of the sky area (above the horizon band); w: box width as a fraction of the sky width (height keeps the shape's aspect ratio). Draw in listed order (back to front). Overcast comes mostly from the desaturated gradient, not from more clouds.",
   "tones": {
     "about": "Cloud colours are derived from the computed sky so clouds match day, dusk and night: mix the gradient middle stop towards white by `day` when sun_altitude_deg > 0, otherwise by `night`. Opacity comes from the layout entry.",
-    "bright": { "day": 0.80, "night": 0.30 },
-    "soft": { "day": 0.62, "night": 0.20 },
-    "shade": { "day": 0.45, "night": 0.12 }
+    "bright": { "day": 0.88, "night": 0.22 },
+    "soft": { "day": 0.70, "night": 0.16 },
+    "shade": { "day": 0.55, "night": 0.10 }
   },
-  "motion": "Optional drift: translate each shape horizontally by up to 4% of the sky width, 12-22 s per loop, alternating direction, back shapes slower. Off under reduced motion and in widgets."
+  "motion": "Optional drift: translate each cloud horizontally by up to 3% of the sky width, 16-22 s per loop, alternating direction, back cloud slower. Off under reduced motion and in widgets."
 }

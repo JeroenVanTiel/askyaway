@@ -102,6 +102,7 @@ in the same notes.
 - **Clouds are not ellipses** (owner decision 2026-12-06): every renderer draws the cumulus and
   stratus silhouettes and layouts in `assets/sky/clouds.v1.json` (paths use only M, L, C, Z, so
   SVG, SwiftUI and Android draw them natively). Cloud colour is derived from the sky gradient.
+  At most two clouds per sky, clear of the time (top-left), in the flat style of the UI examples.
 - **Motion**: slow, seamless loops (clouds 12–22 s, snow 7–12 s, rain about 1–2.5 s; sun halo
   "breathing" about 6 s). Animation uses only transform and opacity, and is off when the OS
   reduced-motion setting is on.
