@@ -1,6 +1,6 @@
 version: "1.0"
 created: 2026-12-06T02:00:00Z
-last_updated: 2026-12-06T00:55:31Z
+last_updated: 2026-12-06T00:55:36Z
 goal:
   original_prompt: Sprint S05 pipeline-core of epic 001-meanwhile-mvp
   expanded_description: "Cloudflare Worker that builds and serves place files: weather fetch with fallback, sun table, holidays and important days, R2 storage, KV registry and the two public endpoints."
@@ -149,6 +149,11 @@ log:
     action: completed_feature
     feature_id: T034
     result: routes.ts, registry.ts, city-ids.ts (binary lookup 172278 cities), queue consumer, index.ts; wrangler dry-run bundle 2133 KiB gzip; smoke-run bundle in workerd; 373 tests green
+  - timestamp: 2026-12-06T00:55:36Z
+    agent: worker
+    action: blocked_feature
+    feature_id: T035
+    result: Manual task, not attempted. Needs Cloudflare account, staging deploy, EU latency measurement. docs/nfr-results.md has an empty NFR-002 row
 tried: {}
 current:
   feature_id: null
@@ -159,7 +164,7 @@ tests:
   passing: 373
   failing: 0
   skipped: 0
-  last_run: 2026-12-06T00:55:31Z
+  last_run: 2026-12-06T00:55:36Z
   command: npm test
   coverage: null
 metadata:
