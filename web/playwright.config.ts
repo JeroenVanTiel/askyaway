@@ -17,7 +17,7 @@ export default defineConfig({
     ...devices["Desktop Chrome"],
   },
   expect: {
-    toHaveScreenshot: { maxDiffPixelRatio: 0.002, animations: "disabled" },
+    toHaveScreenshot: { maxDiffPixelRatio: 0.0005, animations: "disabled" },
   },
   // The test build adds the /test/* pages (fixture rendering); the production build does not.
   webServer: {

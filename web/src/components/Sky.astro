@@ -1,5 +1,14 @@
 ---
-// Stub from T046 so the fixture test page builds. T047 replaces it with the real renderer.
+// Sky renderer. All sky decisions come from `computeSky` (packages/sky-model); this component only
+// draws its output. For skies computed in the browser, call `renderSkySvg` from lib/sky-svg.ts.
+import { renderSkySvg, type SkyView } from "../lib/sky-svg.ts";
+
+interface Props {
+  sky: SkyView;
+  id?: string;
+  label?: string;
+}
+const { sky, id, label } = Astro.props;
 ---
 
-<svg data-sky></svg>
+<Fragment set:html={renderSkySvg(sky, { id, label })} />
