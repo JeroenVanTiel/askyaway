@@ -28,6 +28,27 @@ const localTime = (page: Page, tz: string) =>
 
 const search = (page: Page) => page.getByRole("searchbox", { name: s["web.place.search_label"]! });
 
+test("result rows are styled: full-width buttons with the name, region and time apart", async ({ page }) => {
+  await open(page);
+  await search(page).fill("Vanc");
+  const first = page.locator("[data-city-id]").first();
+  await expect(first).toBeVisible();
+  const list = page.locator("[data-results]");
+  const [rowWidth, listWidth] = [(await first.boundingBox())!.width, (await list.boundingBox())!.width];
+  expect(rowWidth).toBeGreaterThan(listWidth - 2);
+  const style = await first.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { display: cs.display, background: cs.backgroundColor };
+  });
+  expect(style.display).toBe("grid");
+  expect(style.background).toBe("rgba(0, 0, 0, 0)");
+  const name = (await first.locator("strong").boundingBox())!;
+  const region = (await first.locator("span").boundingBox())!;
+  const time = (await first.locator("time").boundingBox())!;
+  expect(region.y).toBeGreaterThanOrEqual(name.y + name.height - 1);
+  expect(time.x).toBeGreaterThanOrEqual(name.x + name.width);
+});
+
 test("the 6.7 MB city index is not fetched until the search is used", async ({ page }) => {
   const requests = await open(page);
   await expect(search(page)).toBeVisible();

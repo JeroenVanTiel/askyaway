@@ -187,7 +187,8 @@ const locale = Astro.params.locale as Locale;
     padding: 0;
     list-style: none;
   }
-  .results button {
+  /* Result rows are created by the script, so they carry no Astro scope attribute: :global(). */
+  .results :global(button) {
     display: grid;
     grid-template-columns: 1fr auto;
     inline-size: 100%;
@@ -200,14 +201,14 @@ const locale = Astro.params.locale as Locale;
     text-align: start;
     cursor: pointer;
   }
-  .results button:hover {
+  .results :global(button:hover) {
     background: var(--surface-1);
   }
-  .results span {
+  .results :global(span) {
     grid-column: 1;
     color: var(--text-muted);
   }
-  .results time {
+  .results :global(time) {
     grid-column: 2;
     grid-row: 1 / span 2;
     align-self: center;

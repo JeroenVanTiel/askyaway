@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LOCALES, DEFAULT_LOCALE, isLocale, t, format } from "./i18n.ts";
+import { LOCALES, DEFAULT_LOCALE, catalogue, isLocale, t, format } from "./i18n.ts";
 
 describe("i18n", () => {
   it("supports nl and en with en as default", () => {
@@ -12,6 +12,13 @@ describe("i18n", () => {
   it("looks keys up in docs/strings per locale", () => {
     expect(t("en", "web.landing.title")).not.toBe(t("nl", "web.landing.title"));
     expect(t("en", "badge.good_time")).toBe("Good time to call");
+  });
+
+  it("Dutch night summaries name no time of day: night runs from sunset to sunrise", () => {
+    const nl = catalogue("nl");
+    const night = Object.entries(nl).filter(([k]) => k.startsWith("wx.") && k.endsWith(".night"));
+    expect(night.length).toBeGreaterThan(10);
+    for (const [key, text] of night) expect(text, key).not.toMatch(/vanavond|vannacht|vanochtend|vanmiddag/i);
   });
 
   it("throws on a missing key so typos fail the build", () => {
