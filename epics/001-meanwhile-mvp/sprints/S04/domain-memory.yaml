@@ -1,0 +1,29 @@
+version: "1.0"
+created: 2026-12-06T02:00:00Z
+last_updated: 2026-12-06T02:00:00Z
+goal:
+  original_prompt: "Sprint S04 important-days of epic 001-meanwhile-mvp"
+  expanded_description: "Important-days rule table for 20 countries and a zero-dependency TypeScript rule evaluator."
+  success_criteria:
+    - "Table validates against important-days.v1"
+    - "Evaluator tests pass for years 2026-2030 for every rule kind"
+    - "day.<key> strings exist in en and nl"
+  constraints:
+    - "Do not modify schemas/** or epics/001-meanwhile-mvp/contracts/**"
+features:
+  - {id: T021, name: "Evaluator tests for every rule kind", status: passing, test_file: packages/important-days/test/evaluate.test.ts, impl_file: "", priority: 1, dependencies: [], domain: general}
+  - {id: T022, name: "Rule evaluator", status: untested, test_file: packages/important-days/test/evaluate.test.ts, impl_file: packages/important-days/src/evaluate.ts, priority: 2, dependencies: [T021], domain: general}
+  - {id: T023, name: "Compile rule table for 20 countries", status: untested, test_file: packages/important-days/test/table.test.ts, impl_file: data/important-days.v1.json, priority: 3, dependencies: [], domain: general}
+  - {id: T024, name: "Name strings for important days", status: untested, test_file: tools/check-strings.ts, impl_file: docs/strings, priority: 4, dependencies: [T023], domain: general}
+  - {id: T025, name: "Verify each rule against its source", status: untested, test_file: "", impl_file: docs/qa-checklist.md, priority: 5, dependencies: [T023], domain: general}
+log:
+  - {timestamp: 2026-12-06T02:10:00Z, agent: worker, action: completed_feature, feature_id: T021, result: "tests written; red confirmed (src missing); expected dates hand-derived"}
+tried: {}
+current: {feature_id: null, started_at: null, status: idle}
+tests: {total: 0, passing: 0, failing: 0, skipped: 0, last_run: null, command: "npm test", coverage: null}
+metadata:
+  workflow_type: sprint
+  parent_epic: 001-meanwhile-mvp
+  sprint_id: S04
+  source: migrated_from_tasks
+  migration_date: 2026-12-06T02:00:00Z
