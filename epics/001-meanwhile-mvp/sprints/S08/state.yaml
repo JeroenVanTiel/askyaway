@@ -5,10 +5,10 @@ sprint:
   completed_at: null
 tasks:
   total: 7
-  completed: 4
+  completed: 5
   blocked: 0
 tests:
-  passed: 5
+  passed: 15
   failed: 0
 contract_violations: 0
 blocked_items: []   # each: {task, reason, needs}
