@@ -636,10 +636,11 @@ modifiers:
     do: add fog
   - when: sun_altitude_deg < -6 and cloud_cover < 40
     do: add stars
-  - when: sun_altitude_deg > 0
+  - when: sun_altitude_deg > 0 and cloud_cover < 70
     do: add sun at azimuth-mapped x position
-  - when: sun_altitude_deg <= 0 and moon above horizon
+  - when: sun_altitude_deg <= 0 and moon above horizon and cloud_cover < 70
     do: add moon with phase
+    note: Heavy cloud (the clouds_heavy threshold) hides the sun and moon (owner decision 2026-12-06).
 ```
 
 ### 8.4 Test vectors

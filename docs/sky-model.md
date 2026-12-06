@@ -89,6 +89,12 @@ OKLab to linear sRGB, then the sRGB transfer function, then clamp each channel t
 `round_half_up(v * 255)` (that is `floor(v * 255 + 0.5)`), then uppercase hex. No gamut mapping
 beyond the clamp.
 
+## Decision 7: heavy cloud hides the sun and moon (added 2026-12-06)
+
+When `cloud_cover >= 70` (the `clouds_heavy` threshold), neither `sun` nor `moon` is added to the
+overlays and `sun_x` is `null`. Colours are unchanged: the gradient still follows sun altitude.
+The rule is in spec §8.3 and in both the TypeScript and Swift models.
+
 ## Implementation notes (no decision changed)
 
 These pin down details the decisions leave open, so all ports behave the same.
