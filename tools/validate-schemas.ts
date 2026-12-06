@@ -102,6 +102,23 @@ export function validateSchemas(root: string): ValidationResult {
     }
   }
 
+  // Compiled data tables: /data/important-days.v1.json against important-days.v1.
+  const tablePath = join(root, "data", "important-days.v1.json");
+  if (existsSync(tablePath)) {
+    try {
+      const validateTable = ajv.getSchema("important-days.v1");
+      if (!validateTable) throw new Error("schema important-days.v1 not available");
+      if (!validateTable(JSON.parse(readFileSync(tablePath, "utf8")))) {
+        const detail = (validateTable.errors ?? [])
+          .map((er) => `${er.instancePath || "/"} ${er.message}`)
+          .join("; ");
+        errors.push(`important-days.v1.json: does not validate against important-days.v1: ${detail}`);
+      }
+    } catch (e) {
+      errors.push(`important-days.v1.json: ${(e as Error).message}`);
+    }
+  }
+
   return { errors, schemas: compiled, fixtures: fixtureFiles.length };
 }
 

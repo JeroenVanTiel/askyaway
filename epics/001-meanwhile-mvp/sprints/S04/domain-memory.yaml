@@ -13,15 +13,16 @@ goal:
 features:
   - {id: T021, name: "Evaluator tests for every rule kind", status: passing, test_file: packages/important-days/test/evaluate.test.ts, impl_file: "", priority: 1, dependencies: [], domain: general}
   - {id: T022, name: "Rule evaluator", status: passing, test_file: packages/important-days/test/evaluate.test.ts, impl_file: packages/important-days/src/evaluate.ts, priority: 2, dependencies: [T021], domain: general}
-  - {id: T023, name: "Compile rule table for 20 countries", status: untested, test_file: packages/important-days/test/table.test.ts, impl_file: data/important-days.v1.json, priority: 3, dependencies: [], domain: general}
+  - {id: T023, name: "Compile rule table for 20 countries", status: passing, test_file: packages/important-days/test/table.test.ts, impl_file: data/important-days.v1.json, priority: 3, dependencies: [], domain: general}
   - {id: T024, name: "Name strings for important days", status: untested, test_file: tools/check-strings.ts, impl_file: docs/strings, priority: 4, dependencies: [T023], domain: general}
   - {id: T025, name: "Verify each rule against its source", status: untested, test_file: "", impl_file: docs/qa-checklist.md, priority: 5, dependencies: [T023], domain: general}
 log:
+  - {timestamp: 2026-12-06T02:50:00Z, agent: worker, action: completed_feature, feature_id: T023, result: "table for 20 countries, 19 rule entries; all 12 source URLs return 200; validate:schemas now covers data table; needs-verification list in package README"}
   - {timestamp: 2026-12-06T02:25:00Z, agent: worker, action: completed_feature, feature_id: T022, result: "easter.ts + evaluate.ts; 74 evaluator tests green; FR Pentecost rule in evaluator"}
   - {timestamp: 2026-12-06T02:10:00Z, agent: worker, action: completed_feature, feature_id: T021, result: "tests written; red confirmed (src missing); expected dates hand-derived"}
 tried: {}
 current: {feature_id: null, started_at: null, status: idle}
-tests: {total: 74, passing: 74, failing: 0, skipped: 0, last_run: null, command: "npm test", coverage: null}
+tests: {total: 117, passing: 117, failing: 0, skipped: 0, last_run: null, command: "npm test", coverage: null}
 metadata:
   workflow_type: sprint
   parent_epic: 001-meanwhile-mvp
