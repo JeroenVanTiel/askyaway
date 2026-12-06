@@ -1,0 +1,20 @@
+{
+  "name": "@meanwhile/pipeline",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "scripts": {
+    "test": "vitest run",
+    "gen:city-lookup": "tsx scripts/gen-city-lookup.ts",
+    "bundle:dry-run": "npm run gen:city-lookup && wrangler deploy --dry-run --outdir dist"
+  },
+  "dependencies": {
+    "@meanwhile/important-days": "*",
+    "@meanwhile/sky-model": "*"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "miniflare": "^4.20260730.0",
+    "wrangler": "^4.171.0"
+  }
+}

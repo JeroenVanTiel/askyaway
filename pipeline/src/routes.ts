@@ -1,0 +1,132 @@
+import type { MessageBatch } from "@cloudflare/workers-types";
+import { buildAndStore, placeKey, type BuildDeps, type CityMeta } from "./build.ts";
+import type { Env, RebuildMessage } from "./env.ts";
+import { countActiveCities, countPlaceFiles, recordRequest } from "./registry.ts";
+
+// Public, read-only API (schemas/pipeline-v1.yaml). Only GET routes exist; no request body is read.
+export const ROUTES = [
+  { method: "GET", name: "getPlaceFile", pattern: /^\/v1\/places\/([^/]+)\.json$/ },
+  { method: "GET", name: "getHealth", pattern: /^\/v1\/health$/ },
+] as const;
+
+export const FRESH_MS = 3 * 3600_000;
+const DEFAULT_SYNC_BUILD_TIMEOUT_MS = 8000;
+const RETRY_AFTER_SECONDS = 30;
+
+const PLACE_HEADERS = {
+  "Cache-Control": "public, max-age=900, stale-while-revalidate=10800",
+  "Access-Control-Allow-Origin": "*",
+  "Content-Type": "application/json",
+};
+
+export interface RouterDeps {
+  /** City metadata for a numeric id, or null when the id is not in the GeoNames index. */
+  lookup: (id: string) => CityMeta | null;
+  fetcher?: typeof fetch;
+  now?: () => number;
+  syncBuildTimeoutMs?: number;
+}
+
+interface Ctx {
+  waitUntil(promise: Promise<unknown>): void;
+}
+
+const errorResponse = (status: number, error: string, extra: Record<string, string> = {}): Response =>
+  new Response(JSON.stringify({ error }), {
+    status,
+    headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store", ...extra },
+  });
+
+const buildDepsFor = (env: Env, fetcher: typeof fetch): BuildDeps => ({
+  fetcher,
+  kv: env.REGISTRY,
+  places: env.PLACES,
+  openMeteoKey: env.OPEN_METEO_KEY,
+  metUserAgent: env.MET_USER_AGENT,
+});
+
+/** generated_at is kept as R2 custom metadata so freshness needs no JSON parse. */
+function isFresh(obj: { customMetadata?: Record<string, string>; uploaded: Date }, nowMs: number): boolean {
+  const generated = Date.parse(obj.customMetadata?.generated_at ?? obj.uploaded.toISOString());
+  return nowMs - generated < FRESH_MS;
+}
+
+class SyncBuildTimeout extends Error {}
+
+export function createRouter(deps: RouterDeps) {
+  const fetcher = deps.fetcher ?? ((input, init) => fetch(input, init));
+  const now = deps.now ?? Date.now;
+  const timeoutMs = deps.syncBuildTimeoutMs ?? DEFAULT_SYNC_BUILD_TIMEOUT_MS;
+
+  async function getPlaceFile(rawId: string, env: Env, ctx?: Ctx): Promise<Response> {
+    if (!/^[0-9]+$/.test(rawId)) return errorResponse(400, "invalid_city_id");
+    const city = deps.lookup(rawId);
+    if (!city) return errorResponse(404, "unknown_city");
+
+    const track = (p: Promise<unknown>) => (ctx ? ctx.waitUntil(p) : void p.catch(() => {}));
+    track(recordRequest(env.REGISTRY, city.id, now()).catch(() => {}));
+
+    const existing = await env.PLACES.get(placeKey(city.id));
+    if (existing) {
+      if (!isFresh(existing, now())) track(Promise.resolve(env.REBUILD_QUEUE.send({ city_id: city.id })).catch(() => {}));
+      return new Response(existing.body as unknown as BodyInit, { status: 200, headers: PLACE_HEADERS });
+    }
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const file = await Promise.race([
+        buildAndStore(buildDepsFor(env, fetcher), city, now()),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new SyncBuildTimeout()), timeoutMs);
+        }),
+      ]);
+      return new Response(JSON.stringify(file), { status: 200, headers: PLACE_HEADERS });
+    } catch {
+      return errorResponse(503, "build_failed", { "Retry-After": String(RETRY_AFTER_SECONDS) });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function getHealth(env: Env): Promise<Response> {
+    const [active, files] = await Promise.all([countActiveCities(env.REGISTRY, now()), countPlaceFiles(env.PLACES)]);
+    return new Response(JSON.stringify({ version: env.BUILD_VERSION ?? "dev", active_cities_7d: active, place_files: files }), {
+      status: 200,
+      headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" },
+    });
+  }
+
+  async function fetchHandler(request: Request, env: Env, ctx?: Ctx): Promise<Response> {
+    const path = new URL(request.url).pathname;
+    for (const route of ROUTES) {
+      const m = route.pattern.exec(path);
+      if (!m) continue;
+      if (request.method !== route.method) {
+        return new Response(null, { status: 405, headers: { Allow: route.method, "Access-Control-Allow-Origin": "*" } });
+      }
+      return route.name === "getHealth" ? getHealth(env) : getPlaceFile(m[1]!, env, ctx);
+    }
+    return new Response("Not found", { status: 404, headers: { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" } });
+  }
+
+  /** Rebuild queue consumer: refreshes stale cities; skips ones rebuilt since they were queued. */
+  async function queueHandler(batch: Pick<MessageBatch<RebuildMessage>, "messages">, env: Env): Promise<void> {
+    for (const msg of batch.messages) {
+      const id = msg.body?.city_id;
+      const city = typeof id === "string" && /^[0-9]+$/.test(id) ? deps.lookup(id) : null;
+      if (!city) {
+        msg.ack();
+        continue;
+      }
+      try {
+        const current = await env.PLACES.head(placeKey(city.id));
+        if (!current || !isFresh(current, now())) await buildAndStore(buildDepsFor(env, fetcher), city, now());
+        msg.ack();
+      } catch {
+        msg.retry();
+      }
+    }
+  }
+
+  return { fetch: fetchHandler, queue: queueHandler };
+}
