@@ -23,7 +23,6 @@
     ],
     "horizon": "#121623",
     "overlays": [
-      "moon",
       "clouds_heavy",
       "rain"
     ],

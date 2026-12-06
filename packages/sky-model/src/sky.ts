@@ -103,9 +103,11 @@ export function skyFromState(s: SkyState): SkyColours {
   }
   if (s.wmoCode === 45 || s.wmoCode === 48) overlays.add("fog");
   if (s.sunAltitude < -6 && s.cloudCover < 40) overlays.add("stars");
-  const sunDrawn = s.sunAltitude > 0;
+  // Decision 7: heavy cloud (the clouds_heavy threshold) hides the sun and the moon.
+  const overcast = s.cloudCover >= 70;
+  const sunDrawn = s.sunAltitude > 0 && !overcast;
   if (sunDrawn) overlays.add("sun");
-  if (s.sunAltitude <= 0 && s.moonAltitude > 0) overlays.add("moon");
+  if (s.sunAltitude <= 0 && s.moonAltitude > 0 && !overcast) overlays.add("moon");
 
   return {
     gradient: [oklabToHex(stops[0]), oklabToHex(stops[1]), oklabToHex(stops[2])],

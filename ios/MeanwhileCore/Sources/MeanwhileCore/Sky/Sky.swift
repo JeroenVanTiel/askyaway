@@ -115,9 +115,11 @@ public func skyFromState(_ s: SkyState) -> SkyColours {
     }
     if s.wmoCode == 45 || s.wmoCode == 48 { overlays.insert(.fog) }
     if s.sunAltitude < -6 && s.cloudCover < 40 { overlays.insert(.stars) }
-    let sunDrawn = s.sunAltitude > 0
+    // Decision 7: heavy cloud (the clouds_heavy threshold) hides the sun and the moon.
+    let overcast = s.cloudCover >= 70
+    let sunDrawn = s.sunAltitude > 0 && !overcast
     if sunDrawn { overlays.insert(.sun) }
-    if s.sunAltitude <= 0 && s.moonAltitude > 0 { overlays.insert(.moon) }
+    if s.sunAltitude <= 0 && s.moonAltitude > 0 && !overcast { overlays.insert(.moon) }
 
     return SkyColours(
         gradient: stops.map(oklabToHex),

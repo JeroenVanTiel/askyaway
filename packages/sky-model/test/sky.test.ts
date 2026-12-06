@@ -114,7 +114,7 @@ describe("weather modifiers (spec 8.3, decision 2)", () => {
   });
   it("heavy cloud plus rain applies desaturate then darken", () => {
     expect(colours({ cloudCover: 90, precipMm: 1 })).toEqual(DESAT_DARK);
-    expect(overlays({ cloudCover: 90, precipMm: 1 })).toEqual(["sun", "clouds_heavy", "rain"]);
+    expect(overlays({ cloudCover: 90, precipMm: 1 })).toEqual(["clouds_heavy", "rain"]);
   });
   it("heavy cloud plus snow desaturates everything, lightens only the bottom stop", () => {
     expect(colours({ cloudCover: 90, snowfallCm: 1 })).toEqual({
@@ -153,6 +153,19 @@ describe("weather modifiers (spec 8.3, decision 2)", () => {
     it("moon is not added at moon altitude 0 or when the sun is up", () => {
       expect(overlays({ sunAltitude: -30, moonAltitude: 0, cloudCover: 100 })).toEqual(["clouds_heavy"]);
       expect(overlays({ sunAltitude: 1, moonAltitude: 40 })).toEqual(["sun"]);
+    });
+    it("heavy cloud (>= 70) hides the sun and sets sun_x to null (decision 7)", () => {
+      expect(overlays({ cloudCover: 70 })).toEqual(["clouds_heavy"]);
+      expect(skyFromState(state({ cloudCover: 70 })).sunX).toBeNull();
+      expect(overlays({ cloudCover: 69 })).toContain("sun");
+      expect(skyFromState(state({ cloudCover: 69 })).sunX).not.toBeNull();
+    });
+    it("heavy cloud (>= 70) hides the moon; stars stay off (decision 7)", () => {
+      expect(overlays({ sunAltitude: -30, moonAltitude: 20, cloudCover: 70 })).toEqual(["clouds_heavy"]);
+      expect(overlays({ sunAltitude: -30, moonAltitude: 20, cloudCover: 69 })).toEqual(["moon", "clouds_light"]);
+    });
+    it("heavy cloud changes overlays only, not colours", () => {
+      expect(colours({ cloudCover: 70, sunAltitude: 30 })).toEqual(colours({ cloudCover: 70, sunAltitude: 30, moonAltitude: 50 }));
     });
   });
 

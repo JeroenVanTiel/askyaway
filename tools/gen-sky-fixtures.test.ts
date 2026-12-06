@@ -146,7 +146,7 @@ describe("sky fixtures", () => {
       const f = load("lagos_heavy_rain_day");
       expect(f.expected.sun_altitude_deg).toBeGreaterThan(20);
       expect(f.inputs.precip_mm).toBeGreaterThanOrEqual(10);
-      expect(f.expected.overlays).toEqual(["sun", "clouds_heavy", "rain"]);
+      expect(f.expected.overlays).toEqual(["clouds_heavy", "rain"]); // decision 7: no sun under heavy cloud
     });
     it("quito_equator_noon: near the equator with the sun near the zenith", () => {
       const f = load("quito_equator_noon");
