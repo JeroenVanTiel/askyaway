@@ -47,20 +47,61 @@ The three **new** contracts are proposals, locked so that pipeline, web and nati
 run in parallel. Review them before `/implement-epic`. S01 publishes all six to `/schemas/`
 (the canonical location named in spec §4).
 
-### Spec gaps to settle in S02 (sky model)
+### Sky-model decisions (settled 2026-12-06)
 
-These affect cross-platform determinism. S02 must decide each one and write it into
-`docs/sky-model.md` before the native ports start:
+The product owner settled these on 2026-12-06. They fill gaps in spec §8 and do not change
+it. S02 (T007) writes them into `docs/sky-model.md`. Every platform implements them exactly.
 
-1. **Horizon colour** is an output (§8.1) but no rule defines it.
-2. **"Desaturate by 45%" / "darken by 15%" / "lighten by 10%"**: the colour space is unstated.
-   Proposal: scale OKLCH chroma (desaturate) and OKLab L (darken/lighten).
-3. **Band interpolation**: the `max` values are band edges. Interpolating between band
-   midpoints or edges gives different colours.
-4. **Sun x position**: "azimuth-mapped" needs a formula (proposal: map 90°–270° to 0–1, clamped).
-5. **Moon algorithm**: altitude and phase need a named algorithm (proposal: Meeus, low precision).
-6. **Rounding**: OKLab→sRGB rounding rule (proposal: round half up, clamp 0–255) so all three
-   platforms produce identical hex.
+1. **Horizon colour**: one colour per altitude band, taken from the foreground tokens of the
+   owner's visual-direction notes. It is interpolated like the gradient stops.
+
+   | Band | Horizon |
+   |------|---------|
+   | night | `#171D36` |
+   | dusk | `#282D49` |
+   | civil_twilight | `#414E68` |
+   | golden | `#414E68` |
+   | day | `#466B69` |
+
+   The weather modifiers that apply to the whole gradient (desaturate, darken) also apply to
+   the horizon. The snow rule ("lighten bottom stop") does not.
+2. **Colour operations** run in OKLab/OKLCH:
+   - desaturate 45% multiplies OKLCH chroma by 0.55
+   - darken 15% multiplies OKLab L by 0.85
+   - lighten 10% multiplies OKLab L by 1.10, clamped to 1
+   - modifiers apply in the order they are listed in §8.3
+3. **Band interpolation between edges**: each band's colours are anchored at its upper edge
+   (`max`), with one exception: `day` is anchored at 20° instead of 90°. That gives these
+   anchors: night −18°, dusk −6°, civil_twilight 0°, golden 10°, day 20°.
+   - Colours are flat below −18° and above 20°.
+   - Between two anchors, colours are interpolated linearly in OKLab.
+4. **Sun x position**: the viewer faces the equator. Azimuth is in degrees clockwise from north.
+   - lat ≥ 0: `x = (az − 90) / 180`
+   - lat < 0: `x = ((az − 270 + 360) mod 360) / 180`
+   - The result is clamped to 0–1. It is `null` when the sun is not drawn.
+5. **Sun and moon algorithms**:
+   - Sun: NOAA solar position, with NOAA refraction correction applied to altitude. Sunrise and
+     sunset are at −0.833°.
+   - Moon: Meeus low-precision (Astronomical Algorithms, ch. 47, truncated series), geocentric,
+     no refraction.
+   - "Moon above horizon" means moon altitude > 0.
+   - `moon_phase = ((λmoon − λsun) mod 360) / 360` (0 = new, 0.5 = full).
+6. **Rounding**: OKLab → linear sRGB → sRGB transfer function → clamp each channel to 0–1 →
+   `round_half_up(v × 255)` → uppercase hex. No gamut mapping beyond the clamp.
+
+**Visual direction for renderers** (S07, S09, S10, S14): "atmospheric minimalism", as set out
+in the same notes.
+- **Shapes and gradients**: no outlines; soft gradients; few, simple shapes.
+- **Layer order**: sky, sun/moon, stars, back clouds, front clouds, precipitation, fog, horizon.
+- **Motion**: slow, seamless loops (clouds 12–22 s, snow 7–12 s, rain about 1–2.5 s; sun halo
+  "breathing" about 6 s). Animation uses only transform and opacity, and is off when the OS
+  reduced-motion setting is on.
+- **Widgets** are static frames.
+- **Scope**: these are rendering rules only. They do not change sky-model output or the
+  fixtures.
+
+City skylines and landmarks ("Living Cities") are out of scope for v1. They are backlog item
+BL-11 in spec §12.
 
 ---
 
@@ -132,7 +173,7 @@ Swift and Kotlin ports in S08 and S13 must match its output byte for byte.
 - **Gradient engine** - altitude bands (§8.2), OKLab interpolation, weather modifiers (§8.3)
 - **Fixture generator** - writes `/fixtures/sky/*.json` for the 12 named cases (§8.4) and
   validates them against `sky-fixture.v1`
-- **docs/sky-model.md** - resolves the 6 spec gaps listed above
+- **docs/sky-model.md** - writes up the settled sky-model decisions listed above
 
 ### Acceptance criteria
 

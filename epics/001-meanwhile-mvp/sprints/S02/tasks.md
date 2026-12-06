@@ -4,10 +4,10 @@ Sprint plan: `../../sprint-plan.md#sprint-s02-sky-model-reference` · Layer 2 ·
 
 <tasks sprint="S02">
   <task id="T007" type="docs">
-    <title>Resolve the 6 sky-model spec gaps</title>
+    <title>Write up the settled sky-model decisions</title>
     <depends></depends>
     <files>/docs/sky-model.md</files>
-    <acceptance>Defines horizon colour rule, colour space for desaturate/darken/lighten, band interpolation points, sun_x formula, moon algorithm, sRGB rounding. Each decision has a one-line rationale. Product owner sign-off recorded.</acceptance>
+    <acceptance>Copies the 6 decisions settled on 2026-12-06 (sprint-plan.md, "Sky-model decisions") without changing them: horizon colours per band, OKLab/OKLCH colour operations and order, edge anchors (day at 20°), hemisphere-aware sun_x, NOAA sun + Meeus low-precision moon, round-half-up rounding. Includes worked examples for one modifier and one interpolation. The owner already signed off, so no further approval is needed; any change needs a new sign-off.</acceptance>
   </task>
   <task id="T008" type="test">
     <title>Solar position tests against NOAA reference values</title>
@@ -39,7 +39,7 @@ Sprint plan: `../../sprint-plan.md#sprint-s02-sky-model-reference` · Layer 2 ·
     <depends>T007</depends>
     <reqs>REQ-SKY-001</reqs>
     <files>/packages/sky-model/test/sky.test.ts</files>
-    <acceptance>One case per altitude band and band boundary; one case per §8.3 modifier including the rain-vs-snow exclusion and fog codes 45/48; overlays sorted in contract order.</acceptance>
+    <acceptance>One case per altitude anchor (−18, −6, 0, 10, 20°) and one midway between each pair; flat beyond −18° and 20°; horizon colour per band and under desaturate/darken but not snow-lighten; one case per §8.3 modifier including the rain-vs-snow exclusion and fog codes 45/48; modifier order; sun_x for both hemispheres and clamping; overlays sorted in contract order.</acceptance>
   </task>
   <task id="T013" type="impl">
     <title>Implement OKLab gradient engine and modifiers</title>

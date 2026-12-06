@@ -19,7 +19,12 @@ artifacts:
   contracts: epics/001-meanwhile-mvp/contracts/
 contracts:
   locked: 6
-  pending_review: [push-payload.v1, sky-fixture.v1, city-index.v1]
+  pending_review: []
+  approved_at: 2026-12-06    # owner approved the 3 new contracts
+decisions:
+  sky_model: settled 2026-12-06 (sprint-plan.md, "Sky-model decisions")
+  important_days_countries: accepted as proposed for now (T023)
+  city_skylines: post-MVP, spec BL-11
 gates:
   M3:
     before: S13
