@@ -278,7 +278,16 @@ describe("computeSky", () => {
     expect(r.overlays).toContain("clouds_heavy");
     expect(r.overlays).not.toContain("stars");
     expect(r.gradient).toHaveLength(3);
-    expect(r.sunrise_utc).toMatch(/^2026-11-29T\d\d:\d\d:\d\dZ$/);
+    expect(r.sunrise_utc).toMatch(/^2026-11-28T21:4\d:\d\dZ$/); // 05:45 local on the 29th
+  });
+
+  it("Krakow at midday in June has the sun drawn at a mapped x", () => {
+    const r = computeSky({ ...input, lat: 50.0647, lon: 19.945, time_utc: "2026-06-21T10:30:00Z", cloud_cover: 0, precip_mm: 0, wmo_code: 0 });
+    expect(r.overlays).toEqual(["sun"]);
+    expect(r.sun_altitude_deg).toBeGreaterThan(55);
+    expect(r.sun_x).toBeGreaterThan(0.4);
+    expect(r.sun_x).toBeLessThan(0.7);
+    expect(r.gradient).toEqual(DAY.stops);
   });
 
   it("is deterministic", () => {
