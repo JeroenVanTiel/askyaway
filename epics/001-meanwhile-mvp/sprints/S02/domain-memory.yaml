@@ -1,0 +1,33 @@
+version: "1.0"
+created: 2026-12-06T01:30:00Z
+last_updated: 2026-12-06T01:30:00Z
+goal:
+  original_prompt: "Sprint S02 sky-model-reference of epic 001-meanwhile-mvp"
+  expanded_description: "TypeScript reference sky model (NOAA sun, Meeus moon, OKLab gradient and modifiers), 12 sky fixtures, contact sheet."
+  success_criteria:
+    - "computeSky output equals sky-fixture.v1 expected shape"
+    - "Solar angles within 0.05 deg and sunrise/sunset within 2 min of independent oracle"
+    - "12 required fixtures present, schema-valid, regeneration produces no diff"
+  constraints:
+    - "Do not modify schemas/** or epics/001-meanwhile-mvp/contracts/**"
+    - "Implement the settled sky-model decisions (2026-12-06) exactly"
+features:
+  - {id: T007, name: "Write up the settled sky-model decisions", status: untested, test_file: "", impl_file: docs/sky-model.md, priority: 1, dependencies: [], domain: general}
+  - {id: T008, name: "Solar position tests against reference values", status: untested, test_file: packages/sky-model/test/sun.test.ts, impl_file: "", priority: 2, dependencies: [], domain: backend}
+  - {id: T009, name: "Implement NOAA solar position and sun events", status: untested, test_file: packages/sky-model/test/sun.test.ts, impl_file: packages/sky-model/src/sun.ts, priority: 3, dependencies: [T008], domain: backend}
+  - {id: T010, name: "Moon altitude and phase tests", status: untested, test_file: packages/sky-model/test/moon.test.ts, impl_file: "", priority: 4, dependencies: [T007], domain: backend}
+  - {id: T011, name: "Implement moon position and phase", status: untested, test_file: packages/sky-model/test/moon.test.ts, impl_file: packages/sky-model/src/moon.ts, priority: 5, dependencies: [T010], domain: backend}
+  - {id: T012, name: "Gradient and modifier table tests", status: untested, test_file: packages/sky-model/test/sky.test.ts, impl_file: "", priority: 6, dependencies: [T007], domain: backend}
+  - {id: T013, name: "Implement OKLab gradient engine and modifiers", status: untested, test_file: packages/sky-model/test/sky.test.ts, impl_file: packages/sky-model/src/sky.ts, priority: 7, dependencies: [T009, T011, T012], domain: backend}
+  - {id: T014, name: "Fixture generator for the 12 required cases", status: untested, test_file: tools/gen-sky-fixtures.test.ts, impl_file: tools/gen-sky-fixtures.ts, priority: 8, dependencies: [T013], domain: general}
+  - {id: T015, name: "Visual review contact sheet", status: untested, test_file: "", impl_file: tools/render-contact-sheet.ts, priority: 9, dependencies: [T014], domain: general}
+log: []
+tried: {}
+current: {feature_id: null, started_at: null, status: idle}
+tests: {total: 16, passing: 16, failing: 0, skipped: 0, last_run: 2026-12-06T01:29:00Z, command: "npm test", coverage: null}
+metadata:
+  workflow_type: sprint
+  parent_epic: 001-meanwhile-mvp
+  sprint_id: S02
+  source: migrated_from_tasks
+  migration_date: 2026-12-06T01:30:00Z
