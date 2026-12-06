@@ -88,5 +88,7 @@
   "pay.monthly": "Monthly",
   "pay.lifetime": "Lifetime",
   "pay.cta": "Continue",
-  "pay.restore": "Restore purchases"
+  "pay.restore": "Restore purchases",
+
+  "web.landing.title": "See the sky over the people you miss"
 }

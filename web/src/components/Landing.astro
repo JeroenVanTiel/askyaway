@@ -1,0 +1,15 @@
+---
+import Base from "../layouts/Base.astro";
+import { t, type Locale } from "../lib/i18n.ts";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+---
+
+<Base locale={locale} title={t(locale, "web.landing.title")}>
+  <main>
+    <h1>{t(locale, "web.landing.title")}</h1>
+  </main>
+</Base>

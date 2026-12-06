@@ -1,0 +1,26 @@
+{
+  "name": "@meanwhile/web",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "scripts": {
+    "prepare-assets": "node scripts/copy-assets.mjs",
+    "dev": "npm run prepare-assets && astro dev",
+    "build": "npm run prepare-assets && astro build",
+    "build:test": "cross-env PUBLIC_TEST_PAGES=1 npm run build",
+    "preview": "astro preview",
+    "test:e2e": "playwright test",
+    "lighthouse": "lhci autorun --config=lighthouserc.json"
+  },
+  "dependencies": {
+    "@meanwhile/city-search": "*",
+    "@meanwhile/sky-model": "*",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.16.1",
+    "@playwright/test": "^1.65.2",
+    "cross-env": "^10.0.0"
+  }
+}

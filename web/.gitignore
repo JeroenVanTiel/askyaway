@@ -1,0 +1,7 @@
+dist/
+.astro/
+test-results/
+playwright-report/
+blob-report/
+.lighthouseci/
+public/city-index.v1.json.gz
