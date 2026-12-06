@@ -1,0 +1,29 @@
+version: "1.0"
+created: 2026-12-06T00:18:12Z
+last_updated: 2026-12-06T00:18:12Z
+goal:
+  original_prompt: "Sprint S01 contracts-and-scaffold of epic 001-meanwhile-mvp"
+  expanded_description: "Monorepo layout, CI validation, locked contracts published to /schemas, 3 sample place files, string catalogues."
+  success_criteria:
+    - "All schemas compile under draft 2020-12"
+    - "All fixtures/place-files validate and are < 24000 bytes"
+    - "en.json and nl.json have identical key sets"
+  constraints:
+    - "Do not modify epics/001-meanwhile-mvp/contracts/**"
+features:
+  - {id: T001, name: "Create monorepo layout from spec 4", status: untested, test_file: "", impl_file: package.json, priority: 1, dependencies: [], domain: general}
+  - {id: T002, name: "CI check: schemas compile and examples validate", status: untested, test_file: tools/validate-schemas.ts, impl_file: tools/validate-schemas.ts, priority: 2, dependencies: [T001], domain: general}
+  - {id: T003, name: "Publish the six locked contracts to /schemas", status: untested, test_file: tools/validate-schemas.ts, impl_file: schemas, priority: 3, dependencies: [T002], domain: api}
+  - {id: T004, name: "Hand-write 3 sample place files", status: untested, test_file: tools/validate-schemas.ts, impl_file: fixtures/place-files, priority: 4, dependencies: [T003], domain: general}
+  - {id: T005, name: "CI check: string catalogues have identical keys", status: untested, test_file: tools/check-strings.ts, impl_file: tools/check-strings.ts, priority: 5, dependencies: [T001], domain: general}
+  - {id: T006, name: "Seed string catalogues and key conventions", status: untested, test_file: tools/check-strings.ts, impl_file: docs/strings, priority: 6, dependencies: [T005], domain: general}
+log: []
+tried: {}
+current: {feature_id: null, started_at: null, status: idle}
+tests: {total: 0, passing: 0, failing: 0, skipped: 0, last_run: null, command: "npm test", coverage: null}
+metadata:
+  workflow_type: sprint
+  parent_epic: 001-meanwhile-mvp
+  sprint_id: S01
+  source: migrated_from_tasks
+  migration_date: 2026-12-06T00:18:12Z
