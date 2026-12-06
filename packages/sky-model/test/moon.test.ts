@@ -85,17 +85,17 @@ describe("moonPhase", () => {
 });
 
 describe("moonLongitude", () => {
-  it("is within 0.1 degrees of the oracle geocentric ecliptic longitude", () => {
+  it("is within 0.05 degrees of the oracle geocentric ecliptic longitude", () => {
     for (let t = Date.parse("2026-01-01T00:00:00Z"); t < Date.parse("2027-12-31T00:00:00Z"); t += 53 * HOUR_MS) {
       const want = Astronomy.EclipticGeoMoon(new Date(t)).lon;
       const d = Math.abs(((moonLongitude(t) - want + 540) % 360) - 180);
-      expect(d).toBeLessThan(0.1);
+      expect(d).toBeLessThan(0.05);
     }
   });
 });
 
 describe("moonPosition altitude", () => {
-  it("is within 0.2 degrees of the oracle geocentric altitude", () => {
+  it("is within 0.05 degrees of the oracle geocentric altitude", () => {
     let worst = 0;
     for (const [lat, lon] of [
       [SYDNEY.lat, SYDNEY.lon],
@@ -109,7 +109,7 @@ describe("moonPosition altitude", () => {
         worst = Math.max(worst, Math.abs(got - want));
       }
     }
-    expect(worst).toBeLessThan(0.2);
+    expect(worst).toBeLessThan(0.05);
   });
 
   it("matches published moonrise/moonset sign for Sydney on every 2026-2027 full-moon night", () => {
