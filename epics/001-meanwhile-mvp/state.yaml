@@ -10,7 +10,7 @@ phases:
   tasks:
     status: completed
     completed_at: 2026-12-06T00:00:00Z
-  implement: pending
+  implement: in_progress
   optimize: pending
   ship: pending
 artifacts:
@@ -25,33 +25,35 @@ decisions:
   sky_model: settled 2026-12-06 (sprint-plan.md, "Sky-model decisions")
   important_days_countries: accepted as proposed for now (T023)
   city_skylines: post-MVP, spec BL-11
+  build_hosts: S08 split 2026-12-06; Windows host has Swift 6.4.3 + JDK 17; S15, S09-S12 need macOS
 gates:
   M3:
     before: S13
     rule: day30_widget_retention >= 0.40 AND week1_sky_card_send_rate >= 0.25
     status: pending
 sprints:
-  total: 14
-  completed: 0
+  total: 15
+  completed: 1
   failed: 0
   items:
-    - { id: S01, name: contracts-and-scaffold, layer: 1, status: pending }
+    - { id: S01, name: contracts-and-scaffold, layer: 1, status: completed }
     - { id: S02, name: sky-model-reference, layer: 2, status: pending }
     - { id: S03, name: city-index, layer: 2, status: pending }
     - { id: S04, name: important-days, layer: 2, status: pending }
     - { id: S05, name: pipeline-core, layer: 3, status: pending }
     - { id: S06, name: pipeline-moments, layer: 4, status: pending }
     - { id: S07, name: web, layer: 3, status: pending }
-    - { id: S08, name: ios-foundation, layer: 3, status: pending }
-    - { id: S09, name: ios-live-sky-and-their-day, layer: 4, status: pending }
-    - { id: S10, name: ios-widgets, layer: 4, status: pending }
-    - { id: S11, name: ios-moments-and-paywall, layer: 5, status: pending }
-    - { id: S12, name: integration-privacy-release-readiness, layer: 6, status: pending }
-    - { id: S13, name: android-foundation, layer: 7, status: blocked, blocked_by: M3 }
-    - { id: S14, name: android-parity, layer: 8, status: pending }
+    - { id: S08, name: ios-core, layer: 3, status: pending, build_host: windows-or-macos }
+    - { id: S15, name: ios-app-shell, layer: 4, status: blocked, blocked_by: macos-host }
+    - { id: S09, name: ios-live-sky-and-their-day, layer: 5, status: blocked, blocked_by: macos-host }
+    - { id: S10, name: ios-widgets, layer: 5, status: blocked, blocked_by: macos-host }
+    - { id: S11, name: ios-moments-and-paywall, layer: 6, status: blocked, blocked_by: macos-host }
+    - { id: S12, name: integration-privacy-release-readiness, layer: 7, status: blocked, blocked_by: macos-host }
+    - { id: S13, name: android-foundation, layer: 8, status: blocked, blocked_by: M3 }
+    - { id: S14, name: android-parity, layer: 9, status: pending }
 layers:
-  total: 8
+  total: 9
   completed: 0
 tasks:
-  total: 99
+  total: 102
 last_updated: 2026-12-06T00:00:00Z

@@ -5,7 +5,8 @@ Index for the epic. The task definitions live in `sprints/SNN/tasks.md` (that is
 in [sprint-plan.md](sprint-plan.md).
 
 - **Source**: `/spec.md` v0.1.0 (requirement IDs referenced in each task's `<reqs>`)
-- **Task ids**: T001–T099, global and stable. Never renumber; deprecate instead.
+- **Task ids**: T001–T102, global and stable. Never renumber; deprecate instead. T059 moved
+  from S08 to S15 on 2026-12-06 when S08 was split; T100–T102 were added then.
 - **Type key**: `test` = write the failing test first, `impl` = make it pass, `config`, `docs`,
   `manual` (signed off in `/docs/qa-checklist.md`)
 - **Shared fixtures** (`/fixtures/sky`, `/fixtures/city-search.json`, `/fixtures/place-files`)
@@ -20,14 +21,15 @@ in [sprint-plan.md](sprint-plan.md).
 | S05 | pipeline-core | 3 | 20 | 10 | T026–T035 |
 | S06 | pipeline-moments | 4 | 18 | 9 | T036–T044 |
 | S07 | web | 3 | 16 | 7 | T045–T051 |
-| S08 | ios-foundation | 3 | 18 | 8 | T052–T059 |
-| S09 | ios-live-sky-and-their-day | 4 | 22 | 8 | T060–T067 |
-| S10 | ios-widgets | 4 | 14 | 5 | T068–T072 |
-| S11 | ios-moments-and-paywall | 5 | 22 | 8 | T073–T080 |
-| S12 | integration-privacy-release-readiness | 6 | 14 | 6 | T081–T086 |
-| S13 | android-foundation (M3 gate) | 7 | 16 | 5 | T087–T091 |
-| S14 | android-parity | 8 | 36 | 8 | T092–T099 |
-| | **Total** | | **236** | **99** | |
+| S08 | ios-core | 3 | 14 | 7 | T052–T058 |
+| S15 | ios-app-shell (requires macOS) | 4 | 6 | 4 | T059, T100–T102 |
+| S09 | ios-live-sky-and-their-day (requires macOS) | 5 | 22 | 8 | T060–T067 |
+| S10 | ios-widgets (requires macOS) | 5 | 14 | 5 | T068–T072 |
+| S11 | ios-moments-and-paywall (requires macOS) | 6 | 22 | 8 | T073–T080 |
+| S12 | integration-privacy-release-readiness (requires macOS) | 7 | 14 | 6 | T081–T086 |
+| S13 | android-foundation (M3 gate) | 8 | 16 | 5 | T087–T091 |
+| S14 | android-parity | 9 | 36 | 8 | T092–T099 |
+| | **Total** | | **238** | **102** | |
 
 ## Cross-sprint inputs
 
@@ -50,7 +52,7 @@ Task `<depends>` only lists tasks within the same sprint. Inputs from earlier la
 | Requirement | Tasks |
 |-------------|-------|
 | REQ-PLC-001 | T064, T082, T084, T094 |
-| REQ-PLC-002 | T016–T019, T051, T055–T056, T088, T090 |
+| REQ-PLC-002 | T016–T019, T051, T055–T056, T088, T090, T102 |
 | REQ-PLC-003 | T079–T080, T098 |
 | REQ-PLC-004 | T033–T034, T057, T059, T091 |
 | REQ-SKY-001 | T012–T014, T046–T047, T053–T054, T062, T088–T089, T092 |
@@ -78,4 +80,4 @@ Task `<depends>` only lists tasks within the same sprint. Inputs from earlier la
 | NFR-004 | T027, T043 |
 | NFR-005 | T049, T062, T066, T092 |
 | NFR-006 | T068, T095 |
-| NFR-007 | T005–T006, T066 |
+| NFR-007 | T005–T006, T066, T101 |

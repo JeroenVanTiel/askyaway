@@ -1,8 +1,8 @@
 ---
 epic_number: 001
 epic_slug: 001-meanwhile-mvp
-total_sprints: 14
-total_estimated_hours: 236
+total_sprints: 15
+total_estimated_hours: 238
 generated: 2026-12-06T00:00:00Z
 source_spec: spec.md (v0.1.0, 2026-11-22)
 plan_file: none (spec.md used directly; see "Inputs and assumptions")
@@ -13,8 +13,8 @@ plan_file: none (spec.md used directly; see "Inputs and assumptions")
 ## Overview
 
 **Epic**: Epic 001 - Meanwhile v1 (MVP): pipeline, web, iOS, then Android
-**Total sprints**: 14 (12 build sprints for M0–M2, 2 gated sprints for M4)
-**Estimated effort**: 236 hours (96h on the dependency critical path for M0–M2, 148h with Android)
+**Total sprints**: 15 (13 build sprints for M0–M2, 2 gated sprints for M4)
+**Estimated effort**: 238 hours (98h on the dependency critical path for M0–M2, 150h with Android)
 **Generated**: 2026-12-06
 
 *Not from prototype - manual specification*
@@ -31,6 +31,10 @@ plan_file: none (spec.md used directly; see "Inputs and assumptions")
   NotificationSystem) is treated as throwaway reference, not reused. The spec's repo layout
   (`/pipeline`, `/web`, `/ios`, `/android`) replaces it.
 - **Estimates** assume one developer working with Claude Code agents.
+- **Build hosts** (changed 2026-12-06): the dev machine is Windows with Swift 6.4.3 and JDK 17.
+  S08 is now a Swift core package that builds and tests on Windows. Everything needing Xcode,
+  SwiftUI, WidgetKit, StoreKit, a simulator or a device (S15, S09–S12) is marked
+  **Requires macOS** and waits for a Mac or a macOS CI runner.
 
 ### Contracts locked
 
@@ -401,30 +405,31 @@ does not wait for the pipeline.
 
 ---
 
-## Sprint S08: ios-foundation
+## Sprint S08: ios-core
 
 **Sprint number**: 8
-**Estimated hours**: 18
+**Estimated hours**: 14
 **Complexity**: High
 **Dependencies**: S01, S02, S03
 **Execution layer**: 3
+**Build host**: Windows or macOS (Swift 6.x toolchain, `swift test`)
 
 ### Description
 
-Xcode project (app + widget extension + shared Swift package), Swift port of the sky model and
-city search, place-file models, cache and on-device place storage.
+`MeanwhileCore`, a Swift package with no Apple-only frameworks (Foundation only; anything
+platform-specific behind `#if canImport`). It holds the Swift port of the sky model and city
+search, the place-file models, the cache and the fetch policy. It builds and tests on Windows
+now and is consumed unchanged by the Xcode app and widget in S15.
 
 ### Subsystems involved
 
-- ios (Swift 5.10+, SwiftUI, iOS 17)
+- ios (Swift package, Swift 5.10 language mode, swift-tools-version 5.10)
 
 ### Primary deliverables
 
-- **MeanwhileCore package** - shared by app and widget: sky model port, city search port,
-  place-file Codable models, cache, freshness rules (REQ-SKY-004)
-- **Place store** - SwiftData or file store for places (name, optional photo, city_id, waking
-  window, order); OS backup only (REQ-PLC-004)
-- **Localisation** - generated from `/docs/strings`
+- **MeanwhileCore package** - `/ios/MeanwhileCore`: sky model port, city search port,
+  place-file Codable models, cache with an injectable directory, freshness rules (REQ-SKY-004)
+- **CI job** - `swift test` on a Windows runner (and macOS when available)
 
 ### Acceptance criteria
 
@@ -432,6 +437,7 @@ city search, place-file models, cache and on-device place storage.
 - City search golden tests pass offline
 - Sample place files decode; the fetch policy refetches at > 3h, on foreground and on push
 - No network request contains place data (unit test on the request builder)
+- Package builds with no Apple-only imports (`swift build` on Windows is the check)
 
 ### Risks
 
@@ -439,6 +445,51 @@ city search, place-file models, cache and on-device place storage.
   - Impact: fixture mismatch, non-deterministic skies
   - Mitigation: use Double throughout; rounding rule from docs/sky-model.md; compare at the
     stated tolerance
+- **Foundation differences on Windows** (Medium)
+  - Impact: time zone, date formatting or JSON decoding behaves differently from Apple platforms
+  - Mitigation: run the same tests on macOS CI as soon as it exists; avoid locale-dependent APIs
+
+---
+
+## Sprint S15: ios-app-shell
+
+**Sprint number**: 15
+**Estimated hours**: 6
+**Complexity**: Medium
+**Dependencies**: S08
+**Execution layer**: 4
+**Build host**: **Requires macOS** (Xcode 16+)
+
+### Description
+
+Xcode project (app + widget extension) consuming `MeanwhileCore`, with an app group, on-device
+place storage and localisation. Split out of the original S08 so the core can be built on
+Windows first.
+
+### Subsystems involved
+
+- ios (Xcode, SwiftUI, SwiftData, iOS 17)
+
+### Primary deliverables
+
+- **Xcode project** - app and widget extension targets, app group shared container
+- **Place store** - SwiftData store for places (name, optional photo, city_id, waking window,
+  order); OS backup only (REQ-PLC-004)
+- **Localisation** - String Catalog generated from `/docs/strings`
+- **macOS CI** - `xcodebuild test` on a simulator
+
+### Acceptance criteria
+
+- `MeanwhileCore` tests also pass on macOS
+- App launches on the simulator and reads the cache from the app group
+- Place store CRUD and reorder tests pass
+- City search 4-char query < 30 ms on iPhone 12 (measured)
+
+### Risks
+
+- **No Mac available** (High)
+  - Impact: S15 and everything after it on the iOS path waits
+  - Mitigation: cloud Mac or Mac mini; or swap platform order (OQ-02)
 
 ---
 
@@ -447,8 +498,9 @@ city search, place-file models, cache and on-device place storage.
 **Sprint number**: 9
 **Estimated hours**: 22
 **Complexity**: High
-**Dependencies**: S08
-**Execution layer**: 4
+**Dependencies**: S15
+**Execution layer**: 5
+**Build host**: **Requires macOS**
 
 ### Description
 
@@ -490,8 +542,9 @@ The F1 and F2 screens on iOS plus onboarding and settings.
 **Sprint number**: 10
 **Estimated hours**: 14
 **Complexity**: Medium
-**Dependencies**: S08
-**Execution layer**: 4
+**Dependencies**: S15
+**Execution layer**: 5
+**Build host**: **Requires macOS**
 
 ### Description
 
@@ -529,7 +582,8 @@ accessoryCircular) widgets with a precomputed 24h timeline.
 **Estimated hours**: 22
 **Complexity**: High
 **Dependencies**: S09, S10
-**Execution layer**: 5
+**Execution layer**: 6
+**Build host**: **Requires macOS**
 
 ### Description
 
@@ -575,7 +629,8 @@ reminders, StoreKit 2 paywall and tier gating.
 **Estimated hours**: 14
 **Complexity**: Medium
 **Dependencies**: S06, S07, S11
-**Execution layer**: 6
+**Execution layer**: 7
+**Build host**: **Requires macOS**
 
 ### Description
 
@@ -611,7 +666,7 @@ End-to-end checks across pipeline, web and iOS, privacy proof, docs and a TestFl
 **Complexity**: High
 **Dependencies**: S12 + **M3 gate** (continue_if day-30 widget retention ≥ 0.40 and week-1 sky card
 send rate ≥ 0.25)
-**Execution layer**: 7
+**Execution layer**: 8
 
 ### Description
 
@@ -642,7 +697,7 @@ Mirrors S08. Only starts after the M3 stop rule says continue.
 **Estimated hours**: 36
 **Complexity**: High
 **Dependencies**: S13
-**Execution layer**: 8
+**Execution layer**: 9
 
 ### Description
 
@@ -669,11 +724,12 @@ Sprints are organised into execution layers based on dependency analysis:
 | Layer 1 | S01 | 6h | No |
 | Layer 2 | S02, S03, S04 | 14h | Yes (parallel) |
 | Layer 3 | S05, S07, S08 | 20h | Yes (parallel) |
-| Layer 4 | S06, S09, S10 | 22h | Yes (parallel) |
-| Layer 5 | S11 | 22h | No |
-| Layer 6 | S12 | 14h | No |
-| Layer 7 | S13 | 16h | No (M3 gate) |
-| Layer 8 | S14 | 36h | No |
+| Layer 4 | S06, S15 | 18h | Yes (parallel; the iOS shell requires macOS) |
+| Layer 5 | S09, S10 | 22h | Yes (parallel; requires macOS) |
+| Layer 6 | S11 | 22h | No (requires macOS) |
+| Layer 7 | S12 | 14h | No (requires macOS) |
+| Layer 8 | S13 | 16h | No (M3 gate) |
+| Layer 9 | S14 | 36h | No |
 
 Layer hours are the longest sprint in the layer.
 
@@ -681,25 +737,25 @@ Layer hours are the longest sprint in the layer.
 
 - All sprints in a layer can execute in parallel
 - Layer N+1 cannot start until all sprints in Layer N complete
-- With layer barriers: 98 hours of wall-clock work for Layers 1–6 (M0–M2) and 150 hours
-  including Layers 7–8, plus the M3 test period (≥ 30 days)
+- With layer barriers: 116 hours of wall-clock work for Layers 1–7 (M0–M2) and 168 hours
+  including Layers 8–9, plus the M3 test period (≥ 30 days)
 - Maximum parallelisation: 3 concurrent sprints
 
 Layer barriers are stricter than the dependency graph. S06 only needs S05, and S07 could
-finish early, so a dependency-driven scheduler could start S06 while S09/S10 are still running
-without breaking anything.
+finish early, so a dependency-driven scheduler could run S06 alongside the iOS sprints without breaking
+anything. Sprints marked "requires macOS" are skipped on the Windows host and do not block S06.
 
 ### Critical path analysis
 
-**Critical path**: S01 → S02 → S08 → S09 → S11 → S12 → (M3 gate) → S13 → S14 (96h to M2, 148h total)
+**Critical path**: S01 → S02 → S08 → S15 → S09 → S11 → S12 → (M3 gate) → S13 → S14 (98h to M2, 150h total)
 **Bottleneck sprint**: S09 and S11 (22h each, both on the path, no parallel slack)
 
 ```
-L1  S01 ─┬─> S02 ─┬─> S05 ──> S06 ───────────────┐
-         │        ├─> S07 ───────────────────────┤
-         ├─> S03 ─┼─> S08 ─┬─> S09 ─┬─> S11 ─────┼─> S12 ══M3══> S13 ──> S14
-         └─> S04 ─┘        └─> S10 ─┘            │
-                                                  │
+L1  S01 ─┬─> S02 ─┬─> S05 ──> S06 ──────────────────────┐
+         │        ├─> S07 ──────────────────────────────┤
+         ├─> S03 ─┼─> S08 ──> S15 ─┬─> S09 ─┬─> S11 ────┼─> S12 ══M3══> S13 ──> S14
+         └─> S04 ─┘                └─> S10 ─┘           │
+                                                        │
          (S03 also feeds S05, S07; S04 feeds S05 only)
 ```
 
@@ -707,9 +763,9 @@ L1  S01 ─┬─> S02 ─┬─> S05 ──> S06 ──────────
 
 - If S02 delayed by 1 hour → total delay: 1 hour (feeds S05, S07, S08)
 - If S09 or S11 delayed by 1 hour → total delay: 1 hour
-- If S05 or S06 delayed → no total delay up to 24 hours of slack (S05+S06 = 38h vs
-  S08+S09+S11 = 62h)
-- If S07 delayed → no total delay up to 46 hours of slack (16h vs 62h)
+- If S05 or S06 delayed → no total delay up to 26 hours of slack (S05+S06 = 38h vs
+  S08+S15+S09+S11 = 64h)
+- If S07 delayed → no total delay up to 48 hours of slack (16h vs 64h)
 
 ---
 
@@ -758,30 +814,41 @@ L1  S01 ─┬─> S02 ─┬─> S05 ──> S06 ──────────
       <estimated_hours>16</estimated_hours>
       <subsystems>web</subsystems>
     </sprint>
-    <sprint id="S08" name="ios-foundation">
+    <sprint id="S08" name="ios-core">
       <dependencies>S01, S02, S03</dependencies>
-      <estimated_hours>18</estimated_hours>
-      <subsystems>ios</subsystems>
-    </sprint>
-    <sprint id="S09" name="ios-live-sky-and-their-day">
-      <dependencies>S08</dependencies>
-      <estimated_hours>22</estimated_hours>
-      <subsystems>ios</subsystems>
-    </sprint>
-    <sprint id="S10" name="ios-widgets">
-      <dependencies>S08</dependencies>
       <estimated_hours>14</estimated_hours>
       <subsystems>ios</subsystems>
+      <build_host>windows-or-macos</build_host>
+    </sprint>
+    <sprint id="S15" name="ios-app-shell">
+      <dependencies>S08</dependencies>
+      <estimated_hours>6</estimated_hours>
+      <subsystems>ios</subsystems>
+      <build_host>macos</build_host>
+    </sprint>
+    <sprint id="S09" name="ios-live-sky-and-their-day">
+      <dependencies>S15</dependencies>
+      <estimated_hours>22</estimated_hours>
+      <subsystems>ios</subsystems>
+      <build_host>macos</build_host>
+    </sprint>
+    <sprint id="S10" name="ios-widgets">
+      <dependencies>S15</dependencies>
+      <estimated_hours>14</estimated_hours>
+      <subsystems>ios</subsystems>
+      <build_host>macos</build_host>
     </sprint>
     <sprint id="S11" name="ios-moments-and-paywall">
       <dependencies>S09, S10</dependencies>
       <estimated_hours>22</estimated_hours>
       <subsystems>ios, push</subsystems>
+      <build_host>macos</build_host>
     </sprint>
     <sprint id="S12" name="integration-privacy-release-readiness">
       <dependencies>S06, S07, S11</dependencies>
       <estimated_hours>14</estimated_hours>
       <subsystems>pipeline, web, ios</subsystems>
+      <build_host>macos</build_host>
     </sprint>
     <sprint id="S13" name="android-foundation">
       <dependencies>S12</dependencies>
@@ -800,10 +867,11 @@ L1  S01 ─┬─> S02 ─┬─> S05 ──> S06 ──────────
     <layer num="1"><sprint_ids>S01</sprint_ids><parallelizable>false</parallelizable></layer>
     <layer num="2"><sprint_ids>S02, S03, S04</sprint_ids><parallelizable>true</parallelizable><depends_on_layer>1</depends_on_layer></layer>
     <layer num="3"><sprint_ids>S05, S07, S08</sprint_ids><parallelizable>true</parallelizable><depends_on_layer>2</depends_on_layer></layer>
-    <layer num="4"><sprint_ids>S06, S09, S10</sprint_ids><parallelizable>true</parallelizable><depends_on_layer>3</depends_on_layer></layer>
-    <layer num="5"><sprint_ids>S11</sprint_ids><parallelizable>false</parallelizable><depends_on_layer>4</depends_on_layer></layer>
-    <layer num="6"><sprint_ids>S12</sprint_ids><parallelizable>false</parallelizable><depends_on_layer>5</depends_on_layer></layer>
-    <layer num="7"><sprint_ids>S13</sprint_ids><parallelizable>false</parallelizable><depends_on_layer>6</depends_on_layer><gate>M3</gate></layer>
-    <layer num="8"><sprint_ids>S14</sprint_ids><parallelizable>false</parallelizable><depends_on_layer>7</depends_on_layer></layer>
+    <layer num="4"><sprint_ids>S06, S15</sprint_ids><parallelizable>true</parallelizable><depends_on_layer>3</depends_on_layer></layer>
+    <layer num="5"><sprint_ids>S09, S10</sprint_ids><parallelizable>true</parallelizable><depends_on_layer>4</depends_on_layer></layer>
+    <layer num="6"><sprint_ids>S11</sprint_ids><parallelizable>false</parallelizable><depends_on_layer>5</depends_on_layer></layer>
+    <layer num="7"><sprint_ids>S12</sprint_ids><parallelizable>false</parallelizable><depends_on_layer>6</depends_on_layer></layer>
+    <layer num="8"><sprint_ids>S13</sprint_ids><parallelizable>false</parallelizable><depends_on_layer>7</depends_on_layer><gate>M3</gate></layer>
+    <layer num="9"><sprint_ids>S14</sprint_ids><parallelizable>false</parallelizable><depends_on_layer>8</depends_on_layer></layer>
   </execution_layers>
 </sprint_plan>
