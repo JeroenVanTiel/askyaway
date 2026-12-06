@@ -7,3 +7,7 @@ coverage/
 # city-index build cache and raw output
 tools/city-index/.cache/
 data/city-index.v1.json
+
+# Swift package build output
+ios/MeanwhileCore/.build/
+ios/MeanwhileCore/.swiftpm/

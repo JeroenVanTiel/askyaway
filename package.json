@@ -12,7 +12,8 @@
     "test": "vitest run",
     "validate:schemas": "tsx tools/validate-schemas.ts",
     "check:strings": "tsx tools/check-strings.ts",
-    "lint:openapi": "redocly lint schemas/pipeline-v1.yaml"
+    "lint:openapi": "redocly lint schemas/pipeline-v1.yaml",
+    "city-index:raw": "tsx tools/city-index/raw.ts"
   },
   "devDependencies": {
     "@redocly/cli": "^2.87.0",
