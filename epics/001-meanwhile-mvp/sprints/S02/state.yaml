@@ -5,13 +5,10 @@ sprint:
   completed_at: 2026-12-06T02:45:00Z
 tasks:
   total: 9
-  completed: 8
-  blocked: 1
+  completed: 9
+  blocked: 0
 tests:
   passed: 147
   failed: 0
 contract_violations: 0
-blocked_items:   # each: {task, reason, needs}
-  - task: T015
-    reason: "Contact sheet rendered to docs/qa/sky-contact-sheet.png; the owner sign-off line in docs/qa-checklist.md is unchecked. A worker cannot give visual sign-off."
-    needs: "product owner visual review"
+blocked_items: []   # T015 signed off by the product owner 2026-12-06 (docs/qa-checklist.md)

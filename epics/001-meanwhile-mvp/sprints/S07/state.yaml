@@ -13,5 +13,5 @@ tests:
 contract_violations: 0
 blocked_items:   # each: {task, reason, needs}
   - task: T046
-    reason: "Screenshot baselines (web/tests/__screenshots__/win32) were created on this machine; the product owner has not yet signed off the T015 contact sheet. T046 itself is not blocked."
-    needs: "Owner sign-off in docs/qa-checklist.md, then re-approve baselines (npx playwright test sky-fixtures --update-snapshots=all in web/). Linux CI baselines are also needed; CI skips snapshots via WEB_SKIP_SNAPSHOTS until then."
+    reason: "Win32 screenshot baselines match the sky signed off on 2026-12-06 (T015). Linux baselines for CI do not exist yet. T046 itself is not blocked."
+    needs: "Generate Linux baselines (Playwright in the CI Linux image) and drop WEB_SKIP_SNAPSHOTS from the CI web job."

@@ -5,8 +5,10 @@ ticks it and adds the date.
 
 ## Sky model (sprint S02)
 
-- [ ] Product owner has reviewed `docs/qa/sky-contact-sheet.png` (all 12 skies) and approves the
-  colours, overlays and horizon bands. Signed off by: ______ Date: ______
+- [x] Product owner has reviewed `docs/qa/sky-contact-sheet.png` (all 12 skies) and approves the
+  colours, overlays and horizon. Signed off by: JJMvanTiel Date: 2026-12-06
+  (sheet as of commit 1fcb102: decision 7, calm cumulus clouds, curved hill, sun and moon on the
+  hill at sun_x and moon_x)
 
 Regenerate the sheet with `npx tsx tools/render-contact-sheet.ts` after any change to the sky
 model or the fixtures.
