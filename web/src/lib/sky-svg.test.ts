@@ -11,6 +11,7 @@ const base: SkyView = {
   sun_x: null,
   sun_altitude_deg: -30,
   moon_altitude_deg: -10,
+  moon_x: null,
   moon_phase: 0.25,
 };
 
@@ -29,6 +30,7 @@ describe("renderSkySvg", () => {
     const all: SkyView = {
       ...base,
       sun_x: 0.4,
+      moon_x: 0.7,
       sun_altitude_deg: 30,
       overlays: ["sun", "moon", "stars", "clouds_light", "clouds_heavy", "rain", "snow", "fog"],
     };
@@ -55,7 +57,7 @@ describe("renderSkySvg", () => {
   });
 
   it("gives the moon its phase and a different shape per phase", () => {
-    const moon = (p: number) => renderSkySvg({ ...base, overlays: ["moon"], moon_altitude_deg: 20, moon_phase: p });
+    const moon = (p: number) => renderSkySvg({ ...base, overlays: ["moon"], moon_x: 0.5, moon_altitude_deg: 20, moon_phase: p });
     expect(attr(moon(0.5), /data-layer="moon"[^>]*data-phase="([^"]+)"/)).toBe("0.5");
     const lit = (p: number) => attr(moon(p), /data-moon-lit d="([^"]+)"/);
     expect(new Set([lit(0.1), lit(0.4), lit(0.5), lit(0.6), lit(0.9)]).size).toBe(5);
@@ -103,6 +105,54 @@ describe("renderSkySvg", () => {
     expect(renderSkySvg(base)).toMatch(/aria-hidden="true"/);
   });
 
+  describe("sun and moon follow the hill (horizon asset body_placement)", () => {
+    const hillTop = 600 - horizon.height * 600;
+    // Independent evaluation of the path's cubic: x(t) = px * box_w, then y(t).
+    const surface = (px: number) => {
+      const [x0, y0, x1, y1, x2, y2, x3, y3] = horizon.d.match(/-?\d+(\.\d+)?/g)!.map(Number) as number[] as [number, number, number, number, number, number, number, number];
+      const b = (t: number, a: number, c: number, d: number, e: number) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * c + 3 * (1 - t) * t ** 2 * d + t ** 3 * e;
+      let lo = 0, hi = 1;
+      for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (b(m, x0, x1, x2, x3) < px * horizon.box_w) lo = m; else hi = m; }
+      return hillTop + (b(lo, y0, y1, y2, y3) / horizon.box_h) * horizon.height * 600;
+    };
+    const centre = (svg: string, layer: string) => ({
+      x: Number(svg.match(new RegExp(`data-layer="${layer}"[^>]*>.*?<circle[^>]*cx="([\\d.]+)"`))![1]),
+      y: Number(svg.match(new RegExp(`data-layer="${layer}"[^>]*data-y="([\\d.-]+)"`))![1]),
+    });
+
+    it("sits on the hill surface at 0 degrees: at the centre and at both edges", () => {
+      for (const sunX of [0, 0.5, 1]) {
+        const svg = renderSkySvg({ ...base, overlays: ["sun"], sun_x: sunX, sun_altitude_deg: 0 });
+        const c = centre(svg, "sun");
+        expect(c.x).toBeCloseTo(40 + sunX * 320, 1);
+        expect(c.y).toBeCloseTo(surface(c.x / 400), 1);
+      }
+      // The hill is lower at the sides than in the middle.
+      const y = (x: number) => centre(renderSkySvg({ ...base, overlays: ["sun"], sun_x: x, sun_altitude_deg: 0 }), "sun").y;
+      expect(y(0)).toBeGreaterThan(y(0.5));
+    });
+
+    it("rises above the hill with altitude and never below the surface for negative altitude", () => {
+      const y = (alt: number) => centre(renderSkySvg({ ...base, overlays: ["sun"], sun_x: 0.5, sun_altitude_deg: alt }), "sun").y;
+      expect(y(45)).toBeLessThan(y(0));
+      expect(y(-20)).toBeCloseTo(y(0), 1);
+    });
+
+    it("draws the moon at moon_x, on the hill at 0 degrees", () => {
+      const svg = renderSkySvg({ ...base, overlays: ["moon"], moon_x: 0.8, moon_altitude_deg: 0 });
+      const c = centre(svg, "moon");
+      expect(c.x).toBeCloseTo(40 + 0.8 * 320, 1);
+      expect(c.y).toBeCloseTo(surface(c.x / 400), 1);
+      expect(svg).toMatch(/data-layer="moon"[^>]*data-x="0.8"/);
+      const left = centre(renderSkySvg({ ...base, overlays: ["moon"], moon_x: 0.2, moon_altitude_deg: 30 }), "moon");
+      expect(left.x).toBeCloseTo(40 + 0.2 * 320, 1);
+    });
+
+    it("skips the moon when moon_x is null", () => {
+      expect(renderSkySvg({ ...base, overlays: ["moon"], moon_x: null })).not.toMatch(/data-layer="moon"/);
+    });
+  });
+
   describe("horizon comes from the shared asset assets/sky/horizon.v1.json", () => {
     it("draws the curved hill path stretched to the panel, filled with the horizon colour", () => {
       const svg = renderSkySvg(base);
@@ -146,7 +196,7 @@ describe("renderSkySvg", () => {
       );
 
     it("emits no <ellipse> anywhere, even with every overlay on", () => {
-      const all: SkyView = { ...base, sun_x: 0.4, sun_altitude_deg: 30, overlays: ["sun", "moon", "stars", "clouds_light", "clouds_heavy", "rain", "snow", "fog"] };
+      const all: SkyView = { ...base, sun_x: 0.4, moon_x: 0.7, sun_altitude_deg: 30, overlays: ["sun", "moon", "stars", "clouds_light", "clouds_heavy", "rain", "snow", "fog"] };
       expect(renderSkySvg(all)).not.toMatch(/<ellipse/);
       expect(renderSkySvg({ ...base, overlays: ["clouds_heavy"] })).not.toMatch(/<ellipse/);
     });

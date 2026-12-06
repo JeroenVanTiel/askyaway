@@ -1,5 +1,5 @@
 // SVG sky renderer. It draws exactly what `computeSky` (packages/sky-model) decided: gradient stops,
-// horizon colour, overlay list, sun_x, sun altitude, moon altitude and phase. There is no sky logic
+// horizon colour, overlay list, sun_x, moon_x, sun altitude, moon altitude and phase. There is no sky logic
 // here; the only numbers computed are screen positions and cosmetic shapes.
 //
 // Visual direction ("atmospheric minimalism"): no outlines, soft gradients, few simple shapes.
@@ -13,7 +13,7 @@ import hillAsset from "../../../assets/sky/horizon.v1.json";
 /** The part of `computeSky` output the renderer reads. */
 export type SkyView = Pick<
   SkyExpected,
-  "gradient" | "horizon" | "overlays" | "sun_x" | "sun_altitude_deg" | "moon_altitude_deg" | "moon_phase"
+  "gradient" | "horizon" | "overlays" | "sun_x" | "sun_altitude_deg" | "moon_altitude_deg" | "moon_x" | "moon_phase"
 >;
 
 export interface SkyOptions {
@@ -30,6 +30,29 @@ const HILL_H = HILL.height * H;
 const HILL_TOP = H - HILL_H;
 /** The sky area ends where the hill's sides meet the panel (asset `sky_area`); overlays are placed above it. */
 const HORIZON_Y = HILL_TOP + 0.6 * HILL_H;
+/** The renderer's own top line for bodies at 90 degrees. */
+const ZENITH_Y = 110;
+
+/** Hill surface height at panel x fraction, as a fraction of the hill box (cubic solved for x). */
+export function hillSurface(xFrac: number): number {
+  const v = HILL.d.match(/-?\d+(\.\d+)?/g)!.map(Number) as [number, number, number, number, number, number, number, number];
+  const bez = (t: number, a: number, b: number, c: number, d: number) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t ** 2 * c + t ** 3 * d;
+  const target = xFrac * HILL.box_w;
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 50; i++) {
+    const mid = (lo + hi) / 2;
+    if (bez(mid, v[0], v[2], v[4], v[6]) < target) lo = mid;
+    else hi = mid;
+  }
+  return bez((lo + hi) / 2, v[1], v[3], v[5], v[7]) / HILL.box_h;
+}
+
+/** Sun/moon centre y (asset `body_placement`): on the hill surface at 0 degrees, rising to ZENITH_Y at 90. */
+export function bodyCentreY(altitudeDeg: number, xFrac: number): number {
+  const ground = HILL_TOP + hillSurface(xFrac) * HILL_H;
+  return ground - (Math.max(altitudeDeg, 0) / 90) * (ground - ZENITH_Y);
+}
 const SEED = 0x5eed;
 
 /** Small deterministic generator so the same sky always draws the same stars and clouds. */
@@ -165,7 +188,7 @@ export function renderSkySvg(sky: SkyView, options: SkyOptions = {}): string {
 
   if (has("sun") && sky.sun_x !== null) {
     const x = 40 + sky.sun_x * (W - 80);
-    const y = HORIZON_Y - 24 - (Math.max(sunAlt, 0) / 90) * (HORIZON_Y - 190);
+    const y = bodyCentreY(sunAlt, x / W);
     parts.push(
       `<g data-layer="sun" data-overlay="sun" data-x="${n4(sky.sun_x)}" data-y="${n(y)}">` +
         `<circle class="mw-breathe" style="--dur: 6s" cx="${n(x)}" cy="${n(y)}" r="96" fill="url(#${id}-sun-glow)"/>` +
@@ -173,17 +196,17 @@ export function renderSkySvg(sky: SkyView, options: SkyOptions = {}): string {
     );
   }
 
-  if (has("moon")) {
-    // computeSky has no moon azimuth, so the moon sits at a fixed horizontal position.
-    const cx = 292;
-    const cy = HORIZON_Y - 50 - (Math.max(sky.moon_altitude_deg, 0) / 90) * (HORIZON_Y - 210);
+  if (has("moon") && sky.moon_x !== null) {
+    const cx = 40 + sky.moon_x * (W - 80);
+    const cy = bodyCentreY(sky.moon_altitude_deg, cx / W);
     parts.push(
-      `<g data-layer="moon" data-overlay="moon" data-phase="${n4(sky.moon_phase)}">` +
-        `<circle class="mw-breathe" style="--dur: 8s" cx="${cx}" cy="${n(cy)}" r="64" fill="url(#${id}-moon-glow)"/>` +
-        `<circle class="mw-moon-dim" cx="${cx}" cy="${n(cy)}" r="18"/>` +
+      `<g data-layer="moon" data-overlay="moon" data-phase="${n4(sky.moon_phase)}" data-x="${n4(sky.moon_x)}" data-y="${n(cy)}">` +
+        `<circle class="mw-breathe" style="--dur: 8s" cx="${n(cx)}" cy="${n(cy)}" r="64" fill="url(#${id}-moon-glow)"/>` +
+        `<circle class="mw-moon-dim" cx="${n(cx)}" cy="${n(cy)}" r="18"/>` +
         `<path class="mw-moon-lit" data-moon-lit d="${moonPath(cx, cy, 18, sky.moon_phase)}"/></g>`,
     );
   }
+
 
   if (has("stars")) parts.push(stars(rand, id));
 
