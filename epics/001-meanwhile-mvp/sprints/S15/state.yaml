@@ -10,7 +10,7 @@ tasks:
   completed: 3
   blocked: 1
 tests:
-  xcodebuild: {passed: 35, failed: 0, breakdown: {MeanwhileTests: 33, MeanwhileWidgetTests: 1, MeanwhileUITests: 1}}
+  xcodebuild: {passed: 39, failed: 0, breakdown: {MeanwhileTests: 37, MeanwhileWidgetTests: 1, MeanwhileUITests: 1}}
   swift_core: {passed: 38, failed: 0}
 contract_violations: 0
 deviations:
