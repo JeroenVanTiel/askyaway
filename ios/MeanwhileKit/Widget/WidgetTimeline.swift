@@ -160,6 +160,14 @@ public enum WidgetTimeline {
         return WidgetTimelinePlan(frames: frames, entries: entries, reloadAfter: reload)
     }
 
+    /// The empty-state sky (no place chosen): a clear sky over the user's home city, or over the
+    /// equator at the device time zone's longitude when no home city is set.
+    public static func backdropSky(at date: Date, home: PlaceCity?, timeZone: TimeZone = .current) -> SkyExpected? {
+        let city = home ?? PlaceCity(id: "", name: "", admin1: nil, country: "", lat: 0,
+                                     lon: Double(timeZone.secondsFromGMT(for: date)) / 240, tz: timeZone.identifier)
+        return try? PlaceSky.clearSky(for: city, at: date)
+    }
+
     /// A single entry for previews, the widget gallery and snapshots.
     public static func entry(place: WidgetPlace?, file: PlaceFile?, at date: Date, premium: Bool) -> WidgetEntryModel {
         guard let place else {
