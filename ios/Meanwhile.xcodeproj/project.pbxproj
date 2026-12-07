@@ -105,13 +105,41 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		AA0000000000000000000010 /* Meanwhile */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Meanwhile; sourceTree = "<group>"; };
-		AA0000000000000000000011 /* MeanwhileKit */ = {isa = PBXFileSystemSynchronizedRootGroup; path = MeanwhileKit; sourceTree = "<group>"; };
-		AA0000000000000000000012 /* MeanwhileWidget */ = {isa = PBXFileSystemSynchronizedRootGroup; path = MeanwhileWidget; sourceTree = "<group>"; };
-		AA0000000000000000000013 /* MeanwhileTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = MeanwhileTests; sourceTree = "<group>"; };
-		AA0000000000000000000014 /* MeanwhileWidgetTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = MeanwhileWidgetTests; sourceTree = "<group>"; };
-		AA0000000000000000000015 /* MeanwhileUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = MeanwhileUITests; sourceTree = "<group>"; };
-		AA0000000000000000000016 /* TestSupport */ = {isa = PBXFileSystemSynchronizedRootGroup; path = TestSupport; sourceTree = "<group>"; };
+		AA0000000000000000000010 /* Meanwhile */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Meanwhile;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000011 /* MeanwhileKit */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MeanwhileKit;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000012 /* MeanwhileWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MeanwhileWidget;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000013 /* MeanwhileTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MeanwhileTests;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000014 /* MeanwhileWidgetTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MeanwhileWidgetTests;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000015 /* MeanwhileUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MeanwhileUITests;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000016 /* TestSupport */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TestSupport;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
