@@ -26,3 +26,6 @@ Meanwhile — UI example-png.zip
 # Xcode user state
 ios/**/xcuserdata/
 ios/Meanwhile.xcodeproj/project.xcworkspace/
+
+# macOS Finder metadata
+.DS_Store
