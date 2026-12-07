@@ -40,7 +40,7 @@ gates:
     status: pending
 sprints:
   total: 15
-  completed: 9
+  completed: 10
   failed: 0
   items:
     - { id: S01, name: contracts-and-scaffold, layer: 1, status: completed }
@@ -53,7 +53,7 @@ sprints:
     - { id: S08, name: ios-core, layer: 3, status: completed, build_host: windows-or-macos }
     - { id: S15, name: ios-app-shell, layer: 4, status: completed, blocked_tasks: [T102], blocked_by: iphone-12-and-apple-developer-account }
     - { id: S09, name: ios-live-sky-and-their-day, layer: 5, status: blocked, blocked_by: macos-host }
-    - { id: S10, name: ios-widgets, layer: 5, status: blocked, blocked_by: macos-host }
+    - { id: S10, name: ios-widgets, layer: 5, status: completed, blocked_tasks: [T072], blocked_by: device-and-apple-developer-account, open_items: [widget-string-keys] }
     - { id: S11, name: ios-moments-and-paywall, layer: 6, status: blocked, blocked_by: macos-host }
     - { id: S12, name: integration-privacy-release-readiness, layer: 7, status: blocked, blocked_by: macos-host }
     - { id: S13, name: android-foundation, layer: 8, status: blocked, blocked_by: M3 }
@@ -63,4 +63,4 @@ layers:
   completed: 3
 tasks:
   total: 102
-last_updated: 2026-12-07T15:45:00Z
+last_updated: 2026-12-07T16:10:00Z
