@@ -26,3 +26,21 @@ one weather API call per active city per refresh (NFR-004).
 
 Status: **not measured** (T044, S06). Needs a Cloudflare account and a staging deploy. The tool is
 ready: `npx tsx tools/m0-run.ts --base-url https://<staging-host>` (`--mock` only tests the tool).
+
+## REQ-PLC-002 City search speed (T102)
+
+Target: a 4-character query returns in under 30 ms on an iPhone 12, with the index loaded off the
+main thread (`CityIndexLoader`, S15).
+
+| Date | Device | Build | Query | Samples | Typical | Worst | Result |
+|------|--------|-------|-------|---------|---------|-------|--------|
+|      | iPhone 12 | Release |    |         |         |       |        |
+
+Status: **not measured** (T102, S15). Needs a physical iPhone 12 and an Apple developer account
+to install a Release build. Run `CityIndexLoaderTests.testFourCharacterQueryTimingOnSimulator`
+on the device (it prints the timings) or profile with Instruments.
+
+Host reference only (not the target device), 2026-12-07, Mac (Apple silicon), `swift test` in
+`ios/MeanwhileCore`, 172,274 rows: Release 3.2 ms typical ("vanc"), 4.6 ms full scan; Debug 57 ms
+and 68 ms. The iOS 27.2 simulator in Debug measured a 72 ms median for 8 queries. Debug builds are
+not representative.

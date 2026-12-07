@@ -1,0 +1,33 @@
+import Foundation
+
+/// Looks up copy from the generated String Catalog (docs/strings, NFR-007). Placeholders use the
+/// docs/strings form `{name}` and are filled by name, so every locale may order them freely.
+public enum L10n {
+    /// - Parameters:
+    ///   - key: a docs/strings key, e.g. `wx.rain.light.night`.
+    ///   - args: placeholder values by name, e.g. `["city": "Cebu City"]`.
+    ///   - locale: force a catalogue locale ("en", "nl"); nil follows the device language.
+    /// - Returns: the localised text, or the key itself when it is unknown.
+    public static func string(_ key: String, _ args: [String: String] = [:], locale: String? = nil) -> String {
+        var text = bundle(for: locale).localizedString(forKey: key, value: missing, table: "Localizable")
+        if text == missing { text = key }
+        for (name, value) in args {
+            text = text.replacingOccurrences(of: "{\(name)}", with: value)
+        }
+        return text
+    }
+
+    /// True when the catalog has the key (e.g. a `days[].name_key` an older build does not know).
+    public static func has(_ key: String) -> Bool {
+        bundle(for: "en").localizedString(forKey: key, value: missing, table: "Localizable") != missing
+    }
+
+    private static let missing = "\u{1}missing\u{1}"
+
+    private static func bundle(for locale: String?) -> Bundle {
+        guard let locale,
+              let path = MeanwhileKit.bundle.path(forResource: locale, ofType: "lproj"),
+              let bundle = Bundle(path: path) else { return MeanwhileKit.bundle }
+        return bundle
+    }
+}

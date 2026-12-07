@@ -1,0 +1,28 @@
+sprint:
+  id: S15
+  name: ios-app-shell
+  status: completed   # in_progress | completed | failed | blocked
+  started_at: 2026-12-07T09:00:00Z
+  completed_at: 2026-12-07T15:45:00Z
+  build_host: macOS 26.6.2, Xcode 27.2, iOS 27.2 simulator (iPhone 17)
+tasks:
+  total: 4
+  completed: 3
+  blocked: 1
+tests:
+  xcodebuild: {passed: 35, failed: 0, breakdown: {MeanwhileTests: 33, MeanwhileWidgetTests: 1, MeanwhileUITests: 1}}
+  swift_core: {passed: 38, failed: 0}
+contract_violations: 0
+deviations:
+  - "Shared code (place store, strings, sky renderer, city index loader) lives in a MeanwhileKit framework under ios/MeanwhileKit/ instead of ios/Meanwhile/, because the widget needs it too (place picker, strings, sky)."
+  - "Localizable.xcstrings is at ios/MeanwhileKit/Localizable.xcstrings (shared by app and widget), not ios/Meanwhile/."
+  - "The generator is tools/gen-xcstrings.swift, not .ts: Node is not installed on the Mac build host; Swift runs anywhere Xcode does."
+  - "Widget tests live in ios/MeanwhileWidgetTests/ (own synchronised folder), not ios/MeanwhileWidget/Tests/, so the extension target does not compile test files."
+  - "Bundle ids app.meanwhile.ios* and app group group.app.meanwhile.ios are placeholders until the domain is decided (OQ-01)."
+blocked_items:
+  - task: T102
+    reason: "4-char city search < 30 ms must be measured on a physical iPhone 12"
+    needs: "Owner: an Apple developer account (team id set in Xcode signing) and an iPhone 12; install a Release build, run CityIndexLoaderTests.testFourCharacterQueryTimingOnSimulator on the device or profile with Instruments, record in docs/nfr-results.md"
+follow_ups:
+  - "CI job ios-app (macos-15 runner) is unverified: the project was built with Xcode 27.2 locally; check the runner's Xcode and simulator name."
+  - "App signing: set DEVELOPMENT_TEAM and register the app group in the developer portal before any device build."
