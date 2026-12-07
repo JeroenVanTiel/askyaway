@@ -14,6 +14,18 @@ public struct CityResult: Equatable {
     /// IANA time zone, so callers can show local time.
     public var tz: String
     public var population: Int
+
+    public init(id: Int, name: String, admin1: String?, country: String, lat: Double, lon: Double,
+                tz: String, population: Int) {
+        self.id = id
+        self.name = name
+        self.admin1 = admin1
+        self.country = country
+        self.lat = lat
+        self.lon = lon
+        self.tz = tz
+        self.population = population
+    }
 }
 
 public enum CitySearchError: Error, Equatable {
