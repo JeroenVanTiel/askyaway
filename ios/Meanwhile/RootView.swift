@@ -1,11 +1,16 @@
 import SwiftUI
 import MeanwhileKit
 
-/// App shell root (S15). S09 replaces the body with onboarding and the main screen.
+/// The main screen; renders from the cache first and refreshes in the background (REQ-SKY-004).
 struct RootView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some View {
-        Text(verbatim: "Meanwhile")
-            .font(.largeTitle.bold())
-            .accessibilityIdentifier("root.title")
+        MainScreen()
+            .task { await model.refresh(trigger: .scheduled) }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { Task { await model.refresh(trigger: .foreground) } }
+            }
     }
 }

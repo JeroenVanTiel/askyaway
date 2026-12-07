@@ -117,6 +117,21 @@ public final class CitySearch {
         return (byName + byAlternate).prefix(limit).map(result)
     }
 
+    /// A default home city for an IANA time zone (REQ-ONB-001): the zone's namesake city when the
+    /// index has it ("Europe/Amsterdam" -> Amsterdam), otherwise the most populous city in the zone.
+    /// nil when no city uses the zone.
+    public func largestCity(inTimeZone identifier: String) -> CityResult? {
+        guard let index = tz.firstIndex(of: identifier) else { return nil }
+        let namesake = identifier.split(separator: "/").last.map { $0.replacingOccurrences(of: "_", with: " ") }
+        var best: CityRow?
+        var named: CityRow?
+        for row in rows where row.tzIndex == index {
+            if best == nil || row.population > best!.population { best = row }
+            if row.name == namesake, named == nil || row.population > named!.population { named = row }
+        }
+        return (named ?? best).map(result)
+    }
+
     private func result(_ row: CityRow) -> CityResult {
         CityResult(
             id: row.id,
