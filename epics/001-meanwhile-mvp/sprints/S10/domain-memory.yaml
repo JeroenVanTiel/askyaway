@@ -12,14 +12,16 @@ goal:
     - "Do not modify schemas/**, fixtures/**, assets/sky/*.json, docs/strings/*.json, contracts"
     - "No third-party dependencies; native gradients and paths only (widget memory)"
 features:
-  - {id: T068, name: "Timeline provider tests", status: pending, test_file: ios/MeanwhileWidgetTests/TimelineTests.swift, impl_file: null, priority: 1, dependencies: [], domain: ios}
-  - {id: T069, name: "Timeline provider", status: pending, test_file: ios/MeanwhileWidgetTests/TimelineTests.swift, impl_file: ios/MeanwhileKit/Widget/WidgetTimeline.swift, priority: 2, dependencies: [T068], domain: ios}
+  - {id: T068, name: "Timeline provider tests", status: passing, test_file: ios/MeanwhileWidgetTests/TimelineTests.swift, impl_file: null, priority: 1, dependencies: [], domain: ios}
+  - {id: T069, name: "Timeline provider", status: passing, test_file: ios/MeanwhileWidgetTests/TimelineTests.swift, impl_file: ios/MeanwhileKit/Widget/WidgetTimeline.swift, priority: 2, dependencies: [T068], domain: ios}
   - {id: T070, name: "Place selection App Intent", status: pending, test_file: ios/MeanwhileWidgetTests/WidgetPlacesTests.swift, impl_file: ios/MeanwhileWidget/SelectPlaceIntent.swift, priority: 3, dependencies: [], domain: ios}
   - {id: T071, name: "Widget views for 4 families", status: pending, test_file: ios/MeanwhileWidgetTests/WidgetSnapshotTests.swift, impl_file: ios/MeanwhileWidget/Views, priority: 4, dependencies: [T069, T070], domain: ios}
   - {id: T072, name: "Widget memory and budget check on device", status: pending, test_file: null, impl_file: docs/nfr-results.md, priority: 5, dependencies: [T071], domain: manual}
-log: []
+log:
+  - {timestamp: 2026-12-07T16:20:00Z, agent: worker, action: completed_feature, feature_id: T068, result: "12 TimelineTests in ios/MeanwhileWidgetTests (separate synced test folder): 96 frames at 15 min, 1-min entries, reload >= 1 h, clock 12 h ahead offline matches computeSky, nearest-hour weather, status keys, moments, cache from app group, empty state"}
+  - {timestamp: 2026-12-07T16:50:00Z, agent: worker, action: completed_feature, feature_id: T069, result: "WidgetTimeline/WidgetTimelineSource/WeatherSummary/TierProvider in ios/MeanwhileKit/Widget (testable); ios/MeanwhileWidget/Provider.swift is a thin adapter; entries every minute point at the latest 15-min sky frame so HH:mm is never stale"}
 tried: {}
-current: {feature_id: T068, started_at: 2026-12-07T16:00:00Z, status: in_progress}
+current: {feature_id: T070, started_at: 2026-12-07T16:50:00Z, status: in_progress}
 tests: {total: 0, passing: 0, failing: 0, skipped: 0, last_run: null, command: "xcodebuild test -project ios/Meanwhile.xcodeproj -scheme Meanwhile -destination 'platform=iOS Simulator,name=iPhone 18 Pro'", coverage: null}
 metadata:
   workflow_type: sprint
