@@ -31,6 +31,8 @@ decisions:
   cloud_shapes: shared silhouettes in assets/sky/clouds.v1.json, not ellipses (2026-12-06); max two per sky, clear of the time
   horizon_shape: curved hill in assets/sky/horizon.v1.json (2026-12-06); sun and moon follow the hill surface
   build_hosts: S08 split 2026-12-06; Windows host has Swift 6.4.3 + JDK 17; S15, S09-S12 need macOS
+  macos_host: rented Mac (macOS 26.6.2, Xcode 27.2, iOS 27.2 simulator) from 2026-12-07
+  ios_shared_kit: app and widget share a MeanwhileKit framework (place store, strings, sky renderer) (2026-12-07)
 gates:
   M3:
     before: S13
@@ -38,7 +40,7 @@ gates:
     status: pending
 sprints:
   total: 15
-  completed: 8
+  completed: 9
   failed: 0
   items:
     - { id: S01, name: contracts-and-scaffold, layer: 1, status: completed }
@@ -49,7 +51,7 @@ sprints:
     - { id: S06, name: pipeline-moments, layer: 4, status: completed, blocked_tasks: [T044], blocked_by: cloudflare-account }
     - { id: S07, name: web, layer: 3, status: completed }
     - { id: S08, name: ios-core, layer: 3, status: completed, build_host: windows-or-macos }
-    - { id: S15, name: ios-app-shell, layer: 4, status: blocked, blocked_by: macos-host }
+    - { id: S15, name: ios-app-shell, layer: 4, status: completed, blocked_tasks: [T102], blocked_by: iphone-12-and-apple-developer-account }
     - { id: S09, name: ios-live-sky-and-their-day, layer: 5, status: blocked, blocked_by: macos-host }
     - { id: S10, name: ios-widgets, layer: 5, status: blocked, blocked_by: macos-host }
     - { id: S11, name: ios-moments-and-paywall, layer: 6, status: blocked, blocked_by: macos-host }
@@ -61,4 +63,4 @@ layers:
   completed: 3
 tasks:
   total: 102
-last_updated: 2026-12-06T00:00:00Z
+last_updated: 2026-12-07T15:45:00Z

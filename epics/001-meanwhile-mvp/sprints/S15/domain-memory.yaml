@@ -1,6 +1,6 @@
 version: "1.0"
 created: 2026-12-07T09:00:00Z
-last_updated: 2026-12-07T09:00:00Z
+last_updated: 2026-12-07T15:45:00Z
 goal:
   original_prompt: "Sprint S15 ios-app-shell of epic 001-meanwhile-mvp"
   expanded_description: "Xcode project (app + widget extension + shared MeanwhileKit framework) consuming ios/MeanwhileCore, app group shared container, SwiftData place store, String Catalog generated from docs/strings, xcodebuild test on a simulator."
@@ -13,14 +13,19 @@ goal:
     - "Do not modify schemas/**, fixtures/**, assets/sky/*.json, docs/strings/*.json"
     - "No third-party dependencies; no Apple developer account available (simulator only)"
 features:
-  - {id: T100, name: "Xcode project: app and widget extension on MeanwhileCore", status: pending, test_file: ios/MeanwhileTests/AppGroupTests.swift, impl_file: ios/Meanwhile.xcodeproj, priority: 1, dependencies: [], domain: ios}
-  - {id: T059, name: "On-device place store", status: pending, test_file: ios/MeanwhileTests/PlaceStoreTests.swift, impl_file: ios/MeanwhileKit/Places, priority: 2, dependencies: [T100], domain: ios}
-  - {id: T101, name: "String Catalog generated from /docs/strings", status: pending, test_file: ios/MeanwhileTests/StringCatalogTests.swift, impl_file: tools/gen-xcstrings.swift, priority: 3, dependencies: [T100], domain: ios}
-  - {id: T102, name: "Measure city search on iPhone 12", status: pending, test_file: "", impl_file: docs/nfr-results.md, priority: 4, dependencies: [T100], domain: manual}
-log: []
+  - {id: T100, name: "Xcode project: app and widget extension on MeanwhileCore", status: passing, test_file: ios/MeanwhileTests/AppGroupTests.swift, impl_file: ios/Meanwhile.xcodeproj, priority: 1, dependencies: [], domain: ios}
+  - {id: T059, name: "On-device place store", status: passing, test_file: ios/MeanwhileTests/PlaceStoreTests.swift, impl_file: ios/MeanwhileKit/Places, priority: 2, dependencies: [T100], domain: ios}
+  - {id: T101, name: "String Catalog generated from /docs/strings", status: passing, test_file: ios/MeanwhileTests/StringCatalogTests.swift, impl_file: tools/gen-xcstrings.swift, priority: 3, dependencies: [T100], domain: ios}
+  - {id: T102, name: "Measure city search on iPhone 12", status: blocked, test_file: ios/MeanwhileTests/CityIndexLoaderTests.swift, impl_file: docs/nfr-results.md, priority: 4, dependencies: [T100], domain: manual}
+log:
+  - {timestamp: 2026-12-07T15:27:00Z, agent: orchestrator, action: completed_feature, feature_id: T100, result: "Hand-written objectVersion 77 project with folder-synchronised groups: app, MeanwhileKit framework (re-exports MeanwhileCore), widget extension, unit/widget/UI test targets; app group group.app.meanwhile.ios holds the place-file cache; macOS CI job added (unverified on GitHub runners)"}
+  - {timestamp: 2026-12-07T15:31:00Z, agent: orchestrator, action: completed_feature, feature_id: T059, result: "SwiftData Place model + PlaceStore in MeanwhileKit/Places (shared with the widget's place picker); cloudKitDatabase .none; store in app group Library/Application Support (backed up); 10 tests; CityResult got a public init in MeanwhileCore"}
+  - {timestamp: 2026-12-07T15:33:00Z, agent: orchestrator, action: completed_feature, feature_id: T101, result: "tools/gen-xcstrings.swift (Swift, no Node) writes ios/MeanwhileKit/Localizable.xcstrings, --check for CI; StringCatalogTests compares catalog to docs/strings; L10n fills {placeholders} by name"}
+  - {timestamp: 2026-12-07T15:34:00Z, agent: orchestrator, action: blocked_feature, feature_id: T102, result: "CityIndexLoader (gzip + off-main actor) done and tested; device timing needs an iPhone 12. Host reference: Release 3.2 ms typical, 4.6 ms full scan (Mac); recorded in docs/nfr-results.md"}
+  - {timestamp: 2026-12-07T15:40:00Z, agent: orchestrator, action: enabling_work, feature_id: null, result: "Shared SkyCanvas renderer (port of web sky-svg.ts), PlaceSky nearest-hour inputs and a snapshot helper in TestSupport, so S09 and S10 can run in parallel without both writing a renderer"}
 tried: {}
-current: {feature_id: T100, started_at: 2026-12-07T09:00:00Z, status: in_progress}
-tests: {total: 0, passing: 0, failing: 0, skipped: 0, last_run: null, command: "xcodebuild test -project ios/Meanwhile.xcodeproj -scheme Meanwhile -destination 'platform=iOS Simulator,name=iPhone 17'", coverage: null}
+current: {feature_id: null, started_at: null, status: idle}
+tests: {total: 35, passing: 35, failing: 0, skipped: 0, last_run: 2026-12-07T15:45:00Z, command: "xcodebuild test -project ios/Meanwhile.xcodeproj -scheme Meanwhile -destination 'platform=iOS Simulator,name=iPhone 17'", coverage: null}
 metadata:
   workflow_type: sprint
   parent_epic: 001-meanwhile-mvp
