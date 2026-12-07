@@ -1,0 +1,29 @@
+version: "1.0"
+created: 2026-12-07T09:00:00Z
+last_updated: 2026-12-07T09:00:00Z
+goal:
+  original_prompt: "Sprint S15 ios-app-shell of epic 001-meanwhile-mvp"
+  expanded_description: "Xcode project (app + widget extension + shared MeanwhileKit framework) consuming ios/MeanwhileCore, app group shared container, SwiftData place store, String Catalog generated from docs/strings, xcodebuild test on a simulator."
+  success_criteria:
+    - "xcodebuild test passes on an iOS 17+ simulator; swift test in ios/MeanwhileCore stays green"
+    - "App launches and reads the place-file cache from the app group container"
+    - "Place store CRUD and reorder tests pass; store is local-only (no CloudKit), included in OS backup"
+    - "Localizable.xcstrings is generated from docs/strings (en, nl) and a check fails when it is stale"
+  constraints:
+    - "Do not modify schemas/**, fixtures/**, assets/sky/*.json, docs/strings/*.json"
+    - "No third-party dependencies; no Apple developer account available (simulator only)"
+features:
+  - {id: T100, name: "Xcode project: app and widget extension on MeanwhileCore", status: pending, test_file: ios/MeanwhileTests/AppGroupTests.swift, impl_file: ios/Meanwhile.xcodeproj, priority: 1, dependencies: [], domain: ios}
+  - {id: T059, name: "On-device place store", status: pending, test_file: ios/MeanwhileTests/PlaceStoreTests.swift, impl_file: ios/MeanwhileKit/Places, priority: 2, dependencies: [T100], domain: ios}
+  - {id: T101, name: "String Catalog generated from /docs/strings", status: pending, test_file: ios/MeanwhileTests/StringCatalogTests.swift, impl_file: tools/gen-xcstrings.swift, priority: 3, dependencies: [T100], domain: ios}
+  - {id: T102, name: "Measure city search on iPhone 12", status: pending, test_file: "", impl_file: docs/nfr-results.md, priority: 4, dependencies: [T100], domain: manual}
+log: []
+tried: {}
+current: {feature_id: T100, started_at: 2026-12-07T09:00:00Z, status: in_progress}
+tests: {total: 0, passing: 0, failing: 0, skipped: 0, last_run: null, command: "xcodebuild test -project ios/Meanwhile.xcodeproj -scheme Meanwhile -destination 'platform=iOS Simulator,name=iPhone 17'", coverage: null}
+metadata:
+  workflow_type: sprint
+  parent_epic: 001-meanwhile-mvp
+  sprint_id: S15
+  source: migrated_from_tasks
+  migration_date: 2026-12-07T09:00:00Z
