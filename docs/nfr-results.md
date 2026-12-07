@@ -44,3 +44,30 @@ Host reference only (not the target device), 2026-12-07, Mac (Apple silicon), `s
 `ios/MeanwhileCore`, 172,274 rows: Release 3.2 ms typical ("vanc"), 4.6 ms full scan; Debug 57 ms
 and 68 ms. The iOS 27.2 simulator in Debug measured a 72 ms median for 8 queries. Debug builds are
 not representative.
+
+## REQ-SKY-003 Widget memory and reload budget (T072)
+
+Targets: widget memory below the WidgetKit limit (about 30 MB) for all four families
+(systemSmall, systemMedium, accessoryRectangular, accessoryCircular); timeline reloads over 24 h
+logged at most 24 (the provider asks for `.after(now + 1 h)`).
+
+| Date | Device | Build | Family | Peak memory | Reloads in 24 h | Result |
+|------|--------|-------|--------|-------------|-----------------|--------|
+|      |        | Release | systemSmall |        |                 |        |
+|      |        | Release | systemMedium |       |                 |        |
+|      |        | Release | accessoryRectangular | |              |        |
+|      |        | Release | accessoryCircular |  |                 |        |
+
+Status: **not measured** (T072, S10). Needs a physical iPhone and an Apple developer account (app
+group registered) to install a Release build. Add one widget of each family, then:
+
+- Memory: attach Instruments (Allocations or the Xcode memory gauge) to
+  `MeanwhileWidgetExtension` while the widgets render; note the peak per family.
+- Reloads: leave the device for 24 h and count `getTimeline` calls for kind
+  `app.meanwhile.place` (Console.app, filter on the extension process and "timeline").
+
+What the code does (simulator, 2026-12-07): one timeline is 96 sky frames at 15-minute steps
+(one `computeSky` each) and 1,440 one-minute entries that share those frames, so the HH:mm clock is
+never stale; the sky is drawn natively (SwiftUI Canvas gradients and paths, no bitmaps) and widgets
+draw a static frame. If the device shows memory pressure from the 1,440 entries, lower
+`WidgetTimeline.entryStep` (MeanwhileKit/Widget/WidgetTimeline.swift).
