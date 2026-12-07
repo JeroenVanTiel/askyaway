@@ -16,15 +16,17 @@ goal:
     - "No third-party dependencies; MeanwhileCore stays Foundation-only"
     - "Do not touch ios/MeanwhileWidget/** or ios/MeanwhileWidgetTests/** (S10)"
 features:
-  - {id: T060, name: "Call window and badge table tests", status: pending, test_file: ios/MeanwhileCore/Tests/MeanwhileCoreTests/CallWindowTests.swift, impl_file: null, priority: 1, dependencies: [], domain: ios}
-  - {id: T061, name: "Call window and badge logic", status: pending, test_file: ios/MeanwhileCore/Tests/MeanwhileCoreTests/CallWindowTests.swift, impl_file: ios/MeanwhileCore/Sources/MeanwhileCore/Day/CallWindow.swift, priority: 2, dependencies: [T060], domain: ios}
+  - {id: T060, name: "Call window and badge table tests", status: passing, test_file: ios/MeanwhileCore/Tests/MeanwhileCoreTests/CallWindowTests.swift, impl_file: null, priority: 1, dependencies: [], domain: ios}
+  - {id: T061, name: "Call window and badge logic", status: passing, test_file: ios/MeanwhileCore/Tests/MeanwhileCoreTests/CallWindowTests.swift, impl_file: ios/MeanwhileCore/Sources/MeanwhileCore/Day/CallWindow.swift, priority: 2, dependencies: [T060], domain: ios}
   - {id: T062, name: "Sky panel and main screen", status: pending, test_file: ios/MeanwhileTests/SkyPanelTests.swift, impl_file: ios/Meanwhile/Views/MainScreen.swift, priority: 3, dependencies: [T061], domain: ios}
   - {id: T063, name: "Their day screen", status: pending, test_file: ios/MeanwhileTests/TheirDayTests.swift, impl_file: ios/Meanwhile/Views/TheirDay.swift, priority: 4, dependencies: [T061], domain: ios}
   - {id: T064, name: "Onboarding flow and widget prompt", status: pending, test_file: ios/MeanwhileUITests/OnboardingUITests.swift, impl_file: ios/Meanwhile/Views/Onboarding, priority: 5, dependencies: [T062], domain: ios}
   - {id: T065, name: "Settings and About with attribution", status: pending, test_file: ios/MeanwhileTests/SettingsTests.swift, impl_file: ios/Meanwhile/Views/Settings, priority: 6, dependencies: [T062], domain: ios}
   - {id: T066, name: "Accessibility and layout checks", status: pending, test_file: ios/MeanwhileUITests/AccessibilityTests.swift, impl_file: null, priority: 7, dependencies: [T062, T063, T064, T065], domain: ios}
   - {id: T067, name: "Measure cold start on iPhone 12", status: pending, test_file: null, impl_file: docs/nfr-results.md, priority: 8, dependencies: [T062], domain: manual}
-log: []
+log:
+  - {timestamp: 2026-12-07T16:20:00Z, agent: worker, action: completed_feature, feature_id: T060, result: "15 table tests: Amsterdam/Cebu reference, clipping, no overlap (never, and next overlap after a DST shift), Europe DST 2027-03-28 and 2027-10-31 on home and place side, a window edge in the spring-forward gap, windows across midnight, badge table with edited windows"}
+  - {timestamp: 2026-12-07T16:25:00Z, agent: worker, action: completed_feature, feature_id: T061, result: "MeanwhileCore/Day/CallWindow.swift: WakingHours, CallWindow.compute (absolute interval intersection via Calendar per zone, 24 h horizon, next overlap up to 14 days), CallWindow.badge (place sleep split at its midpoint: first half late, second half early); swift test 53/53"}
 tried: {}
 current: {feature_id: null, started_at: null, status: idle}
 tests: {total: 0, passing: 0, failing: 0, skipped: 0, last_run: null, command: null, coverage: null}
