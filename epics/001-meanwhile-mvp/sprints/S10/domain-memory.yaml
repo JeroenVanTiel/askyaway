@@ -1,0 +1,29 @@
+version: "1.0"
+created: 2026-12-07T16:00:00Z
+last_updated: 2026-12-07T16:00:00Z
+goal:
+  original_prompt: "Sprint S10 ios-widgets of epic 001-meanwhile-mvp"
+  expanded_description: "WidgetKit home-screen (small, medium) and lock-screen (accessoryRectangular, accessoryCircular) widgets with a precomputed 24h timeline (96 frames at 15-minute steps) from the cached place file, place picker via App Intent, TierProvider stub for lock-screen families."
+  success_criteria:
+    - "xcodebuild test passes on an iOS simulator; swift test in ios/MeanwhileCore stays green"
+    - "Timeline: 96 frames at 15-minute steps, reload no earlier than 1 hour, correct time and sun-based sky 12h ahead offline"
+    - "Snapshot tests per widget family"
+  constraints:
+    - "Do not modify schemas/**, fixtures/**, assets/sky/*.json, docs/strings/*.json, contracts"
+    - "No third-party dependencies; native gradients and paths only (widget memory)"
+features:
+  - {id: T068, name: "Timeline provider tests", status: pending, test_file: ios/MeanwhileWidgetTests/TimelineTests.swift, impl_file: null, priority: 1, dependencies: [], domain: ios}
+  - {id: T069, name: "Timeline provider", status: pending, test_file: ios/MeanwhileWidgetTests/TimelineTests.swift, impl_file: ios/MeanwhileKit/Widget/WidgetTimeline.swift, priority: 2, dependencies: [T068], domain: ios}
+  - {id: T070, name: "Place selection App Intent", status: pending, test_file: ios/MeanwhileWidgetTests/WidgetPlacesTests.swift, impl_file: ios/MeanwhileWidget/SelectPlaceIntent.swift, priority: 3, dependencies: [], domain: ios}
+  - {id: T071, name: "Widget views for 4 families", status: pending, test_file: ios/MeanwhileWidgetTests/WidgetSnapshotTests.swift, impl_file: ios/MeanwhileWidget/Views, priority: 4, dependencies: [T069, T070], domain: ios}
+  - {id: T072, name: "Widget memory and budget check on device", status: pending, test_file: null, impl_file: docs/nfr-results.md, priority: 5, dependencies: [T071], domain: manual}
+log: []
+tried: {}
+current: {feature_id: T068, started_at: 2026-12-07T16:00:00Z, status: in_progress}
+tests: {total: 0, passing: 0, failing: 0, skipped: 0, last_run: null, command: "xcodebuild test -project ios/Meanwhile.xcodeproj -scheme Meanwhile -destination 'platform=iOS Simulator,name=iPhone 18 Pro'", coverage: null}
+metadata:
+  workflow_type: sprint
+  parent_epic: 001-meanwhile-mvp
+  sprint_id: S10
+  source: migrated_from_tasks
+  migration_date: 2026-12-07T16:00:00Z
