@@ -76,6 +76,8 @@ jobs:
       - name: MeanwhileCore tests on macOS
         working-directory: ios/MeanwhileCore
         run: swift test
+      - name: String Catalog is up to date with docs/strings
+        run: swift tools/gen-xcstrings.swift --check
       - name: xcodebuild test
         working-directory: ios
         run: >
