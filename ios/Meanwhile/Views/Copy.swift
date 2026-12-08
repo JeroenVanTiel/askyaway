@@ -16,8 +16,8 @@ enum Copy {
 
     /// Proposed keys, not in docs/strings yet (S09 blocker). Placeholders as documented.
     enum Pending {
-        /// "Updated {hours} h ago" (REQ-SKY-004).
-        static let staleLabel = "sky.updated_hours_ago"
+        /// "Updated {hours} h ago" (REQ-SKY-004). Same key S10 proposed for the widget.
+        static let staleLabel = "sky.updated_ago"
         /// "{time} where you are" (main screen header).
         static let whereYouAre = "main.where_you_are"
         /// "Add someone" (main screen button).
