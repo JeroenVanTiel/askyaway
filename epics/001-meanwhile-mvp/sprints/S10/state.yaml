@@ -32,10 +32,8 @@ blocked_items:
   - task: T072
     reason: "Widget memory per family and the 24 h reload count must be measured on a physical iPhone"
     needs: "Owner: an Apple developer account (DEVELOPMENT_TEAM set, app group group.app.meanwhile.ios registered) and an iPhone on iOS 17+; install a Release build, add one widget of each family, measure peak memory of MeanwhileWidgetExtension with Instruments and count getTimeline calls for kind app.meanwhile.place over 24 h in Console.app; fill the table in docs/nfr-results.md (REQ-SKY-003 section)."
-  - task: T071
-    reason: "docs/strings has no keys for widget-only copy, so these show no text: empty-state prompt (e.g. 'Choose a person' when no place exists), the premium-only lock state on lock-screen families (lock symbol only), the stale label 'updated Xh ago' (REQ-SKY-004, not shown in widgets or anywhere yet), and widget gallery name/description; the picker reuses web.brand and onb.name_label."
-    needs: "Owner: add keys to docs/strings/en.json and nl.json (proposal: widget.empty, widget.locked, widget.gallery_title, widget.gallery_description, widget.place_label, sky.updated_ago with {hours}), regenerate the catalog with swift tools/gen-xcstrings.swift; then a follow-up wires them into WidgetViews.swift and SelectPlaceIntent.swift."
 follow_ups:
+  - "Wire the widget keys added to docs/strings on 2026-12-07 (widget.empty, widget.locked, widget.gallery_title, widget.gallery_description, widget.place_label, sky.updated_ago with {hours}) into ios/MeanwhileKit/Widget/Views/WidgetViews.swift, ios/MeanwhileWidget/SelectPlaceIntent.swift and the widget configuration; until then the widget shows no text for those states."
   - "S11: replace StubTierProvider (MeanwhileKit/Widget/TierProvider.swift) with the StoreKit tier, and pass it to WidgetTimelineSource in ios/MeanwhileWidget/Provider.swift."
   - "S09/app: call WidgetCenter.shared.reloadTimelines(ofKind: \"app.meanwhile.place\") after a place file is cached and after places are added, renamed, reordered or deleted, so widgets pick up changes before the hourly reload."
   - "Snapshot references are tied to the iPhone 18 Pro / iOS 27.2 simulator; CI must use the same or re-record."

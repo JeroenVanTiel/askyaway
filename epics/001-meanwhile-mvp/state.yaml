@@ -32,6 +32,7 @@ decisions:
   horizon_shape: curved hill in assets/sky/horizon.v1.json (2026-12-06); sun and moon follow the hill surface
   build_hosts: S08 split 2026-12-06; Windows host has Swift 6.4.3 + JDK 17; S15, S09-S12 need macOS
   macos_host: rented Mac (macOS 26.6.2, Xcode 27.2, iOS 27.2 simulator) from 2026-12-07
+  strings_2026_12_07: 29 iOS copy keys added to docs/strings (en, nl) for S09 screens and S10 widgets
   ios_shared_kit: app and widget share a MeanwhileKit framework (place store, strings, sky renderer) (2026-12-07)
 gates:
   M3:
@@ -52,8 +53,8 @@ sprints:
     - { id: S07, name: web, layer: 3, status: completed }
     - { id: S08, name: ios-core, layer: 3, status: completed, build_host: windows-or-macos }
     - { id: S15, name: ios-app-shell, layer: 4, status: completed, blocked_tasks: [T102], blocked_by: iphone-12-and-apple-developer-account }
-    - { id: S09, name: ios-live-sky-and-their-day, layer: 5, status: completed, blocked_tasks: [T067], blocked_by: iphone-12-and-apple-developer-account, open_items: [app-string-keys] }
-    - { id: S10, name: ios-widgets, layer: 5, status: completed, blocked_tasks: [T072], blocked_by: device-and-apple-developer-account, open_items: [widget-string-keys] }
+    - { id: S09, name: ios-live-sky-and-their-day, layer: 5, status: completed, blocked_tasks: [T067], blocked_by: iphone-12-and-apple-developer-account }
+    - { id: S10, name: ios-widgets, layer: 5, status: completed, blocked_tasks: [T072], blocked_by: device-and-apple-developer-account, open_items: [wire-widget-string-keys] }
     - { id: S11, name: ios-moments-and-paywall, layer: 6, status: blocked, blocked_by: macos-host }
     - { id: S12, name: integration-privacy-release-readiness, layer: 7, status: blocked, blocked_by: macos-host }
     - { id: S13, name: android-foundation, layer: 8, status: blocked, blocked_by: M3 }
