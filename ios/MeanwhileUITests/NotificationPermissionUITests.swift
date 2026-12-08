@@ -14,18 +14,18 @@ final class NotificationPermissionUITests: XCTestCase {
         app.launchArguments = ["-resetStore"]
         app.launch()
 
-        XCTAssertTrue(app.staticTexts["onb.title"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["onb.title"].waitForExistence(timeout: UITimeout.element))
         app.textFields["onb.name"].tap()
         app.textFields["onb.name"].typeText("Lena")
         app.textFields["onb.city"].tap()
         app.textFields["onb.city"].typeText("Krak")
         let result = app.buttons["onb.result"].firstMatch
-        XCTAssertTrue(result.waitForExistence(timeout: 10))
+        XCTAssertTrue(result.waitForExistence(timeout: UITimeout.element))
         result.tap()
         app.buttons["onb.cta"].tap()
-        XCTAssertTrue(app.buttons["widget.later"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["widget.later"].waitForExistence(timeout: UITimeout.element))
         app.buttons["widget.later"].tap()
-        XCTAssertTrue(app.descendants(matching: .any)["panel"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["panel"].firstMatch.waitForExistence(timeout: UITimeout.element))
         XCTAssertEqual(springboard.alerts.count, 0, "no prompt during onboarding")
         app.terminate()
 
@@ -33,13 +33,13 @@ final class NotificationPermissionUITests: XCTestCase {
         app.launchArguments = ["-deliverTestMoment"]
         app.launch()
         let probe = app.descendants(matching: .any)["debug.notificationStatus"]
-        XCTAssertTrue(probe.waitForExistence(timeout: 10))
-        let deadline = Date().addingTimeInterval(10)
+        XCTAssertTrue(probe.waitForExistence(timeout: UITimeout.element))
+        let deadline = Date().addingTimeInterval(UITimeout.element)
         while probe.label == "pending" && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.2)) }
         let before = probe.label
         if before == "notDetermined" {
             let alert = springboard.alerts.firstMatch
-            XCTAssertTrue(alert.waitForExistence(timeout: 10), "prompt when the first moment is ready")
+            XCTAssertTrue(alert.waitForExistence(timeout: UITimeout.element), "prompt when the first moment is ready")
             let allow = alert.buttons.element(boundBy: alert.buttons.count - 1)
             allow.tap()
         } else {

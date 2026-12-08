@@ -14,7 +14,7 @@ final class OnboardingUITests: XCTestCase {
         app.launch()
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
 
-        XCTAssertTrue(app.staticTexts["onb.title"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["onb.title"].waitForExistence(timeout: UITimeout.element))
         XCTAssertEqual(app.staticTexts["onb.title"].label, "Who do you miss?")
         XCTAssertFalse(app.buttons["onb.cta"].isEnabled, "CTA waits for a name and a city")
 
@@ -26,12 +26,12 @@ final class OnboardingUITests: XCTestCase {
         city.tap()
         city.typeText("Vanc")
         let firstResult = app.buttons["onb.result"].firstMatch
-        XCTAssertTrue(firstResult.waitForExistence(timeout: 10), "on-device search shows results")
+        XCTAssertTrue(firstResult.waitForExistence(timeout: UITimeout.element), "on-device search shows results")
         XCTAssertTrue(firstResult.label.hasPrefix("Vancouver"), firstResult.label)
         firstResult.tap()
 
         let preview = app.descendants(matching: .any)["onb.preview"]
-        XCTAssertTrue(preview.waitForExistence(timeout: 5), "live preview of the chosen city")
+        XCTAssertTrue(preview.waitForExistence(timeout: UITimeout.element), "live preview of the chosen city")
         XCTAssertTrue(preview.label.contains("Vancouver"), preview.label)
 
         let cta = app.buttons["onb.cta"]
@@ -39,12 +39,12 @@ final class OnboardingUITests: XCTestCase {
         XCTAssertEqual(cta.label, "Show their sky")
         cta.tap()
 
-        XCTAssertTrue(app.buttons["widget.later"].waitForExistence(timeout: 5), "widget explainer follows the first place")
+        XCTAssertTrue(app.buttons["widget.later"].waitForExistence(timeout: UITimeout.element), "widget explainer follows the first place")
         XCTAssertEqual(app.buttons["widget.later"].label, "Later")
         app.buttons["widget.later"].tap()
 
         let panel = app.descendants(matching: .any)["panel"].firstMatch
-        XCTAssertTrue(panel.waitForExistence(timeout: 5))
+        XCTAssertTrue(panel.waitForExistence(timeout: UITimeout.element))
         XCTAssertTrue(panel.label.hasPrefix("Daan, Vancouver, "), panel.label)
 
         // No permission prompt at any point (location, notifications, tracking, ...).

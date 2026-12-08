@@ -26,7 +26,7 @@ final class LaunchPerformanceTests: XCTestCase {
 
     private func readLaunchMilliseconds(_ app: XCUIApplication) -> Double? {
         let probe = app.descendants(matching: .any)["perf.launchMs"]
-        guard probe.waitForExistence(timeout: 15) else { return nil }
+        guard probe.waitForExistence(timeout: UITimeout.element) else { return nil }
         let deadline = Date().addingTimeInterval(15)
         while Date() < deadline {
             if let ms = Double(probe.label) { return ms }
@@ -41,7 +41,7 @@ final class LaunchPerformanceTests: XCTestCase {
         app.launchArguments = ["-resetStore", "-seedFixtures"]
         app.launchEnvironment = try seedEnvironment()
         app.launch()
-        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "panel").firstMatch.waitForExistence(timeout: 20))
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "panel").firstMatch.waitForExistence(timeout: UITimeout.element))
 
         // Relaunch from the store and cache only.
         var samples: [Double] = []
