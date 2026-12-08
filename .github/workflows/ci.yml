@@ -89,13 +89,24 @@ jobs:
       - name: String Catalog is up to date with docs/strings
         run: swift tools/gen-xcstrings.swift --check
       - name: Boot the test simulator
-        run: xcrun simctl boot "iPhone 17" || true
+        # The image has an "iPhone 17" for iOS 27.0 and 27.2: boot the 27.2 one by UDID and wait
+        # until it is fully booted, so the first UI test launch does not race the boot.
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for d in devices.get("com.apple.CoreSimulator.SimRuntime.iOS-27-2", []) if d["name"] == "iPhone 17"))
+          ')
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
       - name: xcodebuild test
         working-directory: ios
         # Per-test timeouts: a hung test fails after its allowance instead of blocking the job.
         run: >
           xcodebuild test -project Meanwhile.xcodeproj -scheme Meanwhile
-          -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2'
+          -destination "platform=iOS Simulator,id=$SIM_UDID"
+          -parallel-testing-enabled NO
           -test-timeouts-enabled YES
           -default-test-execution-time-allowance 120
           -maximum-test-execution-time-allowance 300
