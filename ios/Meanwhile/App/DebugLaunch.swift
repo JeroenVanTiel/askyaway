@@ -1,10 +1,13 @@
-#if DEBUG
+#if DEBUG || PERF_SEED
 import Foundation
 import MeanwhileKit
 
-/// DEBUG-only launch arguments for previews, UI tests and the simulator. Compiled out of Release.
+/// Launch arguments for previews, UI tests and performance runs. Compiled into Debug and the
+/// Performance configuration (PERF_SEED) only, never into Release.
 ///   -resetStore    start as a fresh install: no places, no settings, empty place-file cache
-///   -seedFixtures  seed fixtures/place-files into the cache (re-dated to today) and three places
+///   -seedFixtures  seed fixtures/place-files into the cache (re-dated to today) and three places.
+///                  The fixtures come from the launch environment (`FixtureFiles.environmentKey`)
+///                  when a test passes them (real devices), otherwise from the repository (simulator).
 enum DebugLaunch {
     static var arguments: [String] { ProcessInfo.processInfo.arguments }
     static var resetStore: Bool { arguments.contains("-resetStore") }
@@ -48,9 +51,14 @@ enum DebugLaunch {
     }
 }
 
-/// Reads /fixtures/place-files straight from the repository (the simulator shares the host file
-/// system), so no test data is bundled into the app.
+/// Fixture place files for seeding. Nothing is bundled into the app: a test passes the JSON in the
+/// launch environment, or on the simulator they are read straight from the repository.
 enum FixtureFiles {
+    /// Launch-environment key carrying a fixture's JSON, e.g. MW_SEED_tromso_polar_night.
+    static func environmentKey(_ name: String) -> String {
+        "MW_SEED_" + name.replacingOccurrences(of: "-", with: "_")
+    }
+
     static let repoRoot: URL = {
         var url = URL(fileURLWithPath: #filePath)   // .../ios/Meanwhile/App/DebugLaunch.swift
         for _ in 0..<4 { url.deleteLastPathComponent() }
@@ -58,6 +66,9 @@ enum FixtureFiles {
     }()
 
     static func placeFile(_ name: String) -> PlaceFile? {
+        if let json = ProcessInfo.processInfo.environment[environmentKey(name)] {
+            return try? JSONDecoder().decode(PlaceFile.self, from: Data(json.utf8))
+        }
         let url = repoRoot.appendingPathComponent("fixtures/place-files/\(name).json")
         return (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode(PlaceFile.self, from: $0) }
     }

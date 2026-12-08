@@ -17,6 +17,13 @@
 		AA0000000000000000000067 /* MeanwhileKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000021 /* MeanwhileKit.framework */; };
 		AA0000000000000000000068 /* MeanwhileKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000021 /* MeanwhileKit.framework */; };
 		AA0000000000000000000069 /* MeanwhileKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000021 /* MeanwhileKit.framework */; };
+		AB0000000000000000000040 /* cebu.json in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000043 /* cebu.json */; };
+		AB0000000000000000000046 /* cebu.json in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000043 /* cebu.json */; };
+		AB0000000000000000000041 /* krakow.json in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000044 /* krakow.json */; };
+		AB0000000000000000000047 /* krakow.json in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000044 /* krakow.json */; };
+		AB0000000000000000000042 /* tromso-polar-night.json in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000045 /* tromso-polar-night.json */; };
+		AB0000000000000000000048 /* tromso-polar-night.json in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000045 /* tromso-polar-night.json */; };
+		AB0000000000000000000013 /* MeanwhileKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000021 /* MeanwhileKit.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -56,6 +63,13 @@
 			remoteInfo = Meanwhile;
 		};
 		AA000000000000000000007B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA0000000000000000000030;
+			remoteInfo = Meanwhile;
+		};
+		AB0000000000000000000016 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = AA0000000000000000000001 /* Project object */;
 			proxyType = 1;
@@ -102,6 +116,10 @@
 		AA0000000000000000000029 /* clouds.v1.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = clouds.v1.json; path = ../assets/sky/clouds.v1.json; sourceTree = SOURCE_ROOT; };
 		AA000000000000000000002A /* horizon.v1.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = horizon.v1.json; path = ../assets/sky/horizon.v1.json; sourceTree = SOURCE_ROOT; };
 		AA000000000000000000002B /* city-index.v1.json.gz */ = {isa = PBXFileReference; lastKnownFileType = archive.gzip; name = "city-index.v1.json.gz"; path = "../data/city-index.v1.json.gz"; sourceTree = SOURCE_ROOT; };
+		AB0000000000000000000043 /* cebu.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "cebu.json"; path = "../fixtures/place-files/cebu.json"; sourceTree = SOURCE_ROOT; };
+		AB0000000000000000000044 /* krakow.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "krakow.json"; path = "../fixtures/place-files/krakow.json"; sourceTree = SOURCE_ROOT; };
+		AB0000000000000000000045 /* tromso-polar-night.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "tromso-polar-night.json"; path = "../fixtures/place-files/tromso-polar-night.json"; sourceTree = SOURCE_ROOT; };
+		AB0000000000000000000002 /* MeanwhilePerformanceTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MeanwhilePerformanceTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -140,6 +158,7 @@
 			path = TestSupport;
 			sourceTree = "<group>";
 		};
+		AB0000000000000000000001 /* MeanwhilePerformanceTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = MeanwhilePerformanceTests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -190,6 +209,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AB0000000000000000000012 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB0000000000000000000013 /* MeanwhileKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -203,6 +230,7 @@
 				AA0000000000000000000014 /* MeanwhileWidgetTests */,
 				AA0000000000000000000015 /* MeanwhileUITests */,
 				AA0000000000000000000016 /* TestSupport */,
+				AB0000000000000000000001 /* MeanwhilePerformanceTests */,
 				AA0000000000000000000004 /* Config */,
 				AA0000000000000000000005 /* Shared Resources */,
 				AA0000000000000000000003 /* Products */,
@@ -218,6 +246,7 @@
 				AA0000000000000000000023 /* MeanwhileTests.xctest */,
 				AA0000000000000000000024 /* MeanwhileWidgetTests.xctest */,
 				AA0000000000000000000025 /* MeanwhileUITests.xctest */,
+				AB0000000000000000000002 /* MeanwhilePerformanceTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -238,6 +267,9 @@
 				AA0000000000000000000029 /* clouds.v1.json */,
 				AA000000000000000000002A /* horizon.v1.json */,
 				AA000000000000000000002B /* city-index.v1.json.gz */,
+				AB0000000000000000000043 /* cebu.json */,
+				AB0000000000000000000044 /* krakow.json */,
+				AB0000000000000000000045 /* tromso-polar-night.json */,
 			);
 			name = "Shared Resources";
 			sourceTree = "<group>";
@@ -388,6 +420,29 @@
 			productReference = AA0000000000000000000025 /* MeanwhileUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		AB0000000000000000000010 /* MeanwhilePerformanceTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AB0000000000000000000020 /* Build configuration list for PBXNativeTarget "MeanwhilePerformanceTests" */;
+			buildPhases = (
+				AB0000000000000000000011 /* Sources */,
+				AB0000000000000000000012 /* Frameworks */,
+				AB0000000000000000000014 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AB0000000000000000000015 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				AB0000000000000000000001 /* MeanwhilePerformanceTests */,
+			);
+			name = MeanwhilePerformanceTests;
+			packageProductDependencies = (
+			);
+			productName = MeanwhilePerformanceTests;
+			productReference = AB0000000000000000000002 /* MeanwhilePerformanceTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -419,6 +474,10 @@
 						CreatedOnToolsVersion = 16.0;
 						TestTargetID = AA0000000000000000000030;
 					};
+					AB0000000000000000000010 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = AA0000000000000000000030;
+					};
 				};
 			};
 			buildConfigurationList = AA00000000000000000000B0 /* Build configuration list for PBXProject "Meanwhile" */;
@@ -445,6 +504,7 @@
 				AA0000000000000000000033 /* MeanwhileTests */,
 				AA0000000000000000000034 /* MeanwhileWidgetTests */,
 				AA0000000000000000000035 /* MeanwhileUITests */,
+				AB0000000000000000000010 /* MeanwhilePerformanceTests */,
 			);
 		};
 /* End PBXProject section */
@@ -492,6 +552,19 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AB0000000000000000000040 /* cebu.json in Resources */,
+				AB0000000000000000000041 /* krakow.json in Resources */,
+				AB0000000000000000000042 /* tromso-polar-night.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AB0000000000000000000014 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB0000000000000000000046 /* cebu.json in Resources */,
+				AB0000000000000000000047 /* krakow.json in Resources */,
+				AB0000000000000000000048 /* tromso-polar-night.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -540,6 +613,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AB0000000000000000000011 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -572,6 +652,11 @@
 			isa = PBXTargetDependency;
 			target = AA0000000000000000000030 /* Meanwhile */;
 			targetProxy = AA000000000000000000007B /* PBXContainerItemProxy */;
+		};
+		AB0000000000000000000015 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA0000000000000000000030 /* Meanwhile */;
+			targetProxy = AB0000000000000000000016 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -875,6 +960,198 @@
 			};
 			name = Release;
 		};
+		AB0000000000000000000030 /* Performance */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "PERF_SEED $(inherited)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Performance;
+		};
+		AB0000000000000000000031 /* Performance */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CODE_SIGN_ENTITLEMENTS = Config/Meanwhile.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Meanwhile;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.meanwhile.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Performance;
+		};
+		AB0000000000000000000032 /* Performance */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = NO;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_MODULE_VERIFIER = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.meanwhile.ios.kit;
+				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Performance;
+		};
+		AB0000000000000000000033 /* Performance */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/MeanwhileWidget.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/MeanwhileWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Meanwhile;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.meanwhile.ios.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Performance;
+		};
+		AB0000000000000000000034 /* Performance */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.meanwhile.ios.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Meanwhile.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Meanwhile";
+			};
+			name = Performance;
+		};
+		AB0000000000000000000035 /* Performance */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.meanwhile.ios.widgettests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Meanwhile.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Meanwhile";
+			};
+			name = Performance;
+		};
+		AB0000000000000000000036 /* Performance */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.meanwhile.ios.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Meanwhile;
+			};
+			name = Performance;
+		};
+		AB0000000000000000000021 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.meanwhile.ios.perftests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Meanwhile.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Meanwhile";
+			};
+			name = Debug;
+		};
+		AB0000000000000000000022 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.meanwhile.ios.perftests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Meanwhile.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Meanwhile";
+			};
+			name = Release;
+		};
+		AB0000000000000000000023 /* Performance */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.meanwhile.ios.perftests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Meanwhile.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Meanwhile";
+			};
+			name = Performance;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -883,6 +1160,7 @@
 			buildConfigurations = (
 				AA00000000000000000000B1 /* Debug */,
 				AA00000000000000000000B2 /* Release */,
+				AB0000000000000000000030 /* Performance */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -892,6 +1170,7 @@
 			buildConfigurations = (
 				AA00000000000000000000B4 /* Debug */,
 				AA00000000000000000000B5 /* Release */,
+				AB0000000000000000000031 /* Performance */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -901,6 +1180,7 @@
 			buildConfigurations = (
 				AA00000000000000000000B7 /* Debug */,
 				AA00000000000000000000B8 /* Release */,
+				AB0000000000000000000032 /* Performance */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -910,6 +1190,7 @@
 			buildConfigurations = (
 				AA00000000000000000000BA /* Debug */,
 				AA00000000000000000000BB /* Release */,
+				AB0000000000000000000033 /* Performance */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -919,6 +1200,7 @@
 			buildConfigurations = (
 				AA00000000000000000000BD /* Debug */,
 				AA00000000000000000000BE /* Release */,
+				AB0000000000000000000034 /* Performance */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -928,6 +1210,7 @@
 			buildConfigurations = (
 				AA00000000000000000000C0 /* Debug */,
 				AA00000000000000000000C1 /* Release */,
+				AB0000000000000000000035 /* Performance */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -937,6 +1220,17 @@
 			buildConfigurations = (
 				AA00000000000000000000C3 /* Debug */,
 				AA00000000000000000000C4 /* Release */,
+				AB0000000000000000000036 /* Performance */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AB0000000000000000000020 /* Build configuration list for PBXNativeTarget "MeanwhilePerformanceTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AB0000000000000000000021 /* Debug */,
+				AB0000000000000000000022 /* Release */,
+				AB0000000000000000000023 /* Performance */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

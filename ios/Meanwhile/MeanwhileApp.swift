@@ -7,7 +7,7 @@ struct MeanwhileApp: App {
     @State private var model: AppModel
 
     init() {
-        #if DEBUG
+        #if DEBUG || PERF_SEED
         DebugLaunch.resetIfRequested()
         #endif
         let container: ModelContainer
@@ -20,7 +20,7 @@ struct MeanwhileApp: App {
         let model = AppModel(store: PlaceStore(container: container), settings: .shared,
                              cache: AppGroup.placeFileCache(),
                              http: AppConfig.networkEnabled ? URLSessionHTTPClient() : nil)
-        #if DEBUG
+        #if DEBUG || PERF_SEED
         DebugLaunch.seedIfRequested(model)
         #endif
         _model = State(initialValue: model)

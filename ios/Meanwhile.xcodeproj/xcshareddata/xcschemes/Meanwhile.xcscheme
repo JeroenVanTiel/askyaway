@@ -61,6 +61,11 @@
                BlueprintName = "MeanwhileUITests"
                ReferencedContainer = "container:Meanwhile.xcodeproj">
             </BuildableReference>
+            <SkippedTests>
+               <Test
+                  Identifier = "LaunchPerformanceTests">
+               </Test>
+            </SkippedTests>
          </TestableReference>
       </Testables>
    </TestAction>

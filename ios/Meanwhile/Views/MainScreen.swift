@@ -44,6 +44,9 @@ struct MainScreen: View {
                     .buttonStyle(.plain)
                 }
                 AddSomeoneButton { showAddPlace = true }
+                #if DEBUG || PERF_SEED
+                LaunchProbe(ready: model.places.first.map { model.file(for: $0) != nil } ?? false)
+                #endif
             }
             .padding(.horizontal, Theme.gutter)
             .padding(.bottom, 32)
