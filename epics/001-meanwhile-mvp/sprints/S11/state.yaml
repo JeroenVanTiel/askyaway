@@ -1,19 +1,41 @@
 sprint:
   id: S11
   name: ios-moments-and-paywall
-  status: in_progress   # in_progress | completed | failed | blocked
+  status: completed   # in_progress | completed | failed | blocked
   started_at: 2026-12-07T17:00:00Z
+  completed_at: 2026-12-08T20:45:00Z
   build_host: macOS 26.6.2, Xcode 27.2, iOS 27.2 simulator (iPhone 17)
 tasks:
   total: 8
-  completed: 0
+  completed: 8
   blocked: 0
 progress:
-  done: [T073, T074, T075, T076, T077, T078]
-  in_progress: "T079: ios/Meanwhile/Meanwhile.storekit written (3 products, NLD/EUR) and excluded from the app bundle; StoreTests not written yet"
-  pending: [T080]
-  note: "Paused 2026-12-07 at the usage limit; branch not merged into feat/001-meanwhile-mvp yet."
+  done: [T073, T074, T075, T076, T077, T078, T079, T080]
+  extra: ["fix(ios) 4a4d6e2: main screen and Their day captions use the widget's WeatherSummary.key rule (owner-approved)"]
+tests:
+  meanwhile_core_swift_test: 86 passing
+  meanwhile_tests: 91 passing (also 3 consecutive iterations, 273/273)
+  meanwhile_widget_tests: 25 passing
+  meanwhile_ui_tests: 6 passing
+  strings_check: "gen-xcstrings --check OK"
+  command: "nice -n 15 xcodebuild test -jobs 4 -scheme Meanwhile -destination 'platform=iOS Simulator,name=iPhone 17' -test-timeouts-enabled YES -default-test-execution-time-allowance 120"
+deviations:
+  - "Purchases in unit tests are simulated with SKTestSession.buyProduct; Product.purchase() stalls without a UI scene. Store.purchase is exercised manually in the simulator with the scheme's Meanwhile.storekit."
+  - "AppStore.sync() is injected in Store so restore is testable without hanging."
+  - "Push uses a PushTransport protocol with a logging stand-in; the FCM adapter waits for owner credentials (see blocked_items)."
+  - "A stale simulator once hung StoreKit tests for 1.5 h; rebooting the simulator cleared it. Run tests with -test-timeouts-enabled YES."
 blocked_items:
   - task: T075-fcm
     reason: "FCM SDK and Firebase project need owner credentials (GoogleService-Info.plist), the Push Notifications capability and an APNs key"
     needs: "Owner: create the Firebase project, add the iOS app, upload an APNs auth key, enable Push Notifications for app.meanwhile.ios in the developer portal; then add the firebase-ios-sdk Messaging package and an FCMPushTransport behind PushTransport."
+  - task: T080-asc-products
+    reason: "Real products live in App Store Connect, which needs the owner's sign-in"
+    needs: "Owner: in App Store Connect create the app, a subscription group 'Premium' with meanwhile.premium.yearly (EUR 19.99/year) and meanwhile.premium.monthly (EUR 2.99/month), and a non-consumable meanwhile.premium.lifetime (EUR 49.99); accept the Paid Apps agreement and fill in banking and tax."
+  - task: T080-real-purchase
+    reason: "Sandbox/TestFlight purchases need a device, a sandbox tester and the ASC products"
+    needs: "Owner: create a sandbox tester, then buy, restore and let a subscription expire on a device or TestFlight build."
+  - task: T075-device-push
+    reason: "Push delivery and the notification permission prompt need a real device with an APNs-enabled build"
+    needs: "Owner: verify a severe moment and an important-day reminder arrive on a device once FCM is set up."
+follow_ups:
+  - "Proposed docs/strings keys (en/nl) wait for owner approval; rendered via Copy.optional until then. Full list in the S11 report."
