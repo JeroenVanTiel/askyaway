@@ -13,5 +13,7 @@ struct PlaceWidget: Widget {
         }
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular])
         .contentMarginsDisabled()
+        // StandBy keeps the sky full-bleed instead of dropping it for a plain background (REQ-SKY-005).
+        .containerBackgroundRemovable(false)
     }
 }

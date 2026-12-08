@@ -39,3 +39,21 @@ tick the line and append the date verified and reviewer initials. One line per r
 - [ ] fathers_day BR, rule 2nd Sunday of August, 2027: 2027-08-08, source https://en.wikipedia.org/wiki/Father%27s_Day
 - [ ] fathers_day EG JO, rule fixed 21 June, 2027: 2027-06-21, source https://en.wikipedia.org/wiki/Father%27s_Day (needs verification)
 - [ ] fathers_day ID, rule fixed 12 November, 2027: 2027-11-12, source https://id.wikipedia.org/wiki/Hari_Ayah (needs verification)
+
+## Reach and reminders (S16)
+
+Manual checks on a physical iPhone; not possible on the simulator build host.
+
+- [ ] StandBy (REQ-SKY-005, T105): small and medium widgets on an iPhone on its side while charging
+  show the sky full-bleed with readable text; in StandBy night mode (dark room) the sky is dim and
+  the text is clearly readable in red. Snapshot references: `ios/MeanwhileWidgetTests/__Snapshots__/widget-standby-*.png`.
+- [ ] Siri in English and Dutch (REQ-SYS-001, T107): "What time is it at Mama in {app}", "Is it a good
+  time to call Mama in {app}", "Show Mama's sky in {app}"; answers offline (airplane mode).
+- [ ] Control (REQ-SYS-002, T108): on iOS 18, add the control in Control Center and on the Lock Screen,
+  choose a place, tap it: Their day for that place opens; delete that place: the control opens the
+  first place. On an iOS 17 device the app installs and runs (no control offered).
+- [ ] Awake reminder and offset notice (REQ-DAY-006, REQ-DAY-007, T104): turn on the awake reminder for
+  a place, receive one notification when the call window opens; a notice arrives 2 days before a
+  daylight-saving change at 09:00.
+- [ ] Locales (REQ-LOC-001, T110): native-speaker sign-off per next locale (de, tr, pl, ar, es) before
+  it ships; RTL layout for ar checked on a device.
