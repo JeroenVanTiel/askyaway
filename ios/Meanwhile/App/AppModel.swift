@@ -28,6 +28,8 @@ final class AppModel {
     /// Set by the store from verified transactions (REQ-PAY-001).
     var isPremium = false
 
+    /// Injected in tests; the notification logic reads the time from here.
+    @ObservationIgnored var clock: () -> Date = { Date() }
     @ObservationIgnored let moments: MomentCenter
     @ObservationIgnored let topics: TopicSync
     /// The latest background refresh/notification pass, so tests can wait for it.
@@ -88,7 +90,8 @@ final class AppModel {
 
     // MARK: Moments, push topics and reminders (S11)
 
-    private func momentContext(now: Date = Date()) -> MomentCenter.Context {
+    private func momentContext() -> MomentCenter.Context {
+        let now = clock()
         let prefs = notifications
         return MomentCenter.Context(places: places, files: files, premium: isPremium,
                                     isEnabled: { prefs.isEnabled($0) }, homeTimeZone: homeTimeZone, now: now)
