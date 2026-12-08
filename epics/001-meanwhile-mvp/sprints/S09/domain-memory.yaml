@@ -21,7 +21,7 @@ features:
   - {id: T062, name: "Sky panel and main screen", status: passing, test_file: ios/MeanwhileTests/SkyPanelTests.swift, impl_file: ios/Meanwhile/Views/MainScreen.swift, priority: 3, dependencies: [T061], domain: ios}
   - {id: T063, name: "Their day screen", status: passing, test_file: ios/MeanwhileTests/TheirDayTests.swift, impl_file: ios/Meanwhile/Views/TheirDay.swift, priority: 4, dependencies: [T061], domain: ios}
   - {id: T064, name: "Onboarding flow and widget prompt", status: passing, test_file: ios/MeanwhileUITests/OnboardingUITests.swift, impl_file: ios/Meanwhile/Views/Onboarding, priority: 5, dependencies: [T062], domain: ios}
-  - {id: T065, name: "Settings and About with attribution", status: pending, test_file: ios/MeanwhileTests/SettingsTests.swift, impl_file: ios/Meanwhile/Views/Settings, priority: 6, dependencies: [T062], domain: ios}
+  - {id: T065, name: "Settings and About with attribution", status: passing, test_file: ios/MeanwhileTests/SettingsTests.swift, impl_file: ios/Meanwhile/Views/Settings, priority: 6, dependencies: [T062], domain: ios}
   - {id: T066, name: "Accessibility and layout checks", status: pending, test_file: ios/MeanwhileUITests/AccessibilityTests.swift, impl_file: null, priority: 7, dependencies: [T062, T063, T064, T065], domain: ios}
   - {id: T067, name: "Measure cold start on iPhone 12", status: pending, test_file: null, impl_file: docs/nfr-results.md, priority: 8, dependencies: [T062], domain: manual}
 log:
@@ -31,6 +31,7 @@ log:
   - {timestamp: 2026-12-07T17:50:00Z, agent: worker, action: enabling_work, feature_id: null, result: "WidgetReloader (kind app.meanwhile.place, S10) called after network place-file writes, add, rename, reorder, delete and DEBUG seeding"}
   - {timestamp: 2026-12-07T18:00:00Z, agent: worker, action: completed_feature, feature_id: T063, result: "MeanwhileCore/Day/DaylightBand.swift (DaylightBand from the sun model, ForecastTiles, ComingUp) + 8 core tests; TheirDayModel (pure) + TheirDay view: wide sky header, daylight band with sunrise/sunset, call-window bar in home time, 4 SkyCanvas tiles, coming-up list, empty SuppressedMomentsSlot for S11; snapshot theirday_cebu"}
   - {timestamp: 2026-12-07T18:30:00Z, agent: worker, action: completed_feature, feature_id: T064, result: "PlaceForm (name, on-device CitySearchModel with region/country and local time, live PlacePreview from cache or clear sky, Show their sky), OnboardingScreen, AddPlaceSheet, WidgetPromptScreen with Later; home city from TimeZone.current via CitySearch.largestCity (namesake city, else most populous); OnboardingUITests passes with no app or springboard alert"}
+  - {timestamp: 2026-12-07T18:50:00Z, agent: worker, action: completed_feature, feature_id: T065, result: "SettingsScreen (home city picker, unit, default and per-place waking hours, notification toggles stored in the app group suite but hidden until set.notify.<type> keys exist, restore purchases placeholder, About with Open-Meteo, MET Norway, GeoNames, Nager.Date and place-file attribution lines, privacy link on .invalid); 6 SettingsTests"}
 tried: {}
 current: {feature_id: null, started_at: null, status: idle}
 tests: {total: 0, passing: 0, failing: 0, skipped: 0, last_run: null, command: null, coverage: null}
