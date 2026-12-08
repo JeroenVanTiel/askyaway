@@ -8,3 +8,12 @@ tasks:
   total: 8
   completed: 0
   blocked: 0
+progress:
+  done: [T073, T074, T075, T076, T077, T078]
+  in_progress: "T079: ios/Meanwhile/Meanwhile.storekit written (3 products, NLD/EUR) and excluded from the app bundle; StoreTests not written yet"
+  pending: [T080]
+  note: "Paused 2026-12-07 at the usage limit; branch not merged into feat/001-meanwhile-mvp yet."
+blocked_items:
+  - task: T075-fcm
+    reason: "FCM SDK and Firebase project need owner credentials (GoogleService-Info.plist), the Push Notifications capability and an APNs key"
+    needs: "Owner: create the Firebase project, add the iOS app, upload an APNs auth key, enable Push Notifications for app.meanwhile.ios in the developer portal; then add the firebase-ios-sdk Messaging package and an FCMPushTransport behind PushTransport."
