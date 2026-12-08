@@ -8,8 +8,9 @@ struct ShowPlaceSkyIntent: AppIntent {
     static var title = LocalizedStringResource("siri.title.show_sky", defaultValue: "Show their sky", table: "Localizable")
     static var openAppWhenRun = true
 
+    /// Optional so the control can still open the app when no place exists yet.
     @Parameter(title: LocalizedStringResource("onb.name_label", table: "Localizable"))
-    var place: PlaceEntity
+    var place: PlaceEntity?
 
     init() {}
 
@@ -23,6 +24,7 @@ struct ShowPlaceSkyIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
+        guard let place else { return .result(dialog: IntentDialog(stringLiteral: L10n.string("web.brand"))) }
         PlaceOpenRequest.post(id: place.id)
         let dialog = (try? PlaceIntentData.shared().showSky(placeID: place.id)) ?? nil
         return .result(dialog: IntentDialog(stringLiteral: dialog ?? place.place.name))

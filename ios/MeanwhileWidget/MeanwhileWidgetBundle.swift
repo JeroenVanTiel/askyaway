@@ -6,5 +6,8 @@ import MeanwhileKit
 struct MeanwhileWidgetBundle: WidgetBundle {
     var body: some Widget {
         PlaceWidget()
+        if #available(iOS 18.0, *) {
+            PlaceControl()
+        }
     }
 }
