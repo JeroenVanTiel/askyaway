@@ -1,8 +1,8 @@
 ---
 spec: meanwhile
-spec_version: 0.1.0
+spec_version: 0.2.0
 status: draft
-updated: 2026-11-22
+updated: 2026-12-08
 owner: product owner (solo founder)
 product_name: Meanwhile        # working title, not trademark-checked (OQ-01)
 tagline: "Meanwhile, where they are."
@@ -11,7 +11,7 @@ scope:
   data_coverage: worldwide      # watched cities may be anywhere
   launch_market: nl             # Netherlands + Flanders
   launch_locales: [nl, en]
-  next_locales: [de]
+  next_locales: [de, tr, pl, ar, es]   # assumption: largest diaspora groups in NL/Flanders; owner to confirm (REQ-LOC-001)
 constraints: [cheap, private, solo-founder]
 platforms:
   order: [pipeline, web, ios, android]
@@ -226,6 +226,13 @@ attribution:
   must: Clients fetch a place file when the cached copy is older than 3 hours, on app foreground, and on push receipt for that city.
   acceptance:
     - A place file with generated_at older than 12 hours shows a subtle "updated Xh ago" label.
+
+- id: REQ-SKY-005
+  title: StandBy
+  must: The small and medium home-screen widgets render well in StandBy (iPhone on its side while charging), with the sky full-bleed and readable text, including StandBy night mode.
+  acceptance:
+    - Snapshot tests of both families in the StandBy and night-mode rendering contexts.
+    - Manual: checked on a device in StandBy.
 ```
 
 ### 6.2 F2 Their day
@@ -263,6 +270,23 @@ attribution:
   acceptance:
     - Scheduled as local notifications on device from place_file.days; no server involvement.
     - Available on free tier.
+
+- id: REQ-DAY-006
+  title: Awake reminder
+  must: Per place, the user MAY turn on one local notification when the call window (REQ-DAY-002) opens ("Mama is awake now. Good time to call."). At most one per place per day, never inside the user's own sleeping hours. Off by default.
+  acceptance:
+    - Scheduled on device from the home and place waking windows; no server involvement.
+    - Rescheduled when a waking window, the home city or the place changes.
+    - DST transitions on either side are handled (same test dates as REQ-DAY-002).
+    - Available on free tier.  # assumption: true, revisit with OQ-08
+
+- id: REQ-DAY-007
+  title: Time-difference change notice
+  must: When a daylight-saving change on either side alters the offset between home and a place, Their day shows it from 7 days before, and one local notification is sent 2 days before at 09:00 home time ("From Sunday, Lena is 1 hour ahead instead of 2.").
+  acceptance:
+    - Computed on device from the OS time-zone database; no server involvement.
+    - Tests: Amsterdam vs Cebu (no DST at the place), Amsterdam vs New York (different change dates in March and November), Amsterdam vs Sydney (opposite hemispheres).
+    - Not counted against the moment quota (REQ-MOM-003). Available on free tier.
 ```
 
 ### 6.3 F3 Moments
@@ -346,7 +370,7 @@ dedupe: Same type for the same city within 7 days is one moment (except earthqua
 
 - id: REQ-SET-001
   title: Settings
-  must: Settings contains home city, temperature unit, default waking window, per-place waking window, notification toggles per moment type, restore purchases, about and attribution, privacy policy.
+  must: Settings contains home city, temperature unit, default waking window, per-place waking window, per-place awake reminder (REQ-DAY-006), notification toggles per moment type, restore purchases, about and attribution, privacy policy.
 ```
 
 ### 6.5 Monetisation
@@ -375,6 +399,8 @@ tiers:
     widgets: [home_small, home_medium]
     their_day: true
     important_day_reminders: true
+    awake_reminders: true          # REQ-DAY-006, assumption: true
+    offset_change_notices: true    # REQ-DAY-007
     severe_moments: true
     normal_moments_per_month: 1
   premium:
@@ -382,6 +408,8 @@ tiers:
     widgets: [home_small, home_medium, lock_rect, lock_circular]
     their_day: true
     important_day_reminders: true
+    awake_reminders: true
+    offset_change_notices: true
     severe_moments: true
     normal_moments_per_month: unlimited   # still subject to 72h per-place limit
 
@@ -393,6 +421,39 @@ tiers:
   must: No code path gates severe moments on tier.
   acceptance:
     - Unit test asserts severe moments deliver on free tier with the monthly quota exhausted.
+
+- id: REQ-PAY-003
+  title: Family Sharing
+  must: Family Sharing is enabled for all three products (monthly, yearly, lifetime). A family-shared entitlement unlocks premium exactly like a purchase.
+  acceptance:
+    - StoreKit configuration test with a family-shared transaction grants premium; revoking it returns to free with the REQ-PLC-003 lock state.
+    - Manual: Family Sharing switched on per product in App Store Connect. Note that Apple does not allow switching it off again for a product.
+```
+
+### 6.6 System integration
+
+```yaml
+- id: REQ-SYS-001
+  title: Siri, Shortcuts and Spotlight
+  must: Provide App Intents for "What time is it at <place>?" (local time, temperature and status line), "Is it a good time to call <place>?" (from the call badge, REQ-DAY-003) and "Show <place>'s sky" (opens the place). The place parameter uses the display names stored on device.
+  acceptance:
+    - Answers are computed on device from the cache and work offline; no display name leaves the device.
+    - Unit tests for each intent's result, including a place with no cached place file.
+    - Manual: spoken checks with Siri in nl and en.
+
+- id: REQ-SYS-002
+  title: Control
+  must: On iOS 18 and later, a Control Center and Lock Screen control opens a chosen place's sky. On iOS 17 the app works without it.
+  acceptance:
+    - The control's place picker lists the stored places; a deleted place falls back to the first place.
+
+- id: REQ-LOC-001
+  title: More languages
+  must: At M5, app, widgets, notifications, Siri answers, store listing and the /s/<city_id> web page ship in launch_locales plus next_locales. Each locale is drafted, then reviewed by a native speaker before it ships.
+  acceptance:
+    - Every key in /docs/strings/en.json exists in each shipped locale (automated check).
+    - RTL snapshot tests for ar (main screen, Their day, widgets).
+    - Manual: native-speaker sign-off per locale in /docs/qa-checklist.md.
 ```
 
 ## 7. Data contracts
@@ -729,7 +790,7 @@ milestones:
     exit: Sky renders match fixtures; Lighthouse performance >= 90.
   - id: M2
     name: iOS MVP
-    deliver: [F1, F2, F3, onboarding, settings, paywall, widgets]
+    deliver: [F1, F2, F3, onboarding, settings, paywall, widgets, system integration (§6.6)]
     exit: TestFlight build passes all REQ acceptance tests marked automated.
   - id: M3
     name: Validation test (stop rule)
@@ -745,7 +806,7 @@ milestones:
     deliver: parity with M2
   - id: M5
     name: Public launch NL
-    deliver: [store listings nl/en, privacy policy, press kit]
+    deliver: [store listings in launch_locales + next_locales (REQ-LOC-001), privacy policy, press kit]
 ```
 
 ## 12. Post-MVP backlog (not to be built in v1)
@@ -786,6 +847,16 @@ backlog:
   - id: BL-11
     name: City skylines
     summary: A recognisable skyline or landmark silhouette behind the sky, in the same atmospheric-minimalist style. Hand-made SVGs for the most-watched cities, served as static files per city_id; a plain horizon for every other city. No OSM/Overpass pipeline, no database, no server-side city search (keeps REQ-PLC-002 and REQ-PLC-004).
+  - id: BL-12
+    name: Scrub the sky
+    summary: Drag across a sky panel or Their day to move through the next 24 hours (later: days); every place's sky, sun, moon and forecast weather follow the chosen moment. Computed on device by the sky model from the cached place file. Candidate signature feature; every time-zone competitor has a time dial, none moves a real sky.
+    cost: none
+  - id: BL-13
+    name: Share a call time
+    summary: Propose a call from Their day ("Sunday 10:00 for you") as a sky card whose /s/ link shows the time in the recipient's own zone and offers "add to calendar". The proposal travels in the link only; no server state.
+  - id: BL-14
+    name: Apple Watch
+    summary: Complications and Smart Stack widgets showing a place's time, sky colour and call badge; places synced from the iPhone.
 ```
 
 ## 13. Open questions
@@ -818,6 +889,7 @@ open_questions:
   - id: OQ-07
     q: Pair pass mechanism without accounts (Family Sharing, offer codes, or gift purchase on web).
     blocking: false
+    note: Family Sharing (REQ-PAY-003) covers a household. Still open for someone outside the family group.
   - id: OQ-08
     q: One free place or two? Test in M3.
     blocking: false

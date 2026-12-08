@@ -40,7 +40,7 @@ gates:
     rule: day30_widget_retention >= 0.40 AND week1_sky_card_send_rate >= 0.25
     status: pending
 sprints:
-  total: 15
+  total: 16
   completed: 11
   failed: 0
   items:
@@ -56,12 +56,13 @@ sprints:
     - { id: S09, name: ios-live-sky-and-their-day, layer: 5, status: completed, blocked_tasks: [T067], blocked_by: iphone-12-and-apple-developer-account }
     - { id: S10, name: ios-widgets, layer: 5, status: completed, blocked_tasks: [T072], blocked_by: device-and-apple-developer-account, open_items: [wire-widget-string-keys] }
     - { id: S11, name: ios-moments-and-paywall, layer: 6, status: blocked, blocked_by: macos-host }
-    - { id: S12, name: integration-privacy-release-readiness, layer: 7, status: blocked, blocked_by: macos-host }
-    - { id: S13, name: android-foundation, layer: 8, status: blocked, blocked_by: M3 }
-    - { id: S14, name: android-parity, layer: 9, status: pending }
+    - { id: S16, name: ios-reach-and-reminders, layer: 7, status: pending, added: 2026-12-08 }
+    - { id: S12, name: integration-privacy-release-readiness, layer: 8, status: blocked, blocked_by: macos-host }
+    - { id: S13, name: android-foundation, layer: 9, status: blocked, blocked_by: M3 }
+    - { id: S14, name: android-parity, layer: 10, status: pending }
 layers:
-  total: 9
+  total: 10
   completed: 5
 tasks:
-  total: 102
+  total: 110
 last_updated: 2026-12-07T16:45:00Z

@@ -1,8 +1,8 @@
 ---
 epic_number: 001
 epic_slug: 001-meanwhile-mvp
-total_sprints: 15
-total_estimated_hours: 238
+total_sprints: 16
+total_estimated_hours: 254
 generated: 2026-12-06T00:00:00Z
 source_spec: spec.md (v0.1.0, 2026-11-22)
 plan_file: none (spec.md used directly; see "Inputs and assumptions")
@@ -13,8 +13,8 @@ plan_file: none (spec.md used directly; see "Inputs and assumptions")
 ## Overview
 
 **Epic**: Epic 001 - Meanwhile v1 (MVP): pipeline, web, iOS, then Android
-**Total sprints**: 15 (13 build sprints for M0–M2, 2 gated sprints for M4)
-**Estimated effort**: 238 hours (98h on the dependency critical path for M0–M2, 150h with Android)
+**Total sprints**: 16 (14 build sprints for M0–M2, 2 gated sprints for M4)
+**Estimated effort**: 254 hours (114h on the dependency critical path for M0–M2, 166h with Android)
 **Generated**: 2026-12-06
 
 *Not from prototype - manual specification*
@@ -634,13 +634,63 @@ reminders, StoreKit 2 paywall and tier gating.
 
 ---
 
+## Sprint S16: ios-reach-and-reminders
+
+**Sprint number**: 16
+**Estimated hours**: 16
+**Complexity**: Medium
+**Dependencies**: S11
+**Execution layer**: 7
+**Build host**: **Requires macOS**
+
+### Description
+
+Added 2026-12-08 after a review of the closest App Store competitors (owner decision): the
+features they share that fit the non-goals. Siri and Shortcuts, StandBy, an awake reminder,
+daylight-saving offset notices, Family Sharing and the locale pipeline for more languages.
+Android equivalents follow in S14 as part of M4 parity, where the platform has them.
+
+### Subsystems involved
+
+- ios (App Intents, WidgetKit StandBy and Controls, UserNotifications, StoreKit 2, String Catalog)
+
+### Primary deliverables
+
+- **Awake reminder** - local notification when the call window opens, per place, off by default
+  (REQ-DAY-006)
+- **Offset-change notice** - Their day line and one notification before a DST change alters the
+  time difference (REQ-DAY-007)
+- **StandBy** - small and medium widgets polished for StandBy and night mode (REQ-SKY-005)
+- **Siri, Shortcuts, Spotlight** - time, good-time-to-call and open-place intents (REQ-SYS-001)
+- **Control** - Control Center and Lock Screen control on iOS 18+ (REQ-SYS-002)
+- **Family Sharing** - family-shared entitlement unlocks premium (REQ-PAY-003)
+- **Locales** - generator and checks for next_locales, RTL snapshots (REQ-LOC-001)
+
+### Acceptance criteria
+
+- Notice scheduling tests for Amsterdam vs Cebu, New York and Sydney pass
+- Intent results correct offline for the seeded fixture places
+- Family-shared transaction grants premium in the StoreKit configuration test
+- RTL snapshots for ar pass with pseudo-localised strings
+
+### Risks
+
+- **Translation quality** (Medium)
+  - Impact: emotional copy reads wrong in a language the owner does not speak
+  - Mitigation: native-speaker review per locale before it ships (manual sign-off, REQ-LOC-001)
+- **Family Sharing is irreversible per product** (Low)
+  - Impact: cannot be switched off once enabled in App Store Connect
+  - Mitigation: owner decision recorded 2026-12-08; enable when the products are created
+
+---
+
 ## Sprint S12: integration-privacy-release-readiness
 
 **Sprint number**: 12
 **Estimated hours**: 14
 **Complexity**: Medium
-**Dependencies**: S06, S07, S11
-**Execution layer**: 7
+**Dependencies**: S06, S07, S11, S16
+**Execution layer**: 8
 **Build host**: **Requires macOS**
 
 ### Description
@@ -677,7 +727,7 @@ End-to-end checks across pipeline, web and iOS, privacy proof, docs and a TestFl
 **Complexity**: High
 **Dependencies**: S12 + **M3 gate** (continue_if day-30 widget retention ≥ 0.40 and week-1 sky card
 send rate ≥ 0.25)
-**Execution layer**: 8
+**Execution layer**: 9
 
 ### Description
 
@@ -708,7 +758,7 @@ Mirrors S08. Only starts after the M3 stop rule says continue.
 **Estimated hours**: 36
 **Complexity**: High
 **Dependencies**: S13
-**Execution layer**: 9
+**Execution layer**: 10
 
 ### Description
 
@@ -738,9 +788,10 @@ Sprints are organised into execution layers based on dependency analysis:
 | Layer 4 | S06, S15 | 18h | Yes (parallel; the iOS shell requires macOS) |
 | Layer 5 | S09, S10 | 22h | Yes (parallel; requires macOS) |
 | Layer 6 | S11 | 22h | No (requires macOS) |
-| Layer 7 | S12 | 14h | No (requires macOS) |
-| Layer 8 | S13 | 16h | No (M3 gate) |
-| Layer 9 | S14 | 36h | No |
+| Layer 7 | S16 | 16h | No (requires macOS) |
+| Layer 8 | S12 | 14h | No (requires macOS) |
+| Layer 9 | S13 | 16h | No (M3 gate) |
+| Layer 10 | S14 | 36h | No |
 
 Layer hours are the longest sprint in the layer.
 
@@ -748,8 +799,8 @@ Layer hours are the longest sprint in the layer.
 
 - All sprints in a layer can execute in parallel
 - Layer N+1 cannot start until all sprints in Layer N complete
-- With layer barriers: 116 hours of wall-clock work for Layers 1–7 (M0–M2) and 168 hours
-  including Layers 8–9, plus the M3 test period (≥ 30 days)
+- With layer barriers: 132 hours of wall-clock work for Layers 1–8 (M0–M2) and 184 hours
+  including Layers 9–10, plus the M3 test period (≥ 30 days)
 - Maximum parallelisation: 3 concurrent sprints
 
 Layer barriers are stricter than the dependency graph. S06 only needs S05, and S07 could
@@ -758,13 +809,13 @@ anything. Sprints marked "requires macOS" are skipped on the Windows host and do
 
 ### Critical path analysis
 
-**Critical path**: S01 → S02 → S08 → S15 → S09 → S11 → S12 → (M3 gate) → S13 → S14 (98h to M2, 150h total)
+**Critical path**: S01 → S02 → S08 → S15 → S09 → S11 → S16 → S12 → (M3 gate) → S13 → S14 (114h to M2, 166h total)
 **Bottleneck sprint**: S09 and S11 (22h each, both on the path, no parallel slack)
 
 ```
 L1  S01 ─┬─> S02 ─┬─> S05 ──> S06 ──────────────────────┐
          │        ├─> S07 ──────────────────────────────┤
-         ├─> S03 ─┼─> S08 ──> S15 ─┬─> S09 ─┬─> S11 ────┼─> S12 ══M3══> S13 ──> S14
+         ├─> S03 ─┼─> S08 ──> S15 ─┬─> S09 ─┬─> S11 ──> S16 ─┼─> S12 ══M3══> S13 ──> S14
          └─> S04 ─┘                └─> S10 ─┘           │
                                                         │
          (S03 also feeds S05, S07; S04 feeds S05 only)
@@ -855,8 +906,14 @@ L1  S01 ─┬─> S02 ─┬─> S05 ──> S06 ──────────
       <subsystems>ios, push</subsystems>
       <build_host>macos</build_host>
     </sprint>
+    <sprint id="S16" name="ios-reach-and-reminders">
+      <dependencies>S11</dependencies>
+      <estimated_hours>16</estimated_hours>
+      <subsystems>ios</subsystems>
+      <build_host>macos</build_host>
+    </sprint>
     <sprint id="S12" name="integration-privacy-release-readiness">
-      <dependencies>S06, S07, S11</dependencies>
+      <dependencies>S06, S07, S11, S16</dependencies>
       <estimated_hours>14</estimated_hours>
       <subsystems>pipeline, web, ios</subsystems>
       <build_host>macos</build_host>
@@ -881,8 +938,9 @@ L1  S01 ─┬─> S02 ─┬─> S05 ──> S06 ──────────
     <layer num="4"><sprint_ids>S06, S15</sprint_ids><parallelizable>true</parallelizable><depends_on_layer>3</depends_on_layer></layer>
     <layer num="5"><sprint_ids>S09, S10</sprint_ids><parallelizable>true</parallelizable><depends_on_layer>4</depends_on_layer></layer>
     <layer num="6"><sprint_ids>S11</sprint_ids><parallelizable>false</parallelizable><depends_on_layer>5</depends_on_layer></layer>
-    <layer num="7"><sprint_ids>S12</sprint_ids><parallelizable>false</parallelizable><depends_on_layer>6</depends_on_layer></layer>
-    <layer num="8"><sprint_ids>S13</sprint_ids><parallelizable>false</parallelizable><depends_on_layer>7</depends_on_layer><gate>M3</gate></layer>
-    <layer num="9"><sprint_ids>S14</sprint_ids><parallelizable>false</parallelizable><depends_on_layer>8</depends_on_layer></layer>
+    <layer num="7"><sprint_ids>S16</sprint_ids><parallelizable>false</parallelizable><depends_on_layer>6</depends_on_layer></layer>
+    <layer num="8"><sprint_ids>S12</sprint_ids><parallelizable>false</parallelizable><depends_on_layer>7</depends_on_layer></layer>
+    <layer num="9"><sprint_ids>S13</sprint_ids><parallelizable>false</parallelizable><depends_on_layer>8</depends_on_layer><gate>M3</gate></layer>
+    <layer num="10"><sprint_ids>S14</sprint_ids><parallelizable>false</parallelizable><depends_on_layer>9</depends_on_layer></layer>
   </execution_layers>
 </sprint_plan>

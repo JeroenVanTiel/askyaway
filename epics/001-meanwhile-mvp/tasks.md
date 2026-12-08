@@ -5,8 +5,9 @@ Index for the epic. The task definitions live in `sprints/SNN/tasks.md` (that is
 in [sprint-plan.md](sprint-plan.md).
 
 - **Source**: `/spec.md` v0.1.0 (requirement IDs referenced in each task's `<reqs>`)
-- **Task ids**: T001–T102, global and stable. Never renumber; deprecate instead. T059 moved
-  from S08 to S15 on 2026-12-06 when S08 was split; T100–T102 were added then.
+- **Task ids**: T001–T110, global and stable. Never renumber; deprecate instead. T059 moved
+  from S08 to S15 on 2026-12-06 when S08 was split; T100–T102 were added then. T103–T110 (S16)
+  were added on 2026-12-08 after the competitor review.
 - **Type key**: `test` = write the failing test first, `impl` = make it pass, `config`, `docs`,
   `manual` (signed off in `/docs/qa-checklist.md`)
 - **Shared fixtures** (`/fixtures/sky`, `/fixtures/city-search.json`, `/fixtures/place-files`)
@@ -26,10 +27,11 @@ in [sprint-plan.md](sprint-plan.md).
 | S09 | ios-live-sky-and-their-day (requires macOS) | 5 | 22 | 8 | T060–T067 |
 | S10 | ios-widgets (requires macOS) | 5 | 14 | 5 | T068–T072 |
 | S11 | ios-moments-and-paywall (requires macOS) | 6 | 22 | 8 | T073–T080 |
-| S12 | integration-privacy-release-readiness (requires macOS) | 7 | 14 | 6 | T081–T086 |
-| S13 | android-foundation (M3 gate) | 8 | 16 | 5 | T087–T091 |
-| S14 | android-parity | 9 | 36 | 8 | T092–T099 |
-| | **Total** | | **238** | **102** | |
+| S16 | ios-reach-and-reminders (requires macOS) | 7 | 16 | 8 | T103–T110 |
+| S12 | integration-privacy-release-readiness (requires macOS) | 8 | 14 | 6 | T081–T086 |
+| S13 | android-foundation (M3 gate) | 9 | 16 | 5 | T087–T091 |
+| S14 | android-parity | 10 | 36 | 8 | T092–T099 |
+| | **Total** | | **254** | **110** | |
 
 ## Cross-sprint inputs
 
@@ -59,11 +61,14 @@ Task `<depends>` only lists tasks within the same sprint. Inputs from earlier la
 | REQ-SKY-002 | T062, T092 |
 | REQ-SKY-003 | T068–T072, T095 |
 | REQ-SKY-004 | T033, T057–T058, T062, T091 |
+| REQ-SKY-005 | T105 |
 | REQ-DAY-001 | T008–T009, T063, T093 |
 | REQ-DAY-002 | T060–T061, T063, T092 |
 | REQ-DAY-003 | T060–T061, T092 |
 | REQ-DAY-004 | T029–T030, T063, T093 |
 | REQ-DAY-005 | T076, T096 |
+| REQ-DAY-006 | T103–T104 |
+| REQ-DAY-007 | T103–T104 |
 | REQ-MOM-001 | T036–T038, T041 |
 | REQ-MOM-002 | T039–T040, T074–T075, T096 |
 | REQ-MOM-003 | T073–T074, T096 |
@@ -71,9 +76,13 @@ Task `<depends>` only lists tasks within the same sprint. Inputs from earlier la
 | REQ-MOM-005 | T050, T078, T081, T097 |
 | REQ-ONB-001 | T006, T064, T094 |
 | REQ-ONB-002 | T064, T094 |
-| REQ-SET-001 | T065, T094 |
+| REQ-SET-001 | T065, T094, T104 |
 | REQ-PAY-001 | T079–T080, T098 |
 | REQ-PAY-002 | T073, T096 |
+| REQ-PAY-003 | T109 |
+| REQ-SYS-001 | T106–T107 |
+| REQ-SYS-002 | T108 |
+| REQ-LOC-001 | T110 |
 | NFR-001 | T067 |
 | NFR-002 | T035 |
 | NFR-003 | T043–T044 |
