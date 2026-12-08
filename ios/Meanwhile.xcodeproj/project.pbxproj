@@ -171,6 +171,11 @@
 			path = TestSupport;
 			sourceTree = "<group>";
 		};
+		AA0000000000000000000017 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
 		AB0000000000000000000001 /* MeanwhilePerformanceTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = MeanwhilePerformanceTests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
@@ -243,6 +248,7 @@
 				AA0000000000000000000014 /* MeanwhileWidgetTests */,
 				AA0000000000000000000015 /* MeanwhileUITests */,
 				AA0000000000000000000016 /* TestSupport */,
+				AA0000000000000000000017 /* Shared */,
 				AB0000000000000000000001 /* MeanwhilePerformanceTests */,
 				AA0000000000000000000004 /* Config */,
 				AA0000000000000000000005 /* Shared Resources */,
@@ -308,6 +314,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				AA0000000000000000000010 /* Meanwhile */,
+				AA0000000000000000000017 /* Shared */,
 			);
 			name = Meanwhile;
 			packageProductDependencies = (
@@ -354,6 +361,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				AA0000000000000000000012 /* MeanwhileWidget */,
+				AA0000000000000000000017 /* Shared */,
 			);
 			name = MeanwhileWidgetExtension;
 			packageProductDependencies = (

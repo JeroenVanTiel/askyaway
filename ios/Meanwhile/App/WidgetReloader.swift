@@ -8,5 +8,7 @@ enum WidgetReloader {
 
     static func placesOrDataChanged() {
         WidgetCenter.shared.reloadTimelines(ofKind: placeWidgetKind)
+        // Siri and Spotlight learn the current place names (REQ-SYS-001).
+        MeanwhileShortcuts.updateAppShortcutParameters()
     }
 }

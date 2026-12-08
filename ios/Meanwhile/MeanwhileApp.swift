@@ -7,6 +7,7 @@ struct MeanwhileApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var model: AppModel
     @State private var store: Store
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         #if DEBUG || PERF_SEED
@@ -49,6 +50,13 @@ struct MeanwhileApp: App {
         return SystemNotificationCenter()
     }
 
+    /// Siri, Shortcuts and the control open a place through the app group (REQ-SYS-001, REQ-SYS-002).
+    @MainActor
+    private func openRequestedPlace() {
+        guard let id = PlaceOpenRequest.take().flatMap(UUID.init(uuidString:)) else { return }
+        model.open(placeId: id, momentId: nil)
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()
@@ -59,7 +67,16 @@ struct MeanwhileApp: App {
                     try? await store.loadProducts()
                     await store.refreshEntitlements()
                 }
-                .onAppear { delegate.model = model }
+                .onAppear {
+                    delegate.model = model
+                    openRequestedPlace()
+                }
+                .onReceive(NotificationCenter.default.publisher(for: PlaceOpenRequest.notification)) { _ in
+                    openRequestedPlace()
+                }
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active { openRequestedPlace() }
+                }
                 #if DEBUG
                 .task { await DebugTestMoment.deliverIfRequested(model) }
                 #endif
