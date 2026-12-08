@@ -16,11 +16,20 @@ enum SnapshotRenderer {
             .environment(\.layoutDirection, layoutDirection)
             .environment(\.dynamicTypeSize, dynamicType)
             .environment(\.locale, locale)
-        let renderer = ImageRenderer(content: content)
-        renderer.scale = scale
-        renderer.isOpaque = true
-        return renderer.uiImage
+        // ImageRenderer returns nil (or an image without bitmap data) when its offscreen render fails,
+        // which happened for single snapshots on the GPU-less CI simulator and never locally. Retry
+        // with a fresh renderer after letting the run loop settle.
+        for attempt in 0..<attempts {
+            if attempt > 0 { RunLoop.main.run(until: Date().addingTimeInterval(0.25 * Double(attempt))) }
+            let renderer = ImageRenderer(content: content)
+            renderer.scale = scale
+            renderer.isOpaque = true
+            if let image = renderer.uiImage, image.pngData() != nil { return image }
+        }
+        return nil
     }
+
+    static let attempts = 4
 }
 
 struct RGB: Equatable, CustomStringConvertible {
@@ -67,7 +76,10 @@ func assertSnapshot<V: View>(_ view: V, size: CGSize, named name: String,
     guard let image = SnapshotRenderer.image(view, size: size, scale: 2, layoutDirection: layoutDirection,
                                              dynamicType: dynamicType, locale: locale),
           let png = image.pngData() else {
-        XCTFail("could not render \(name)", file: file, line: line)
+        let fitted = UIHostingController(rootView: view.environment(\.dynamicTypeSize, dynamicType))
+            .sizeThatFits(in: size)
+        XCTFail("could not render \(name) after \(SnapshotRenderer.attempts) attempts "
+                + "(frame \(size), content fits in \(fitted))", file: file, line: line)
         return
     }
     let dir = URL(fileURLWithPath: "\(file)").deletingLastPathComponent().appendingPathComponent("__Snapshots__")
