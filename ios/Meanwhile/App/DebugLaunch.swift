@@ -44,6 +44,7 @@ enum DebugLaunch {
                                        lat: 52.37403, lon: 4.88969, tz: "Europe/Amsterdam")
         }
         model.reload()
+        WidgetReloader.placesOrDataChanged()
     }
 }
 

@@ -59,11 +59,14 @@ final class AppModel {
     /// Refreshes every place file the policy says is due. Failures keep the cached copy.
     func refresh(trigger: FetchTrigger) async {
         guard let service else { return }
+        var wrote = false
         for id in Set(places.map(\.cityId)) {
             if let result = try? await service.place(cityId: id, trigger: trigger) {
                 files[id] = result.place
+                if result.origin == .network { wrote = true }
             }
         }
+        if wrote { WidgetReloader.placesOrDataChanged() }
     }
 
     func panelModel(for place: Place, now: Date) -> SkyPanelModel {
@@ -77,6 +80,7 @@ final class AppModel {
         let isFirst = places.isEmpty
         let place = try store.add(name: name.trimmingCharacters(in: .whitespacesAndNewlines), city: city)
         reload()
+        WidgetReloader.placesOrDataChanged()
         if isFirst { showWidgetPrompt = true }
         Task { await refresh(trigger: .foreground) }
         return place
@@ -85,12 +89,28 @@ final class AppModel {
     func delete(_ place: Place) throws {
         try store.delete(place)
         reload()
+        WidgetReloader.placesOrDataChanged()
     }
 
     func setWakingWindow(_ window: WakingWindow?, for place: Place) throws {
         place.wakingWindowOverride = window
         try store.save()
         reload()
+    }
+
+    func rename(_ place: Place, to name: String) throws {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        place.name = trimmed
+        try store.save()
+        reload()
+        WidgetReloader.placesOrDataChanged()
+    }
+
+    func move(fromOffsets source: IndexSet, toOffset destination: Int) throws {
+        try store.move(fromOffsets: source, toOffset: destination)
+        reload()
+        WidgetReloader.placesOrDataChanged()
     }
 
     /// Home city from the device time zone: the most populous city in that zone (REQ-ONB-001).
