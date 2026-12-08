@@ -20,6 +20,8 @@ public final class Place {
     public var wakeEndMinutes: Int?
     public var order: Int
     public var createdAt: Date
+    /// One local notification when the call window opens (REQ-DAY-006). Off by default.
+    public var awakeReminder: Bool = false
 
     public init(name: String, city: PlaceCity, photo: Data? = nil, wakingWindow: WakingWindow? = nil,
                 order: Int, createdAt: Date) {

@@ -47,6 +47,12 @@ public struct OffsetChange: Equatable, Sendable {
     public var at: Date
     public var oldOffset: Int
     public var newOffset: Int
+
+    public init(at: Date, oldOffset: Int, newOffset: Int) {
+        self.at = at
+        self.oldOffset = oldOffset
+        self.newOffset = newOffset
+    }
 }
 
 public struct OffsetNotice: Equatable, Sendable {

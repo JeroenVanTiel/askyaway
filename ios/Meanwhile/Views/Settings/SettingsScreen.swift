@@ -43,6 +43,12 @@ struct SettingsScreen: View {
                                         window: Binding(get: { place.wakingWindow(default: model.defaultWakingWindow) },
                                                         set: { try? model.setWakingWindow($0, for: place) }))
                             .accessibilityIdentifier("set.waking.place")
+                        Toggle(isOn: Binding(get: { place.awakeReminder },
+                                             set: { try? model.setAwakeReminder($0, for: place) })) {
+                            Text(verbatim: Copy.optional(Copy.Keys.awakeToggle, ["name": place.name])
+                                 ?? "\(place.name): \(Copy.text("badge.good_time"))")
+                        }
+                        .accessibilityIdentifier("set.awake.place")
                     }
                 } header: {
                     Text(verbatim: Copy.text("set.waking_window"))
