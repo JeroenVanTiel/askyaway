@@ -1,0 +1,49 @@
+sprint:
+  id: S09
+  name: ios-live-sky-and-their-day
+  status: completed   # in_progress | completed | failed | blocked
+  started_at: 2026-12-07T16:00:00Z
+  completed_at: 2026-12-07T19:45:00Z
+  build_host: macOS 26.6.2, Xcode 27.2, iOS 27.2 simulator (iPhone 17; a private clone "iPhone 17 S09" of the same model and OS was used to avoid colliding with S10)
+tasks:
+  total: 8
+  completed: 7
+  blocked: 1
+tests:
+  xcodebuild: {passed: 69, failed: 0, breakdown: {MeanwhileTests: 63, MeanwhileWidgetTests: 1, MeanwhileUITests: 5}}
+  swift_core: {passed: 63, failed: 0}
+  string_catalog_check: passed
+contract_violations: 0
+deviations:
+  - "CallWindow lives at ios/MeanwhileCore/Sources/MeanwhileCore/Day/CallWindow.swift with tests in ios/MeanwhileCore/Tests/MeanwhileCoreTests/ (real SwiftPM layout; tasks.md omits the target folders). Their-day helpers (DaylightBand, ForecastTiles, ComingUp) are in Core Day/ too, with tests."
+  - "Additive change to an existing Core file outside Day/: CitySearch.largestCity(inTimeZone:) in CitySearch/CitySearch.swift (needs the private rows). Home city = the zone's namesake city (Europe/Amsterdam -> Amsterdam), else the most populous city in the zone; GeoNames ranks Rotterdam above Amsterdam, so pure 'biggest city' would have picked Rotterdam."
+  - "No existing MeanwhileKit file was modified; one new file ios/MeanwhileKit/Day/WakingWindow+Hours.swift (WakingWindow -> WakingHours). No project.pbxproj or scheme edits."
+  - "Sky panels on the main screen are at least 2:1 instead of the UI example's ~3.6:1: SkyCanvas draws the wide shape anchored bottom-centre, so a flatter panel crops the upper sky and a high sun (Paramaribo noon) would disappear. Panels grow taller with Dynamic Type."
+  - "Badge rule for a sleeping place: the sleep period is split at its midpoint, first half 'Late there', second half 'Early there' (02:30 -> late, 04:00 -> early for 07:00-23:00). The spec's 'before start / after end' is ambiguous for times after midnight. Good time = both awake now; home asleep and place awake = no badge."
+  - "Call window = first overlap in the next 24 h, clipped to now and to the horizon. When there is none, the next overlap is searched up to 14 days ahead (only a DST shift can create one, since both windows repeat daily)."
+  - "Forecast tiles use a small SkyCanvas per tile (as instructed) instead of the UI example's weather glyphs; tile times are whole local hours 3, 9, 15, 21 h ahead (02:00, 08:00, 14:00, 20:00 at 23:40, as in the example)."
+  - "VoiceOver panel label uses the system MeasurementFormatter for the temperature: 'Mama, Cebu, 23:40, 27 degrees Celsius, Rainy tonight' (no catalogue key for 'degrees'); the badge is the element's accessibility value."
+  - "The app title uses the existing key web.brand ('Meanwhile'); there is no app-specific brand key."
+  - "About lists Open-Meteo, MET Norway, GeoNames and Nager.Date as names, links and licence identifiers (data, Text(verbatim:)), plus the place files' own attribution lines; there is no catalogue copy for an attribution sentence."
+  - "Missing catalogue keys render nothing (see blocked_items). Where a screen would otherwise lose its meaning, existing keys are reused: the '+' add button reads onb.title to VoiceOver; the call window line shows badge.good_time and 'Tomorrow 07:00-16:00' (system-localised relative day) on two lines."
+  - "Time axes (daylight band, call-window bar, tick labels) and the four forecast tiles stay left to right in RTL layouts; everything else mirrors."
+  - "The data host is a placeholder (AppConfig.dataBaseURL = https://data.example.invalid, OQ-01); while it ends in .invalid the app makes no network requests at all and renders from the app-group cache."
+  - "DEBUG-only launch arguments -resetStore (fresh install) and -seedFixtures (fixtures/place-files re-dated to today plus Mama/Cebu, Lena/Krakow, Opa/Tromso and home Amsterdam). The seeder reads the fixtures from the repository path (#filePath), so it works on the simulator only; nothing is bundled and it is compiled out of Release."
+  - "Widget timelines (kind app.meanwhile.place, S10) are reloaded through ios/Meanwhile/App/WidgetReloader.swift after network place-file writes and after places are added, renamed, reordered or deleted (orchestrator request)."
+  - "Out of S09 scope and not built: 'Send her a sky card' button (UI example 3), the free-tier paywall when adding a second place (REQ-PLC-003), reorder/delete UI on the main screen (AppModel.move/delete/rename exist and are tested)."
+blocked_items:
+  - task: T062-T065
+    reason: "docs/strings (locked) has no keys for copy shown in the UI examples and spec; those elements render nothing. Code already looks the keys up via Copy.optional, so they appear as soon as the keys exist."
+    needs: "Owner: add these keys to docs/strings/en.json and nl.json (placeholders as shown), run `swift tools/gen-xcstrings.swift`, rebuild. No code change needed. sky.updated_ago 'Updated {hours} h ago' (REQ-SKY-004; same key S10 proposed, align the placeholder with S10); main.where_you_are '{time} where you are'; main.add_someone 'Add someone'; theirday.next_24_hours 'Their next 24 hours'; theirday.their_time 'Their time. Sunrise {sunrise}, sunset {sunset}.'; theirday.your_time 'Your time. The bar shows when you are both awake.'; theirday.call_window 'Good time to call: {day} {range}'; theirday.no_overlap 'No shared waking hours today' (REQ-DAY-002); theirday.next_overlap 'Next shared hours: {day} {range}'; theirday.kind.public_holiday 'Public holiday'; theirday.kind.important_day 'Important day'; onb.name_hint 'Stays on this phone.'; onb.privacy_note 'No account and no location access. You choose a city, not a person.'; onb.result_now '{time} now'; set.default_waking_window 'Default'; set.about_body (About intro text); set.notify.first_snow, set.notify.heat_wave, set.notify.cold_snap, set.notify.storm, set.notify.earthquake, set.notify.hazard_alert, set.notify.holiday_tomorrow, set.notify.important_day (toggle labels; the notification section stays hidden until they exist, the preferences are already stored). If other key names are preferred, rename the constants in ios/Meanwhile/Views/Copy.swift (Copy.Pending)."
+  - task: T067
+    reason: "Cold start < 1.0 s (NFR-001) must be measured on a physical iPhone 12 with Instruments"
+    needs: "Owner: an Apple developer account (team id in Xcode signing, app group registered) and an iPhone 12; install a Release build with 1-3 places cached, force-quit, profile with Instruments 'App Launch' 5 times, record median and worst in docs/nfr-results.md (NFR-001 section)."
+follow_ups:
+  - "S11: fill SuppressedMomentsSlot (ios/Meanwhile/Views/TheirDay.swift) and schedule notifications from NotificationPreferences (keys settings.notify.<type> in the app group suite, default on)."
+  - "Main screen: reorder and delete UI (AppModel.move/delete already reload the widget); paywall gate for a second place (REQ-PLC-003)."
+  - "ios/README.md: document the DEBUG launch arguments -resetStore and -seedFixtures (left untouched here to avoid conflicts with S10)."
+  - "Snapshot references in ios/MeanwhileTests/__Snapshots__ were recorded on the iOS 27.2 iPhone 17 simulator; CI must use the same model and OS or re-record (SNAPSHOT_RECORD=1)."
+  - "The Their-day header and panels draw a large dark hill from the shared renderer; if the owner wants the thinner horizon of the UI examples, that is a horizon.v1.json / SkyCanvas change for all platforms, not S09."
+merge_notes:
+  - "Shared files touched: ios/Meanwhile/MeanwhileApp.swift and ios/Meanwhile/RootView.swift (S15 shell, replaced), ios/MeanwhileCore/Sources/MeanwhileCore/CitySearch/CitySearch.swift (one added method), docs/nfr-results.md (NFR-001 section appended at the end; S10 may append too)."
+  - "New: ios/Meanwhile/App/*, ios/Meanwhile/Views/**, ios/MeanwhileCore/Sources/MeanwhileCore/Day/*, ios/MeanwhileCore/Tests/MeanwhileCoreTests/{CallWindow,TheirDay,LargestCity}Tests.swift, ios/MeanwhileKit/Day/WakingWindow+Hours.swift, ios/MeanwhileTests/{SkyPanel,TheirDay,Settings,AccessibilityLayout}Tests.swift + __Snapshots__, ios/MeanwhileUITests/{Onboarding,Accessibility}*Tests.swift."
