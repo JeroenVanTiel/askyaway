@@ -1,0 +1,10 @@
+sprint:
+  id: S11
+  name: ios-moments-and-paywall
+  status: in_progress   # in_progress | completed | failed | blocked
+  started_at: 2026-12-07T17:00:00Z
+  build_host: macOS 26.6.2, Xcode 27.2, iOS 27.2 simulator (iPhone 17)
+tasks:
+  total: 8
+  completed: 0
+  blocked: 0
