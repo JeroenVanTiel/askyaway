@@ -119,6 +119,33 @@
   "pay.cta": "Doorgaan",
   "pay.restore": "Aankopen herstellen",
 
+  "remind.in_3_days": "Over 3 dagen is het {day} bij {name}.",
+  "remind.today": "Vandaag is het {day} bij {name}.",
+
+  "card.eyebrow": "Een moment",
+  "card.not_now": "Niet nu",
+  "card.line_label": "Jouw regel",
+  "card.send": "Verstuur met je eigen app",
+  "card.send_note": "Opent je eigen berichtenapp. {app} ziet nooit wat je schrijft.",
+  "card.signature": "Een lucht van {app}",
+  "card.default_line": "Ik denk aan je.",
+  "card.title.first_snow": "Eerste sneeuw",
+  "card.title.heat_wave": "Hittegolf",
+  "card.title.cold_snap": "Koudegolf",
+  "card.title.storm": "Storm",
+  "card.title.earthquake": "Aardbeving",
+  "card.title.hazard_alert": "Weerwaarschuwing",
+  "card.title.holiday_tomorrow": "Morgen feestdag",
+
+  "theirday.quiet_moments": "Stille momenten",
+
+  "pay.per_year": "{price} per jaar",
+  "pay.per_month": "{price} per maand",
+  "pay.once": "{price} eenmalig",
+  "pay.terms": "Jaarlijks en maandelijks worden automatisch verlengd tot je opzegt in Instellingen, uiterlijk 24 uur voor het einde van de periode. Levenslang is een eenmalige aankoop.",
+
+  "main.locked": "Ontgrendel met Premium",
+
   "web.brand": "Meanwhile",
   "web.lang.switch": "English",
 

@@ -119,6 +119,33 @@
   "pay.cta": "Continue",
   "pay.restore": "Restore purchases",
 
+  "remind.in_3_days": "In 3 days it is {day} where {name} is.",
+  "remind.today": "Today it is {day} where {name} is.",
+
+  "card.eyebrow": "A moment",
+  "card.not_now": "Not now",
+  "card.line_label": "Your line",
+  "card.send": "Send with your messenger",
+  "card.send_note": "Opens your own messaging app. {app} never sees what you write.",
+  "card.signature": "A sky from {app}",
+  "card.default_line": "Thinking of you.",
+  "card.title.first_snow": "First snow",
+  "card.title.heat_wave": "Heat wave",
+  "card.title.cold_snap": "Cold snap",
+  "card.title.storm": "Storm",
+  "card.title.earthquake": "Earthquake",
+  "card.title.hazard_alert": "Weather warning",
+  "card.title.holiday_tomorrow": "Holiday tomorrow",
+
+  "theirday.quiet_moments": "Quiet moments",
+
+  "pay.per_year": "{price} per year",
+  "pay.per_month": "{price} per month",
+  "pay.once": "{price} once",
+  "pay.terms": "Yearly and monthly renew automatically until you cancel in Settings at least 24 hours before the period ends. Lifetime is a one-time purchase.",
+
+  "main.locked": "Unlock with Premium",
+
   "web.brand": "Meanwhile",
   "web.lang.switch": "Nederlands",
 
