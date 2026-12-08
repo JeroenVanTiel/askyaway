@@ -60,7 +60,7 @@ sprints:
     - { id: S14, name: android-parity, layer: 9, status: pending }
 layers:
   total: 9
-  completed: 3
+  completed: 5
 tasks:
   total: 102
 last_updated: 2026-12-07T16:45:00Z
