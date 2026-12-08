@@ -25,4 +25,4 @@ blocked_items:
     needs: "Owner: an Apple developer account (team id for signing) and an iPhone 12, or a device cloud; run the MeanwhilePerformance scheme on it (CitySearchPerformanceTests asserts < 30 ms on a device) and copy the PERF T102 lines into docs/nfr-results.md (REQ-PLC-002)."
 follow_ups:
   - "CI job ios-app (macos-15 runner) is unverified: the project was built with Xcode 27.2 locally; check the runner's Xcode and simulator name."
-  - "App signing: set DEVELOPMENT_TEAM and register the app group in the developer portal before any device build."
+  - "App signing: DEVELOPMENT_TEAM = L3MZ4CAYUF set at project level with automatic signing (2026-12-08); simulator suites green. A device build still needs, once, from Xcode (Signing & Capabilities, or xcodebuild -allowProvisioningUpdates run by the owner): an iOS Development certificate for the team on this Mac, App IDs app.meanwhile.ios and app.meanwhile.ios.widget, and the app group group.app.meanwhile.ios registered by automatic signing. Bundle ids and the app group stay placeholders until the final name."
