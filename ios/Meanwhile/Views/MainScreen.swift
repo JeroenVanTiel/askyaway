@@ -29,6 +29,16 @@ struct MainScreen: View {
         .sheet(isPresented: $showAddPlace) {
             AddPlaceSheet()
         }
+        .sheet(item: Bindable(model).presentedCard) { ref in
+            if let card = model.cardModel(for: ref, now: fixedNow ?? Date()) {
+                SkyCardScreen(model: card) { model.presentedCard = nil }
+            }
+        }
+        .onChange(of: model.pendingNavigation) { _, target in
+            guard let target else { return }
+            path = [target.placeId]
+            model.pendingNavigation = nil
+        }
     }
 
     private func content(now: Date) -> some View {

@@ -27,6 +27,8 @@ final class AppModel {
     /// Notification status before a `-deliverTestMoment` delivery (UI tests).
     var debugNotificationStatus = ""
     #endif
+    /// The sky card on screen (REQ-MOM-005).
+    var presentedCard: CardRef?
     /// Where a tapped notification should take the user; the main screen consumes it.
     var pendingNavigation: PendingNavigation?
     /// Set by the store from verified transactions (REQ-PAY-001).
@@ -126,7 +128,37 @@ final class AppModel {
     /// A tapped notification: a moment opens its sky card, a reminder opens Their day.
     func open(placeId: UUID, momentId: String?) {
         guard place(id: placeId) != nil else { return }
-        pendingNavigation = PendingNavigation(placeId: placeId, momentId: momentId)
+        if let momentId {
+            presentedCard = CardRef(placeId: placeId, momentId: momentId)
+        } else {
+            pendingNavigation = PendingNavigation(placeId: placeId, momentId: nil)
+        }
+    }
+
+    /// The moment type for a card: from the place file, else from the ledger (push-only moments).
+    func momentType(placeId: UUID, momentId: String) -> String? {
+        if let place = place(id: placeId), let m = file(for: place)?.moments.first(where: { $0.id == momentId }) {
+            return m.type
+        }
+        return moments.ledger.records.first { $0.placeId == placeId.uuidString && $0.momentId == momentId }?.type
+    }
+
+    func cardModel(for ref: CardRef, now: Date) -> SkyCardModel? {
+        guard let place = place(id: ref.placeId), let type = momentType(placeId: ref.placeId, momentId: ref.momentId) else {
+            return nil
+        }
+        return SkyCardModel.make(type: type, place: place, file: file(for: place), now: now, unit: temperatureUnit)
+    }
+
+    /// Lines for moments that did not notify, newest first (REQ-MOM-003).
+    func quietMoments(for place: Place, now: Date) -> [QuietMoment] {
+        moments.suppressed(placeId: place.id, now: now).reversed().compactMap { record in
+            let candidate = MomentCandidate(placeId: record.placeId, cityId: record.cityId, momentId: record.momentId,
+                                            type: record.type, severity: record.severity, at: record.at)
+            guard let text = MomentCenter.text(for: candidate, place: place, file: file(for: place)) else { return nil }
+            return QuietMoment(momentId: record.momentId, line: text.title,
+                               time: Formatting.clock(record.at, place.city.timeZone))
+        }
     }
 
     /// Waits for the background work started by the last place change.
@@ -198,4 +230,17 @@ final class AppModel {
 struct PendingNavigation: Equatable {
     var placeId: UUID
     var momentId: String?
+}
+
+struct CardRef: Identifiable, Equatable {
+    var placeId: UUID
+    var momentId: String
+    var id: String { "\(placeId.uuidString).\(momentId)" }
+}
+
+struct QuietMoment: Identifiable, Equatable {
+    var momentId: String
+    var line: String
+    var time: String
+    var id: String { momentId }
 }

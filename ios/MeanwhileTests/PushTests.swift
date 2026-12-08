@@ -107,3 +107,30 @@ final class FixtureHTTP: HTTPClient {
         return HTTPResponse(status: 200, body: body)
     }
 }
+
+@MainActor
+final class QuietMomentTests: XCTestCase {
+    func testSuppressedMomentShowsInTheirDayWithoutANotification() async throws {
+        let defaults = UserDefaults(suiteName: "test.\(UUID().uuidString)")!
+        let center = InMemoryNotificationCenter(status: .authorized)
+        let store = PlaceStore(container: try PlaceStore.makeContainer(inMemory: true))
+        let cache = PlaceFileCache(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        let model = AppModel(store: store, settings: AppSettings(defaults: defaults), cache: cache, http: nil,
+                             push: RecordingPushTransport(), notificationCenter: center)
+        model.isPremium = false
+        let lena = try model.addPlace(name: "Lena", city: PlaceCity(id: "3094802", name: "Kraków", admin1: nil, country: "PL",
+                                                                    lat: 50.06, lon: 19.94, tz: "Europe/Warsaw"))
+        await model.settle()
+        for (id, type) in [("snow-1", "first_snow"), ("storm-2", "storm")] {
+            _ = await model.handlePush(userInfo: ["v": "1", "city_id": "3094802", "moment_id": id, "type": type,
+                                                  "severity": "normal"])
+        }
+        XCTAssertEqual(center.added.filter { $0.id.hasPrefix("moment.") }.count, 1, "72 h limit")
+        let quiet = model.quietMoments(for: lena, now: Date())
+        XCTAssertEqual(quiet.map(\.momentId), ["storm-2"])
+        XCTAssertEqual(quiet.first?.line, "Storm in Kraków")
+        model.open(placeId: lena.id, momentId: "storm-2")
+        XCTAssertEqual(model.presentedCard, CardRef(placeId: lena.id, momentId: "storm-2"))
+        XCTAssertNotNil(model.cardModel(for: model.presentedCard!, now: Date()))
+    }
+}

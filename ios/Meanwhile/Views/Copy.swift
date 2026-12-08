@@ -55,5 +55,18 @@ enum Copy {
         static let reminderSoon = "remind.in_3_days"
         /// "Today it is {day} where {name} is."
         static let reminderToday = "remind.today"
+        /// Sky card (REQ-MOM-005, UI example 4): "A moment", "Not now", "Your line",
+        /// "Send with your messenger", the note under it, "A sky from Meanwhile", the default line
+        /// "Thinking of you." and the big card title per type ("First snow").
+        static let cardEyebrow = "card.eyebrow"
+        static let cardNotNow = "card.not_now"
+        static let cardLineLabel = "card.line_label"
+        static let cardSend = "card.send"
+        static let cardSendNote = "card.send_note"
+        static let cardSignature = "card.signature"
+        static let cardDefaultLine = "card.default_line"
+        static func cardTitle(_ type: String) -> String { "card.title.\(type)" }
+        /// "Quiet moments" (Their day: moments shown without a notification).
+        static let quietMoments = "theirday.quiet_moments"
     }
 }
