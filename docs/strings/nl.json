@@ -146,6 +146,37 @@
 
   "main.locked": "Ontgrendel met Premium",
 
+  "awake.body": "{name} is nu wakker. Goed moment om te bellen.",
+
+  "set.awake_reminder": "Herinner me als {name} wakker wordt",
+  "set.notify.offset_change": "Tijdsverschil verandert",
+
+  "offset.change": "Vanaf {day} loopt {name} {new} in plaats van {old}.",
+  "offset.ahead": "{hours} uur voor",
+  "offset.behind": "{hours} uur achter",
+  "offset.same": "gelijk met jou",
+  "offset.notice_title": "Tijdsverschil verandert",
+
+  "siri.time_at": "Het is {time} bij {name}.",
+  "siri.time_at_weather": "Het is {time} bij {name}. {summary}, {temp}.",
+  "siri.call.good": "Ja, het is een goed moment om {name} te bellen. Het is daar {time}.",
+  "siri.call.early": "Het is nog vroeg bij {name}: {time}.",
+  "siri.call.late": "Het is laat bij {name}: {time}.",
+  "siri.call.home_asleep": "{name} is wakker, maar het valt buiten je eigen wakkere uren.",
+  "siri.show_sky": "Hier is de lucht bij {name}.",
+  "siri.title.time_at": "Tijd bij iemand",
+  "siri.title.call": "Goed moment om te bellen?",
+  "siri.title.show_sky": "Toon hun lucht",
+
+  "control.title": "Hun lucht",
+
+  "shortcut.time_at": "Hoe laat is het bij {place} in {app}",
+  "shortcut.time_at_short": "Tijd bij {place} in {app}",
+  "shortcut.call": "Is het een goed moment om {place} te bellen in {app}",
+  "shortcut.call_short": "Kan ik {place} bellen in {app}",
+  "shortcut.show_sky": "Toon de lucht bij {place} in {app}",
+  "shortcut.show_sky_alt": "Laat de lucht bij {place} zien in {app}",
+
   "web.brand": "Meanwhile",
   "web.lang.switch": "English",
 

@@ -37,7 +37,8 @@ describe("formatLocalTime", () => {
   it("shows 24-hour time in the city's own time zone", () => {
     expect(formatLocalTime(NOW, "Asia/Manila", "en")).toBe("23:30");
     expect(formatLocalTime(NOW, "Europe/Amsterdam", "nl")).toBe("16:30");
-    expect(formatLocalTime(new Date("2026-11-29T00:05:00Z"), "America/Vancouver", "en")).toBe("16:05");
+    // Los Angeles, not Vancouver: British Columbia moved to permanent UTC-7 in newer tz data.
+    expect(formatLocalTime(new Date("2026-11-29T00:05:00Z"), "America/Los_Angeles", "en")).toBe("16:05");
   });
 });
 

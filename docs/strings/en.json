@@ -146,6 +146,37 @@
 
   "main.locked": "Unlock with Premium",
 
+  "awake.body": "{name} is awake now. Good time to call.",
+
+  "set.awake_reminder": "Remind me when {name} wakes up",
+  "set.notify.offset_change": "Time difference changes",
+
+  "offset.change": "From {day}, {name} is {new} instead of {old}.",
+  "offset.ahead": "{hours} h ahead",
+  "offset.behind": "{hours} h behind",
+  "offset.same": "on your time",
+  "offset.notice_title": "Time difference changes",
+
+  "siri.time_at": "It is {time} where {name} is.",
+  "siri.time_at_weather": "It is {time} where {name} is. {summary}, {temp}.",
+  "siri.call.good": "Yes, it is a good time to call {name}. It is {time} there.",
+  "siri.call.early": "It is still early where {name} is: {time}.",
+  "siri.call.late": "It is late where {name} is: {time}.",
+  "siri.call.home_asleep": "{name} is awake, but it is outside your own waking hours.",
+  "siri.show_sky": "Here is the sky where {name} is.",
+  "siri.title.time_at": "Time at a place",
+  "siri.title.call": "Good time to call?",
+  "siri.title.show_sky": "Show their sky",
+
+  "control.title": "Their sky",
+
+  "shortcut.time_at": "What time is it at {place} in {app}",
+  "shortcut.time_at_short": "Time at {place} in {app}",
+  "shortcut.call": "Is it a good time to call {place} in {app}",
+  "shortcut.call_short": "Can I call {place} in {app}",
+  "shortcut.show_sky": "Show {place}'s sky in {app}",
+  "shortcut.show_sky_alt": "Show the sky at {place} in {app}",
+
   "web.brand": "Meanwhile",
   "web.lang.switch": "Nederlands",
 
