@@ -1,0 +1,12 @@
+import Foundation
+
+/// Deployment configuration. The data host and site are not decided yet (OQ-01), so the values are
+/// placeholders on the reserved .invalid TLD, as in web/src/lib/config.ts. Change them here only.
+enum AppConfig {
+    /// Place files live at `<dataBaseURL>/v1/places/<city_id>.json`.
+    static let dataBaseURL = URL(string: "https://data.example.invalid")!
+    static let privacyPolicyURL = URL(string: "https://meanwhile.example.invalid/privacy")!
+
+    /// No requests are made while the data host is a placeholder: every screen renders from cache.
+    static var networkEnabled: Bool { !(dataBaseURL.host ?? "").hasSuffix(".invalid") }
+}

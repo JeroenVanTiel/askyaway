@@ -1,11 +1,26 @@
 import SwiftUI
 import MeanwhileKit
 
-/// App shell root (S15). S09 replaces the body with onboarding and the main screen.
+/// Onboarding until the first place exists (REQ-ONB-001), then the widget prompt once
+/// (REQ-ONB-002), then the main screen. Renders from the cache first and refreshes in the
+/// background (REQ-SKY-004).
 struct RootView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some View {
-        Text(verbatim: "Meanwhile")
-            .font(.largeTitle.bold())
-            .accessibilityIdentifier("root.title")
+        Group {
+            if model.places.isEmpty {
+                OnboardingScreen()
+            } else if model.showWidgetPrompt {
+                WidgetPromptScreen()
+            } else {
+                MainScreen()
+            }
+        }
+        .task { await model.refresh(trigger: .scheduled) }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await model.refresh(trigger: .foreground) } }
+        }
     }
 }

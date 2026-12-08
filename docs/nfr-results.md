@@ -45,6 +45,24 @@ Host reference only (not the target device), 2026-12-07, Mac (Apple silicon), `s
 and 68 ms. The iOS 27.2 simulator in Debug measured a 72 ms median for 8 queries. Debug builds are
 not representative.
 
+## NFR-001 Cold start (T067)
+
+Target: the main screen with cached data visible in under 1.0 s on an iPhone 12 (cold launch).
+
+| Date | Device | Build | Places cached | Samples | Median | Worst | Result |
+|------|--------|-------|---------------|---------|--------|-------|--------|
+|      | iPhone 12 | Release |           |         |        |       |        |
+
+Status: **not measured** (T067, S09). Needs a physical iPhone 12 and an Apple developer account to
+install a Release build. How to measure: add one to three places (or launch a Debug build once with
+`-seedFixtures` to fill the cache, then install Release over it), force-quit, then profile with
+Instruments "App Launch" and read the time to the first frame of the main screen; repeat 5 times.
+
+What the app does to meet it: the place store and the place-file cache are read synchronously
+from the app group at launch (`AppModel.reload`), the panels render from that cache, the city
+index is only loaded by onboarding and the home-city picker, and the network refresh runs after
+the first frame (`RootView.task`).
+
 ## REQ-SKY-003 Widget memory and reload budget (T072)
 
 Targets: widget memory below the WidgetKit limit (about 30 MB) for all four families
