@@ -54,21 +54,16 @@ final class TheirDayTests: XCTestCase {
         let span = try XCTUnwrap(m.callWindowSpan)
         XCTAssertEqual(span.lowerBound, (14 * 60 + 20) / 1440.0, accuracy: 1e-6)
         XCTAssertEqual(span.upperBound, (23 * 60 + 20) / 1440.0, accuracy: 1e-6)
-        if let sentence = Copy.optional(Copy.Pending.callWindow, ["day": "x", "range": "y"]) {
-            XCTAssertFalse(sentence.isEmpty)
-        } else {
-            guard case .titled(let title, let detail) = m.callLine else { return XCTFail("\(m.callLine)") }
-            XCTAssertEqual(title, "Good time to call")
-            XCTAssertTrue(detail.hasSuffix("07:00\u{2013}16:00"), detail)
-            XCTAssertEqual(detail, "Tomorrow 07:00\u{2013}16:00")
-        }
+        // UI example 3: "Good time to call: tomorrow 07:00–16:00".
+        XCTAssertEqual(m.callLine, .sentence("Good time to call: tomorrow 07:00\u{2013}16:00"))
     }
 
-    func testNoOverlapRendersNothingUntilTheCatalogueHasTheKeys() throws {
+    func testNoOverlapSaysSo() throws {
         // 07:00–08:00 Cebu is 00:00–01:00 Amsterdam, when home is asleep: never an overlap.
         let m = try Self.model(placeHours: WakingHours(start: 7 * 60, end: 8 * 60))
         XCTAssertNil(m.callWindowSpan)
-        if Copy.optional(Copy.Pending.noOverlap) == nil { XCTAssertEqual(m.callLine, .none) }
+        guard case .sentence(let text) = m.callLine else { return XCTFail("\(m.callLine)") }
+        XCTAssertTrue(text.hasPrefix("No shared waking hours today"), text)
     }
 
     func testFourTilesAtSixHourSteps() throws {

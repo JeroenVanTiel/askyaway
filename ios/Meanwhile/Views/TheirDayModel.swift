@@ -84,7 +84,7 @@ struct TheirDayModel {
         let sunrise = band.firstSunrise.map { Formatting.clock($0, tz) }
         let sunset = band.firstSunset.map { Formatting.clock($0, tz) }
         let theirCaption = (sunrise != nil && sunset != nil)
-            ? Copy.optional(Copy.Pending.theirTime, ["sunrise": sunrise!, "sunset": sunset!]) : nil
+            ? Copy.optional(Copy.Keys.theirTime, ["sunrise": sunrise!, "sunset": sunset!]) : nil
 
         // Call window (REQ-DAY-002), shown in home time.
         let window = CallWindow.compute(now: now, home: homeTimeZone, homeHours: homeHours, place: tz, placeHours: placeHours)
@@ -95,15 +95,15 @@ struct TheirDayModel {
             span = band.fraction(w.start)...band.fraction(w.end)
             let day = Formatting.relativeDay(w.start, now: now, homeTimeZone, locale: locale)
             let range = Formatting.range(w, homeTimeZone)
-            if let sentence = Copy.optional(Copy.Pending.callWindow, ["day": day, "range": range]) {
+            if let sentence = Copy.optional(Copy.Keys.callWindow, ["day": day, "range": range]) {
                 callLine = .sentence(sentence)
             } else {
                 callLine = .titled(title: Copy.text("badge.good_time"), detail: "\(day) \(range)")
             }
         case .noOverlap(let next):
-            let none = Copy.optional(Copy.Pending.noOverlap)
+            let none = Copy.optional(Copy.Keys.noOverlap)
             let nextText = next.flatMap { n in
-                Copy.optional(Copy.Pending.nextOverlap, ["day": Formatting.relativeDay(n.start, now: now, homeTimeZone, locale: locale),
+                Copy.optional(Copy.Keys.nextOverlap, ["day": Formatting.relativeDay(n.start, now: now, homeTimeZone, locale: locale),
                                                          "range": Formatting.range(n, homeTimeZone)])
             }
             let parts = [none, nextText].compactMap { $0 }
@@ -125,14 +125,14 @@ struct TheirDayModel {
         let rows = ComingUp.next(file?.days ?? [], now: now, timeZone: tz).map { day in
             DayRow(date: day.date, dayLabel: Formatting.shortDay(day.date, locale: locale),
                    name: Copy.optional(day.nameKey) ?? day.nameLocal ?? day.nameEn ?? "",
-                   kind: Copy.optional(day.kind == "public_holiday" ? Copy.Pending.kindPublicHoliday : Copy.Pending.kindImportantDay))
+                   kind: Copy.optional(day.kind == "public_holiday" ? Copy.Keys.kindPublicHoliday : Copy.Keys.kindImportantDay))
         }
 
         return TheirDayModel(
             name: name, cityLine: Formatting.cityAndCountry(city, locale: locale), time: panel.time, bottomLine: bottom,
             sky: panel.sky, headerAccessibilityLabel: panel.accessibilityLabel,
             band: band, ticks: ticks, sunrise: sunrise, sunset: sunset, theirTimeCaption: theirCaption,
-            yourTimeCaption: Copy.optional(Copy.Pending.yourTime), callWindowSpan: span, callLine: callLine,
+            yourTimeCaption: Copy.optional(Copy.Keys.yourTime), callWindowSpan: span, callLine: callLine,
             tiles: tiles, comingUpTitle: Copy.text("day.coming_up"), comingUp: rows)
     }
 

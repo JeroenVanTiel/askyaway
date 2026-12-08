@@ -34,7 +34,7 @@ struct SettingsScreen: View {
                 }
 
                 Section {
-                    WakingWindowRow(title: Copy.optional(Copy.Pending.defaultWakingWindow),
+                    WakingWindowRow(title: Copy.optional(Copy.Keys.defaultWakingWindow),
                                     window: Binding(get: { model.defaultWakingWindow },
                                                     set: { model.defaultWakingWindow = $0 }))
                         .accessibilityIdentifier("set.waking.default")
@@ -116,14 +116,14 @@ struct WakingWindowRow: View {
     }
 }
 
-/// One toggle per moment type. Labels need catalogue keys `set.notify.<type>` (S09 blocker); a type
+/// One toggle per moment type, labelled by `set.notify.<type>`; a type
 /// without a label is not shown, and the section is hidden until at least one exists.
 struct NotificationTogglesSection: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         let labelled = NotificationPreferences.types.compactMap { type in
-            Copy.optional(Copy.Pending.notifyToggle(type)).map { (type, $0) }
+            Copy.optional(Copy.Keys.notifyToggle(type)).map { (type, $0) }
         }
         if !labelled.isEmpty {
             Section {
@@ -177,7 +177,7 @@ struct AboutScreen: View {
 
     var body: some View {
         List {
-            if let body = Copy.optional(Copy.Pending.aboutBody) {
+            if let body = Copy.optional(Copy.Keys.aboutBody) {
                 Section { Text(verbatim: body) }
             }
             Section {

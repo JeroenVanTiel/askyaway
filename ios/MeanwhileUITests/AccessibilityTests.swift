@@ -48,6 +48,8 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(settings.label, "Settings")
         settings.tap()
         let about = app.buttons["set.about"]
+        // About sits below the notification toggles; scroll until it is on screen.
+        for _ in 0..<6 where !(about.exists && about.isHittable) { app.swipeUp() }
         XCTAssertTrue(about.waitForExistence(timeout: 5))
         about.tap()
         for name in ["Open-Meteo", "MET Norway", "GeoNames", "Nager.Date"] {

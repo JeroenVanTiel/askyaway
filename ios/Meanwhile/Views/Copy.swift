@@ -1,9 +1,8 @@
 import Foundation
 import MeanwhileKit
 
-/// All copy goes through docs/strings (NFR-007). Keys the screens need but the locked catalogue
-/// does not have yet are listed in `Copy.Pending`; they render nothing until the catalogue gains
-/// them (recorded as an S09 blocker), then light up with no code change.
+/// All copy goes through docs/strings (NFR-007). `Copy.optional` renders nothing for a key an older
+/// catalogue lacks, so a screen never shows a raw key.
 enum Copy {
     static func text(_ key: String, _ args: [String: String] = [:]) -> String {
         L10n.string(key, args)
@@ -14,8 +13,8 @@ enum Copy {
         L10n.has(key) ? L10n.string(key, args) : nil
     }
 
-    /// Proposed keys, not in docs/strings yet (S09 blocker). Placeholders as documented.
-    enum Pending {
+    /// Keys used by the S09 screens (added to docs/strings 2026-12-07). Placeholders as documented.
+    enum Keys {
         /// "Updated {hours} h ago" (REQ-SKY-004). Same key S10 proposed for the widget.
         static let staleLabel = "sky.updated_ago"
         /// "{time} where you are" (main screen header).

@@ -105,7 +105,7 @@ final class SkyPanelTests: XCTestCase {
         XCTAssertFalse(make(11.9).isStale)
         XCTAssertTrue(make(12.5).isStale)
         // The label's key is not in docs/strings yet (S09 blocker): nothing is rendered until it is.
-        XCTAssertEqual(make(12.5).staleLabel, Copy.optional(Copy.Pending.staleLabel, ["hours": "12"]))
+        XCTAssertEqual(make(12.5).staleLabel, Copy.optional(Copy.Keys.staleLabel, ["hours": "12"]))
         XCTAssertNil(make(11.9).staleLabel)
     }
 

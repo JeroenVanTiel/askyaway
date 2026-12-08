@@ -96,7 +96,7 @@ struct MainHeader: View {
     }
 
     @ViewBuilder private var whereYouAre: some View {
-        if let text = Copy.optional(Copy.Pending.whereYouAre, ["time": Formatting.clock(now, homeTimeZone)]) {
+        if let text = Copy.optional(Copy.Keys.whereYouAre, ["time": Formatting.clock(now, homeTimeZone)]) {
             Text(verbatim: text).monospacedDigit()
         }
     }
@@ -108,7 +108,7 @@ struct AddSomeoneButton: View {
     var action: () -> Void
 
     var body: some View {
-        let label = Copy.optional(Copy.Pending.addSomeone)
+        let label = Copy.optional(Copy.Keys.addSomeone)
         Button(action: action) {
             HStack(spacing: 12) {
                 Image(systemName: "plus")

@@ -60,6 +60,8 @@ enum Formatting {
         formatter.dateStyle = .medium
         formatter.timeStyle = .none
         formatter.doesRelativeDateFormatting = true
+        // Used inside sentences ("Good time to call: tomorrow 07:00–16:00"), so no capital.
+        formatter.formattingContext = .middleOfSentence
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = tz
         // DateFormatter compares with the real clock; shift the date by the injected clock's offset.

@@ -43,7 +43,7 @@ struct TheirDayContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
             TheirDayHeader(day: day, animated: animated)
-            if let title = Copy.optional(Copy.Pending.next24Hours) {
+            if let title = Copy.optional(Copy.Keys.next24Hours) {
                 Text(verbatim: title).font(.title2.bold()).foregroundStyle(Theme.ink)
                     .accessibilityAddTraits(.isHeader)
             }
@@ -121,6 +121,7 @@ struct DaylightCard: View {
             sunLine
             if let caption = day.theirTimeCaption {
                 Text(verbatim: caption).font(.subheadline).foregroundStyle(Theme.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             CallWindowBar(span: day.callWindowSpan)
                 .frame(height: 36)
@@ -128,6 +129,7 @@ struct DaylightCard: View {
             TickLabels(ticks: day.ticks, label: \.homeLabel)
             if let caption = day.yourTimeCaption {
                 Text(verbatim: caption).font(.subheadline).foregroundStyle(Theme.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             callLine
         }
@@ -162,6 +164,7 @@ struct DaylightCard: View {
         switch day.callLine {
         case .sentence(let text):
             Text(verbatim: text).font(.headline).foregroundStyle(Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("theirday.callwindow")
         case .titled(let title, let detail):
             VStack(alignment: .leading, spacing: 2) {

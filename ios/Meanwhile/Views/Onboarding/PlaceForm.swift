@@ -60,7 +60,7 @@ struct PlaceForm: View {
                 .focused($focus, equals: .name)
                 .modifier(FieldStyle(focused: focus == .name))
                 .accessibilityIdentifier("onb.name")
-            if let hint = Copy.optional(Copy.Pending.nameHint) {
+            if let hint = Copy.optional(Copy.Keys.nameHint) {
                 Text(verbatim: hint).font(.subheadline).foregroundStyle(Theme.inkSecondary)
             }
         }
@@ -97,7 +97,7 @@ struct PlaceForm: View {
             .buttonStyle(PrimaryButtonStyle())
             .disabled(!canSubmit)
             .accessibilityIdentifier("onb.cta")
-            if let note = Copy.optional(Copy.Pending.privacyNote) {
+            if let note = Copy.optional(Copy.Keys.privacyNote) {
                 Text(verbatim: note)
                     .font(.subheadline)
                     .foregroundStyle(Theme.inkSecondary)
@@ -133,7 +133,7 @@ struct CityResultsList: View {
     private func row(_ city: CityResult) -> some View {
         let tz = TimeZone(identifier: city.tz) ?? .gmt
         let time = Formatting.clock(now, tz)
-        let timeText = Copy.optional(Copy.Pending.resultNow, ["time": time]) ?? time
+        let timeText = Copy.optional(Copy.Keys.resultNow, ["time": time]) ?? time
         let region = Formatting.regionAndCountry(admin1: city.admin1, country: city.country)
         return HStack(alignment: .firstTextBaseline, spacing: 12) {
             (highlighted(city.name) + Text(verbatim: " ") + Text(verbatim: region).foregroundColor(Theme.inkSecondary))

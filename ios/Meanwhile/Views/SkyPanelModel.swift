@@ -41,7 +41,7 @@ struct SkyPanelModel: Identifiable, Equatable {
         let summary = summaryKey.flatMap { Copy.optional($0) } ?? ""
         let stale = generatedAt.map { policy.isStale(generatedAt: $0, now: now) } ?? false
         let staleLabel = stale ? generatedAt.flatMap { generated in
-            Copy.optional(Copy.Pending.staleLabel, ["hours": String(Int(now.timeIntervalSince(generated) / 3600))])
+            Copy.optional(Copy.Keys.staleLabel, ["hours": String(Int(now.timeIntervalSince(generated) / 3600))])
         } : nil
         let spoken = [name, city.name, time,
                       tempC.map { Formatting.spokenTemperature(celsius: $0, unit: unit, locale: locale) },
