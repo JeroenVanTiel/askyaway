@@ -68,5 +68,13 @@ enum Copy {
         static func cardTitle(_ type: String) -> String { "card.title.\(type)" }
         /// "Quiet moments" (Their day: moments shown without a notification).
         static let quietMoments = "theirday.quiet_moments"
+        /// Paywall price lines: "{price} per year", "{price} per month", "{price} once".
+        static let payPerYear = "pay.per_year"
+        static let payPerMonth = "pay.per_month"
+        static let payOnce = "pay.once"
+        /// Renewal terms under the options (REQ-PAY-001).
+        static let payTerms = "pay.terms"
+        /// "Unlock with Premium" on a locked place after a downgrade (REQ-PLC-003).
+        static let placeLocked = "main.locked"
     }
 }

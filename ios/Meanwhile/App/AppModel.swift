@@ -67,6 +67,19 @@ final class AppModel {
 
     func place(id: UUID) -> Place? { places.first { $0.id == id } }
 
+    // MARK: Tier (REQ-PLC-003)
+
+    /// Free allows one place; premium is unlimited.
+    var canAddPlace: Bool { isPremium || places.isEmpty }
+
+    /// The place that stays live on free: the first one created (not the first in the list).
+    var firstCreatedPlaceID: UUID? { places.min { $0.createdAt < $1.createdAt }?.id }
+
+    /// On free, every place but the first-created shows a lock state; nothing is deleted.
+    func isLocked(_ place: Place) -> Bool {
+        !isPremium && place.id != firstCreatedPlaceID
+    }
+
     func file(for place: Place) -> PlaceFile? { files[place.cityId] }
 
     /// Places from the store and their place files from the cache (synchronous, cheap).
@@ -179,6 +192,7 @@ final class AppModel {
 
     @discardableResult
     func addPlace(name: String, city: PlaceCity) throws -> Place {
+        guard canAddPlace else { throw PlaceLimit.premiumRequired }
         let isFirst = places.isEmpty
         let place = try store.add(name: name.trimmingCharacters(in: .whitespacesAndNewlines), city: city)
         reload()
@@ -243,4 +257,9 @@ struct QuietMoment: Identifiable, Equatable {
     var line: String
     var time: String
     var id: String { momentId }
+}
+
+/// Adding a place needs premium (REQ-PLC-003): the caller shows the paywall.
+enum PlaceLimit: Error, Equatable {
+    case premiumRequired
 }

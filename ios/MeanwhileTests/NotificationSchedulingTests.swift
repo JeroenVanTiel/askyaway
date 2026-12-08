@@ -20,6 +20,7 @@ final class NotificationSchedulingTests: XCTestCase {
         model = AppModel(store: store, settings: AppSettings(defaults: defaults), cache: cache, http: nil,
                          push: RecordingPushTransport(), notificationCenter: center)
         model.clock = { [iso] in iso.date(from: "2026-11-29T15:00:00Z")! }
+        model.isPremium = true
         model.homeCity = PlaceCity(id: "2759794", name: "Amsterdam", admin1: "North Holland", country: "NL",
                                    lat: 52.37403, lon: 4.88969, tz: "Europe/Amsterdam")
     }

@@ -5,6 +5,7 @@ import MeanwhileKit
 /// Launch arguments for previews, UI tests and performance runs. Compiled into Debug and the
 /// Performance configuration (PERF_SEED) only, never into Release.
 ///   -resetStore    start as a fresh install: no places, no settings, empty place-file cache
+///   -premium / -free  force the tier (seeding implies premium unless -free)
 ///   -systemNotifications  use the system notification center with -seedFixtures
 ///   -seedFixtures  seed fixtures/place-files into the cache (re-dated to today) and three places.
 ///                  The fixtures come from the launch environment (`FixtureFiles.environmentKey`)
@@ -13,6 +14,11 @@ enum DebugLaunch {
     static var arguments: [String] { ProcessInfo.processInfo.arguments }
     static var resetStore: Bool { arguments.contains("-resetStore") }
     static var seedFixtures: Bool { arguments.contains("-seedFixtures") }
+    /// Premium without a purchase: `-premium`, and by default with -seedFixtures (three places);
+    /// `-free` keeps the free tier for lock-state checks.
+    static var premium: Bool {
+        !arguments.contains("-free") && (arguments.contains("-premium") || seedFixtures)
+    }
     /// Use the real notification center even when seeding (permission UI tests).
     static var systemNotifications: Bool { arguments.contains("-systemNotifications") }
 

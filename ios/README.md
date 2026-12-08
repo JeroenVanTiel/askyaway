@@ -33,8 +33,20 @@ Device measurements (T067 cold start, T102 city search, T072 widget memory) run 
 `MeanwhilePerformance` scheme; it uses the optimised Performance configuration. See "Running the
 device measurements" in `docs/nfr-results.md`. The main `Meanwhile` scheme skips them.
 
+## Purchases (StoreKit)
+
+`Meanwhile/Meanwhile.storekit` holds the three products from spec §6.5 (EUR, storefront NLD):
+`meanwhile.premium.yearly` 19.99, `meanwhile.premium.monthly` 2.99 and `meanwhile.premium.lifetime`
+49.99. The Meanwhile scheme's Run action uses it, so purchases work in the simulator without App
+Store Connect; `StoreTests` load it with `SKTestSession`. The products must also be created in App
+Store Connect with the same ids before TestFlight (owner step). Verification is on device
+(`Transaction` verification); there is no server.
+
 ## Debug launch arguments (Debug and Performance builds, compiled out of Release)
 
+- `-premium` / `-free` force the tier. `-seedFixtures` implies premium (three places) unless `-free`.
+- `-systemNotifications` uses the real notification center together with `-seedFixtures`.
+- `-deliverTestMoment` delivers a synthetic severe moment for the first place a second after launch.
 - `-resetStore` starts as a fresh install (empty place store and settings).
 - `-seedFixtures` seeds three places from `fixtures/place-files/` into the store and cache. It reads
   the repo path, or the JSON in the environment variables `MW_SEED_cebu`, `MW_SEED_krakow` and

@@ -43,34 +43,43 @@ final class StoreTests: XCTestCase {
         XCTAssertFalse(AppGroupTierProvider(defaults: defaults).isPremium)
     }
 
+    /// Purchases are simulated with the test session (`Product.purchase()` needs the app's UI scene,
+    /// which a unit test does not have); the store then verifies the resulting transaction.
+    private func buy(_ id: String) async throws {
+        try await session.buyProduct(identifier: id)
+        await store.refreshEntitlements()
+    }
+
     func testYearlyPurchaseUnlocksPremiumAndSharesItWithTheWidget() async throws {
-        let yearly = try XCTUnwrap(store.products.first)
-        let purchased = try await store.purchase(yearly)
-        XCTAssertTrue(purchased)
+        try await buy("meanwhile.premium.yearly")
         XCTAssertTrue(store.isPremium)
         XCTAssertTrue(AppGroupTierProvider(defaults: defaults).isPremium)
     }
 
     func testLifetimePurchaseUnlocksPremium() async throws {
-        let lifetime = try XCTUnwrap(store.products.last)
-        _ = try await store.purchase(lifetime)
+        try await buy("meanwhile.premium.lifetime")
         XCTAssertTrue(store.isPremium)
     }
 
     func testExpiryDowngradesToFree() async throws {
-        _ = try await store.purchase(store.products[1])
+        try await buy("meanwhile.premium.monthly")
         XCTAssertTrue(store.isPremium)
         try session.expireSubscription(productIdentifier: "meanwhile.premium.monthly")
-        await store.refreshEntitlements()
+        for _ in 0..<50 where store.isPremium { // the expiry reaches currentEntitlements shortly after
+            try await Task.sleep(for: .milliseconds(100))
+            await store.refreshEntitlements()
+        }
         XCTAssertFalse(store.isPremium)
         XCTAssertFalse(AppGroupTierProvider(defaults: defaults).isPremium)
     }
 
     func testRestoreFindsAPurchaseMadeElsewhere() async throws {
         try await session.buyProduct(identifier: "meanwhile.premium.lifetime")
-        let fresh = Store(defaults: defaults)
+        var synced = false
+        let fresh = Store(defaults: defaults, sync: { synced = true })
         XCTAssertFalse(fresh.isPremium)
         await fresh.restore()
+        XCTAssertTrue(synced, "restore asks the App Store to sync")
         XCTAssertTrue(fresh.isPremium)
     }
 
@@ -80,7 +89,7 @@ final class StoreTests: XCTestCase {
                              cache: PlaceFileCache(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)),
                              http: nil)
         store.onTierChange = { model.isPremium = $0 }
-        _ = try await store.purchase(store.products[0])
+        try await buy("meanwhile.premium.yearly")
         XCTAssertTrue(model.isPremium)
     }
 }
@@ -136,6 +145,7 @@ final class PlaceLimitTests: XCTestCase {
 }
 
 /// Keeps an in-memory SwiftData container alive for the test's lifetime.
+@MainActor
 final class ModelContainerHolder {
     let container: ModelContainer
     init() throws { container = try PlaceStore.makeContainer(inMemory: true) }

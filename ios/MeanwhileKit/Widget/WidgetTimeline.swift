@@ -180,7 +180,7 @@ public struct WidgetTimelineSource {
     public var tier: TierProvider
     public var clock: () -> Date
 
-    public init(cache: PlaceFileCache = AppGroup.placeFileCache(), tier: TierProvider = StubTierProvider(),
+    public init(cache: PlaceFileCache = AppGroup.placeFileCache(), tier: TierProvider = AppGroupTierProvider(),
                 clock: @escaping () -> Date = Date.init) {
         self.cache = cache
         self.tier = tier
