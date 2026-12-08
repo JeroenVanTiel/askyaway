@@ -30,6 +30,7 @@ final class StoreTests: XCTestCase {
     func testThreeProductsAtTheSpecPricesYearlyFirst() {
         XCTAssertEqual(store.products.map(\.id),
                        ["meanwhile.premium.yearly", "meanwhile.premium.monthly", "meanwhile.premium.lifetime"])
+        guard store.products.count == 3 else { return } // already failed above; don't crash on [1]
         XCTAssertEqual(store.products.map(\.price), [Decimal(string: "19.99")!, Decimal(string: "2.99")!, Decimal(string: "49.99")!])
         XCTAssertEqual(store.products.map(\.type), [.autoRenewable, .autoRenewable, .nonConsumable])
         XCTAssertEqual(store.products[0].subscription?.subscriptionPeriod.unit, .year)
