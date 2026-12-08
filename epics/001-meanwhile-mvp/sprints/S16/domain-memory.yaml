@@ -1,0 +1,38 @@
+version: "1.0"
+created: 2026-12-08T21:00:00Z
+last_updated: 2026-12-08T21:00:00Z
+goal:
+  original_prompt: "Sprint S16 ios-reach-and-reminders of epic 001-meanwhile-mvp"
+  expanded_description: "Awake reminders and time-difference change notices as local notifications, StandBy rendering for the home-screen widgets, App Intents for Siri/Shortcuts/Spotlight, an iOS 18 control, Family Sharing in StoreKit, and a locale pipeline with RTL pseudo-localised snapshots."
+  success_criteria:
+    - "swift test in ios/MeanwhileCore and xcodebuild test stay green (per-test timeouts on)"
+    - "Awake reminder: one per place per day at the call-window start, never in home sleeping hours, off by default, DST-safe"
+    - "Offset change: Their day line from 7 days before, one notice 2 days before at 09:00 home time; not counted against the moment quota"
+    - "Intents answer offline from the on-device store and cache, including a place without a cached file"
+    - "Control is iOS 18+ only; iOS 17 builds and runs unchanged"
+    - "A family-shared entitlement grants premium; revocation returns to free with the lock state"
+    - "Catalog generator and key check accept any docs/strings locale; ar RTL snapshots use pseudo-localised strings"
+  constraints:
+    - "Do not modify schemas/**, fixtures/**, assets/sky/*.json, docs/strings/*.json; propose new keys (en, nl) in the report, render them with Copy.optional, use {app} for the brand"
+    - "No developer portal or App Store Connect changes; Family Sharing switch is an owner task"
+    - "Awake reminders and offset notices are free tier"
+    - "No machine translations committed"
+features:
+  - {id: T103, name: "Awake reminder and offset-change notice scheduling tests", status: pending, test_file: ios/MeanwhileCore/Tests/MeanwhileCoreTests/LocalNoticeTests.swift, impl_file: null, priority: 1, dependencies: [], domain: ios}
+  - {id: T104, name: "Awake reminders and offset-change notices", status: pending, test_file: ios/MeanwhileCore/Tests/MeanwhileCoreTests/LocalNoticeTests.swift, impl_file: ios/MeanwhileCore/Sources/MeanwhileCore/Reminders, priority: 2, dependencies: [T103], domain: ios}
+  - {id: T105, name: "StandBy rendering for small and medium widgets", status: pending, test_file: ios/MeanwhileWidgetTests/WidgetSnapshotTests.swift, impl_file: ios/MeanwhileKit/Widget/Views, priority: 3, dependencies: [], domain: ios}
+  - {id: T106, name: "App Intent result tests", status: pending, test_file: ios/MeanwhileTests/PlaceIntentTests.swift, impl_file: null, priority: 4, dependencies: [], domain: ios}
+  - {id: T107, name: "Siri, Shortcuts and Spotlight intents", status: pending, test_file: ios/MeanwhileTests/PlaceIntentTests.swift, impl_file: ios/MeanwhileKit/Intents, priority: 5, dependencies: [T106], domain: ios}
+  - {id: T108, name: "Control Center and Lock Screen control", status: pending, test_file: ios/MeanwhileWidgetTests/WidgetPlacesTests.swift, impl_file: ios/MeanwhileWidget/Controls, priority: 6, dependencies: [T107], domain: ios}
+  - {id: T109, name: "Family Sharing entitlement", status: pending, test_file: ios/MeanwhileTests/StoreTests.swift, impl_file: ios/Meanwhile/Store, priority: 7, dependencies: [], domain: ios}
+  - {id: T110, name: "Locale pipeline for next_locales", status: pending, test_file: ios/MeanwhileTests/StringCatalogTests.swift, impl_file: tools/gen-xcstrings.swift, priority: 8, dependencies: [], domain: ios}
+log: []
+tried: {}
+current: {feature_id: T103, started_at: 2026-12-08T21:00:00Z, status: in_progress}
+tests: {total: 0, passing: 0, failing: 0, skipped: 0, last_run: null, command: null, coverage: null}
+metadata:
+  workflow_type: sprint
+  parent_epic: 001-meanwhile-mvp
+  sprint_id: S16
+  source: migrated_from_tasks
+  migration_date: 2026-12-08T21:00:00Z

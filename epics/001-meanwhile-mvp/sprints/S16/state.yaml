@@ -1,0 +1,16 @@
+sprint:
+  id: S16
+  name: ios-reach-and-reminders
+  status: in_progress   # in_progress | completed | failed | blocked
+  started_at: 2026-12-08T21:00:00Z
+  build_host: macOS 26.6.2, Xcode 27.2, iOS 27.2 simulator (iPhone 17)
+  branch: sprint/S16-ios-reach-and-reminders
+  worktree: worktrees/sprint/S16
+tasks:
+  total: 8
+  completed: 0
+  blocked: 0
+progress:
+  done: []
+  pending: [T103, T104, T105, T106, T107, T108, T109, T110]
+blocked_items: []
