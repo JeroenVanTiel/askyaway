@@ -29,7 +29,7 @@ struct SkyPanelModel: Identifiable, Equatable {
         let badge = CallWindow.badge(now: now, home: homeTimeZone, homeHours: homeHours,
                                      place: city.timeZone, placeHours: placeHours)
         return make(id: id, name: name, city: city, now: now, sky: sky, tempC: tempC,
-                    summaryKey: file?.now.summaryKey, generatedAt: file?.generatedAt, unit: unit, badge: badge,
+                    summaryKey: file.map { WeatherSummary.key(for: $0, at: now, sky: sky) }, generatedAt: file?.generatedAt, unit: unit, badge: badge,
                     policy: policy)
     }
 

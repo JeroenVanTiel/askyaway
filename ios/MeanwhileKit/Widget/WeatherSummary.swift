@@ -4,6 +4,21 @@ import Foundation
 /// pipeline/src/summary-key.ts. The place file only carries `now.summary_key`; the widget shows
 /// up to 24 hours ahead from the cache, so later frames derive the key from the nearest hour.
 public enum WeatherSummary {
+    /// `now.summary_key` describes the weather at `generated_at`; it is used within this window.
+    public static let nowWindow: TimeInterval = 30 * 60
+
+    /// The caption key for `date`, shared by the app and the widget so the caption always matches
+    /// the sky drawn for that moment: the file's own key near `generated_at`, otherwise derived from
+    /// the nearest hour's weather code and whether the sun is up.
+    public static func key(for file: PlaceFile, at date: Date, sky: SkyExpected? = nil) -> String {
+        guard abs(date.timeIntervalSince(file.generatedAt)) >= nowWindow,
+              let hour = PlaceSky.nearestHour(in: file, to: date),
+              let sky = sky ?? (try? PlaceSky.sky(for: file, at: date)) else {
+            return file.now.summaryKey
+        }
+        return key(wmoCode: hour.wmoCode, isDay: sky.sunAltitudeDeg > -0.833)
+    }
+
     private static let codes: [Int: (String, String)] = [
         0: ("clear", "none"), 1: ("clear", "none"), 2: ("partly_cloudy", "none"), 3: ("overcast", "none"),
         45: ("fog", "none"), 48: ("fog", "none"),
