@@ -153,6 +153,8 @@ struct DaylightCard: View {
             }
             .font(.subheadline)
             .foregroundStyle(Theme.inkSecondary)
+            .lineLimit(1)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
     }
 
@@ -192,6 +194,9 @@ struct TickLabels: View {
             }
         }
         .frame(height: 22)
+        // Four labels share one line: cap their size so they never collide (the times are also
+        // in the call-window line and the tiles, which do scale).
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .environment(\.layoutDirection, .leftToRight) // a time axis runs left to right in every locale
         .accessibilityHidden(true)
     }
@@ -255,6 +260,7 @@ struct ForecastTilesRow: View {
     var body: some View {
         let perRow = typeSize.isAccessibilitySize ? 2 : 4
         let rows = stride(from: 0, to: tiles.count, by: perRow).map { Array(tiles[$0..<min($0 + perRow, tiles.count)]) }
+        // Tiles are a time sequence like the bars: left to right in every locale.
         Grid(horizontalSpacing: 12, verticalSpacing: 12) {
             ForEach(rows, id: \.first?.id) { row in
                 GridRow {
@@ -264,6 +270,7 @@ struct ForecastTilesRow: View {
                 }
             }
         }
+        .environment(\.layoutDirection, .leftToRight)
     }
 
     private func cell(_ tile: TheirDayModel.Tile) -> some View {
@@ -296,6 +303,7 @@ struct SuppressedMomentsSlot: View {
 struct ComingUpList: View {
     var title: String
     var rows: [TheirDayModel.DayRow]
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -304,19 +312,24 @@ struct ComingUpList: View {
             VStack(spacing: 0) {
                 ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                     if index > 0 { Divider().overlay(Theme.hairline) }
-                    HStack(alignment: .center, spacing: 16) {
+                    let layout = typeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                        : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
+                    layout {
                         Text(verbatim: row.dayLabel)
                             .font(.body)
                             .foregroundStyle(Theme.inkSecondary)
-                            .frame(width: 96, alignment: .leading)
+                            .frame(width: typeSize.isAccessibilitySize ? nil : 96, alignment: .leading)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: row.name).font(.headline).foregroundStyle(Theme.ink)
+                                .fixedSize(horizontal: false, vertical: true)
                             if let kind = row.kind {
                                 Text(verbatim: kind).font(.subheadline).foregroundStyle(Theme.inkSecondary)
                             }
                         }
-                        Spacer(minLength: 0)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 20)
                     .padding(.vertical, 16)
                     .accessibilityElement(children: .combine)

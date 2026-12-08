@@ -9,13 +9,18 @@ struct SkyPanel: View {
     /// Off for snapshots and widgets-like static frames; the sky also stops under reduced motion.
     var animated = true
 
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .largeTitle) private var timeSize: CGFloat = 48
     @ScaledMetric(relativeTo: .title) private var temperatureSize: CGFloat = 30
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             skyBlock
-            HStack(alignment: .center, spacing: 12) {
+            // At accessibility sizes the badge moves below the text so names are not squeezed.
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+            layout {
                 VStack(alignment: .leading, spacing: 4) {
                     (Text(verbatim: model.name).fontWeight(.semibold).foregroundColor(Theme.ink)
                         + Text(verbatim: " ")
