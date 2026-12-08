@@ -64,8 +64,12 @@ final class StoreTests: XCTestCase {
     func testExpiryDowngradesToFree() async throws {
         try await buy("meanwhile.premium.monthly")
         XCTAssertTrue(store.isPremium)
+        // Stop the renewal first, or a long test run can renew the subscription before the expiry lands.
+        for transaction in session.allTransactions() where transaction.productIdentifier == "meanwhile.premium.monthly" {
+            try session.disableAutoRenewForTransaction(identifier: transaction.identifier)
+        }
         try session.expireSubscription(productIdentifier: "meanwhile.premium.monthly")
-        for _ in 0..<50 where store.isPremium { // the expiry reaches currentEntitlements shortly after
+        for _ in 0..<100 where store.isPremium { // the expiry reaches currentEntitlements shortly after
             try await Task.sleep(for: .milliseconds(100))
             await store.refreshEntitlements()
         }
