@@ -97,3 +97,35 @@ enum FixtureFiles {
     }
 }
 #endif
+
+#if DEBUG
+import SwiftUI
+
+/// `-deliverTestMoment`: shortly after launch, deliver a synthetic severe moment for the first place
+/// as if a push had arrived, so a UI test can see the deferred permission prompt (REQ-MOM-004).
+enum DebugTestMoment {
+    static var requested: Bool { ProcessInfo.processInfo.arguments.contains("-deliverTestMoment") }
+
+    @MainActor
+    static func deliverIfRequested(_ model: AppModel) async {
+        guard requested, let place = model.places.first else { return }
+        model.debugNotificationStatus = "\(await model.moments.notifications.authorizationStatus())"
+        try? await Task.sleep(for: .seconds(1))
+        await model.handlePush(userInfo: ["v": "1", "city_id": place.cityId, "moment_id": "debug-\(UUID().uuidString.prefix(8))",
+                                          "type": "first_snow", "severity": "severe"])
+    }
+}
+
+/// Hidden element carrying the notification status seen before the test moment.
+struct NotificationStatusProbe: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        Text(verbatim: model.debugNotificationStatus)
+            .font(.system(size: 1))
+            .opacity(0.01)
+            .frame(width: 1, height: 1)
+            .accessibilityIdentifier("debug.notificationStatus")
+            .accessibilityLabel(Text(verbatim: model.debugNotificationStatus.isEmpty ? "pending" : model.debugNotificationStatus))
+    }
+}
+#endif

@@ -23,6 +23,10 @@ final class AppModel {
     var defaultWakingWindow: WakingWindow { didSet { settings.defaultWakingWindow = defaultWakingWindow } }
     var homeCity: PlaceCity? { didSet { settings.homeCity = homeCity } }
     var notifications: NotificationPreferences
+    #if DEBUG
+    /// Notification status before a `-deliverTestMoment` delivery (UI tests).
+    var debugNotificationStatus = ""
+    #endif
     /// Where a tapped notification should take the user; the main screen consumes it.
     var pendingNavigation: PendingNavigation?
     /// Set by the store from verified transactions (REQ-PAY-001).

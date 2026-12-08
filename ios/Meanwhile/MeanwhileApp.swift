@@ -45,6 +45,9 @@ struct MeanwhileApp: App {
             RootView()
                 .environment(model)
                 .onAppear { delegate.model = model }
+                #if DEBUG
+                .task { await DebugTestMoment.deliverIfRequested(model) }
+                #endif
                 .modelContainer(model.store.container)
         }
     }

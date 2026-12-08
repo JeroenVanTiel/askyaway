@@ -47,6 +47,9 @@ struct MainScreen: View {
                 #if DEBUG || PERF_SEED
                 LaunchProbe(ready: model.places.first.map { model.file(for: $0) != nil } ?? false)
                 #endif
+                #if DEBUG
+                NotificationStatusProbe()
+                #endif
             }
             .padding(.horizontal, Theme.gutter)
             .padding(.bottom, 32)

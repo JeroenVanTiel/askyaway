@@ -13,10 +13,23 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         return true
     }
 
-    func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any]) async
-        -> UIBackgroundFetchResult {
-        let handled = await model?.handlePush(userInfo: userInfo) ?? false
-        return handled ? .newData : .noData
+    nonisolated func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any],
+                                 fetchCompletionHandler completionHandler: @escaping @Sendable (UIBackgroundFetchResult) -> Void) {
+        // Keep only string pairs (the payload is a string map); PushPayload rejects anything else.
+        var strings: [String: String] = [:]
+        var nonString: [String] = []
+        for (key, value) in userInfo {
+            guard let key = key as? String else { continue }
+            if let value = value as? String { strings[key] = value } else { nonString.append(key) }
+        }
+        let sendable = strings
+        let extraKeys = nonString
+        Task { @MainActor in
+            var info: [AnyHashable: Any] = sendable
+            for key in extraKeys { info[key] = 0 } // non-string values: transport keys are ignored, others rejected
+            let handled = await self.model?.handlePush(userInfo: info) ?? false
+            completionHandler(handled ? .newData : .noData)
+        }
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter,
