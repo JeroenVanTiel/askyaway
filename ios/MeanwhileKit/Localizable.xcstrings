@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "awake.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name} is awake now. Good time to call."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name} is nu wakker. Goed moment om te bellen."
+          }
+        }
+      }
+    },
     "badge.early" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -286,6 +303,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Storm"
+          }
+        }
+      }
+    },
+    "control.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Their sky"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hun lucht"
           }
         }
       }
@@ -783,6 +817,91 @@
         }
       }
     },
+    "offset.ahead" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{hours} h ahead"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{hours} uur voor"
+          }
+        }
+      }
+    },
+    "offset.behind" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{hours} h behind"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{hours} uur achter"
+          }
+        }
+      }
+    },
+    "offset.change" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From {day}, {name} is {new} instead of {old}."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vanaf {day} loopt {name} {new} in plaats van {old}."
+          }
+        }
+      }
+    },
+    "offset.notice_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time difference changes"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tijdsverschil verandert"
+          }
+        }
+      }
+    },
+    "offset.same" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "on your time"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gelijk met jou"
+          }
+        }
+      }
+    },
     "onb.city_label" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1259,6 +1378,23 @@
         }
       }
     },
+    "set.awake_reminder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remind me when {name} wakes up"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herinner me als {name} wakker wordt"
+          }
+        }
+      }
+    },
     "set.default_waking_window" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1429,6 +1565,23 @@
         }
       }
     },
+    "set.notify.offset_change" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time difference changes"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tijdsverschil verandert"
+          }
+        }
+      }
+    },
     "set.notify.storm" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1561,6 +1714,278 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wakkere uren"
+          }
+        }
+      }
+    },
+    "shortcut.call" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Is it a good time to call {place} in {app}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Is het een goed moment om {place} te bellen in {app}"
+          }
+        }
+      }
+    },
+    "shortcut.call_short" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can I call {place} in {app}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan ik {place} bellen in {app}"
+          }
+        }
+      }
+    },
+    "shortcut.show_sky" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show {place}'s sky in {app}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon de lucht bij {place} in {app}"
+          }
+        }
+      }
+    },
+    "shortcut.show_sky_alt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the sky at {place} in {app}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laat de lucht bij {place} zien in {app}"
+          }
+        }
+      }
+    },
+    "shortcut.time_at" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What time is it at {place} in {app}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoe laat is het bij {place} in {app}"
+          }
+        }
+      }
+    },
+    "shortcut.time_at_short" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time at {place} in {app}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tijd bij {place} in {app}"
+          }
+        }
+      }
+    },
+    "siri.call.early" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is still early where {name} is: {time}."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het is nog vroeg bij {name}: {time}."
+          }
+        }
+      }
+    },
+    "siri.call.good" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes, it is a good time to call {name}. It is {time} there."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ja, het is een goed moment om {name} te bellen. Het is daar {time}."
+          }
+        }
+      }
+    },
+    "siri.call.home_asleep" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name} is awake, but it is outside your own waking hours."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{name} is wakker, maar het valt buiten je eigen wakkere uren."
+          }
+        }
+      }
+    },
+    "siri.call.late" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is late where {name} is: {time}."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het is laat bij {name}: {time}."
+          }
+        }
+      }
+    },
+    "siri.show_sky" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here is the sky where {name} is."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier is de lucht bij {name}."
+          }
+        }
+      }
+    },
+    "siri.time_at" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is {time} where {name} is."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het is {time} bij {name}."
+          }
+        }
+      }
+    },
+    "siri.time_at_weather" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is {time} where {name} is. {summary}, {temp}."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het is {time} bij {name}. {summary}, {temp}."
+          }
+        }
+      }
+    },
+    "siri.title.call" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good time to call?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goed moment om te bellen?"
+          }
+        }
+      }
+    },
+    "siri.title.show_sky" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show their sky"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon hun lucht"
+          }
+        }
+      }
+    },
+    "siri.title.time_at" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time at a place"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tijd bij iemand"
           }
         }
       }
