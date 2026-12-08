@@ -14,11 +14,22 @@ export interface TestBindings {
 /** Real R2 and KV from Miniflare (in memory); the queue is a recorder. No network access. */
 export async function createBindings(vars: Partial<Env> = {}): Promise<TestBindings> {
   const mf = new Miniflare({
-    modules: true,
-    script: "export default { fetch() { return new Response('ok'); } }",
-    compatibilityDate: "2026-07-01",
-    r2Buckets: ["PLACES"],
-    kvNamespaces: ["REGISTRY"],
+    workers: [
+      {
+        config: {
+          name: "test",
+          compatibilityDate: "2026-07-01",
+          manifest: {
+            mainModule: "index.js",
+            modulesRoot: "/",
+            modules: {
+              "index.js": { type: "esm", contents: "export default { fetch() { return new Response('ok'); } }" },
+            },
+          },
+          env: { PLACES: { type: "r2" }, REGISTRY: { type: "kv" } },
+        },
+      },
+    ],
   });
   await mf.ready;
   const queued: RebuildMessage[] = [];
