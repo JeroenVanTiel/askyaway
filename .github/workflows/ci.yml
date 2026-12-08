@@ -68,9 +68,19 @@ jobs:
 
   # iOS app shell (S15). Unverified on GitHub runners: the project was built on Xcode 27.2 locally.
   ios-app:
-    runs-on: macos-15
+    # Same toolchain as the build host: Xcode 27.2 with the iOS 27.2 simulator (iPhone 17). The
+    # xcode-27 image (macOS 27, Apple Silicon) defaults to Xcode 27.1, so 27.2 is selected explicitly.
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
+      - name: Select Xcode 27.2
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
+          xcrun simctl list devices available | grep -E "iPhone 17 " || true
       - name: Decompress the city index for the Swift tests
         run: gunzip -k data/city-index.v1.json.gz
       - name: MeanwhileCore tests on macOS
@@ -78,9 +88,23 @@ jobs:
         run: swift test
       - name: String Catalog is up to date with docs/strings
         run: swift tools/gen-xcstrings.swift --check
+      - name: Boot the test simulator
+        run: xcrun simctl boot "iPhone 17" || true
       - name: xcodebuild test
         working-directory: ios
+        # Per-test timeouts: a hung test fails after its allowance instead of blocking the job.
         run: >
           xcodebuild test -project Meanwhile.xcodeproj -scheme Meanwhile
-          -destination 'platform=iOS Simulator,name=iPhone 16'
+          -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2'
+          -test-timeouts-enabled YES
+          -default-test-execution-time-allowance 120
+          -maximum-test-execution-time-allowance 300
+          -resultBundlePath "$RUNNER_TEMP/Meanwhile.xcresult"
           CODE_SIGNING_ALLOWED=YES
+      - name: Upload the test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-xcresult
+          path: ${{ runner.temp }}/Meanwhile.xcresult
+          retention-days: 7
