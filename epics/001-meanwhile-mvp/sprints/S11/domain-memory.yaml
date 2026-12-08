@@ -1,0 +1,44 @@
+version: "1.0"
+created: 2026-12-07T17:00:00Z
+last_updated: 2026-12-08T19:30:00Z
+goal:
+  original_prompt: "Sprint S11 ios-moments-and-paywall of epic 001-meanwhile-mvp"
+  expanded_description: "Moment rate limits and local notification text, push topic layer behind a protocol (FCM adapter blocked on credentials), important-day reminders as local notifications, deferred notification permission, sky card with share sheet, StoreKit 2 paywall with a local .storekit configuration and a real TierProvider."
+  success_criteria:
+    - "swift test in ios/MeanwhileCore and xcodebuild test stay green"
+    - "Severe moment delivers on free tier with the monthly quota used up"
+    - "Suppressed moments appear in Their day without a notification"
+    - "Share payload contains no display name unless typed"
+    - "Second place on free shows the paywall and creates nothing; StoreKit config tests for 3 products, restore, downgrade"
+  constraints:
+    - "Do not modify schemas/**, fixtures/**, assets/sky/*.json, docs/strings/*.json; propose new keys in the report, render them with Copy.optional"
+    - "No third-party dependencies added in this sprint (FCM SDK needs owner credentials; push layer behind a protocol)"
+    - "On-device StoreKit 2 Transaction verification only; no server"
+features:
+  - {id: T073, name: "Moment rate limiter tests", status: passing, test_file: ios/MeanwhileCore/Tests/MeanwhileCoreTests/MomentPolicyTests.swift, impl_file: null, priority: 1, dependencies: [], domain: ios}
+  - {id: T074, name: "Moment policy and local notification text", status: passing, test_file: ios/MeanwhileCore/Tests/MeanwhileCoreTests/MomentPolicyTests.swift, impl_file: ios/MeanwhileCore/Sources/MeanwhileCore/Moments, priority: 2, dependencies: [T073], domain: ios}
+  - {id: T075, name: "Push topic subscription and payload handling", status: passing, test_file: ios/MeanwhileTests/PushTests.swift, impl_file: ios/Meanwhile/Push, priority: 3, dependencies: [T074], domain: ios}
+  - {id: T076, name: "Important-day reminders", status: passing, test_file: ios/MeanwhileCore/Tests/MeanwhileCoreTests/ReminderPlannerTests.swift, impl_file: ios/MeanwhileCore/Sources/MeanwhileCore/Reminders, priority: 4, dependencies: [T074], domain: ios}
+  - {id: T077, name: "Deferred notification permission", status: passing, test_file: ios/MeanwhileTests/PermissionCoordinatorTests.swift, impl_file: ios/Meanwhile/Push/PermissionCoordinator.swift, priority: 5, dependencies: [T075, T076], domain: ios}
+  - {id: T078, name: "Sky card screen and share", status: passing, test_file: ios/MeanwhileTests/SkyCardTests.swift, impl_file: ios/Meanwhile/Views/SkyCard.swift, priority: 6, dependencies: [T074], domain: ios}
+  - {id: T079, name: "StoreKit configuration tests", status: passing, test_file: ios/MeanwhileTests/StoreTests.swift, impl_file: ios/Meanwhile/Meanwhile.storekit, priority: 7, dependencies: [], domain: ios}
+  - {id: T080, name: "Paywall, entitlement and TierProvider", status: passing, test_file: ios/MeanwhileTests/StoreTests.swift, impl_file: ios/Meanwhile/Store, priority: 8, dependencies: [T079], domain: ios}
+log:
+  - {at: 2026-12-07T17:30:00Z, feature: T073, result: passing, note: "MomentPolicyTests red first"}
+  - {at: 2026-12-07T18:00:00Z, feature: T074, result: passing, note: "MomentPolicy, MomentText; severe moments never tier-gated"}
+  - {at: 2026-12-07T19:30:00Z, feature: T075, result: passing, note: "PushTransport protocol with logging stand-in; FCM adapter blocked on owner credentials"}
+  - {at: 2026-12-07T20:00:00Z, feature: T076, result: passing, note: "ReminderPlanner, 60 pending cap, AppModel.clock seam"}
+  - {at: 2026-12-07T21:00:00Z, feature: T077, result: passing, note: "PermissionCoordinator; UI tests use InMemoryNotificationCenter unless -systemNotifications"}
+  - {at: 2026-12-07T22:00:00Z, feature: T078, result: passing, note: "SkyCard with share sheet; snapshot skycard_krakow"}
+  - {at: 2026-12-08T10:00:00Z, feature: fix-caption, result: passing, note: "Main screen and Their day use WeatherSummary.key shared with the widget (4a4d6e2)"}
+  - {at: 2026-12-08T19:00:00Z, feature: T079, result: passing, note: "SKTestSession against Meanwhile.storekit; purchases simulated with buyProduct (Product.purchase stalls without a UI scene); a stale simulator hung StoreKit once, a reboot cleared it"}
+  - {at: 2026-12-08T19:20:00Z, feature: T080, result: passing, note: "Store, paywall, AppGroupTierProvider, one-place limit, downgrade lock"}
+tried: {}
+current: {feature_id: null, started_at: null, status: idle}
+tests: {total: 0, passing: 0, failing: 0, skipped: 0, last_run: null, command: null, coverage: null}
+metadata:
+  workflow_type: sprint
+  parent_epic: 001-meanwhile-mvp
+  sprint_id: S11
+  source: migrated_from_tasks
+  migration_date: 2026-12-07T17:00:00Z

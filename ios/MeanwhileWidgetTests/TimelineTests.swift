@@ -191,7 +191,10 @@ final class TimelineTests: XCTestCase {
         let file = try fixture("cebu")
         let free = try source(caching: file, now: file.generatedAt, premium: false).plan(for: widgetPlace(for: file, name: "Mama"))
         XCTAssertEqual(free.entries.first?.premium, false)
-        XCTAssertTrue(StubTierProvider().isPremium, "premium until S11 implements the tier")
+        let defaults = UserDefaults(suiteName: "test.\(UUID().uuidString)")!
+        XCTAssertFalse(AppGroupTierProvider(defaults: defaults).isPremium, "free until the app verifies a purchase")
+        AppGroupTierProvider.write(true, to: defaults)
+        XCTAssertTrue(AppGroupTierProvider(defaults: defaults).isPremium)
     }
 }
 

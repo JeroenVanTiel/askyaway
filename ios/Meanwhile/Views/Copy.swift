@@ -48,5 +48,33 @@ enum Copy {
         static func notifyToggle(_ type: String) -> String { "set.notify.\(type)" }
         /// "Data and attribution" lines in About.
         static let aboutBody = "set.about_body"
+
+        // Proposed in S11, not yet in docs/strings (owner approval pending). Rendered with
+        // `Copy.optional`, so they show nothing until added.
+        /// "In 3 days it is {day} where {name} is."
+        static let reminderSoon = "remind.in_3_days"
+        /// "Today it is {day} where {name} is."
+        static let reminderToday = "remind.today"
+        /// Sky card (REQ-MOM-005, UI example 4): "A moment", "Not now", "Your line",
+        /// "Send with your messenger", the note under it, "A sky from Meanwhile", the default line
+        /// "Thinking of you." and the big card title per type ("First snow").
+        static let cardEyebrow = "card.eyebrow"
+        static let cardNotNow = "card.not_now"
+        static let cardLineLabel = "card.line_label"
+        static let cardSend = "card.send"
+        static let cardSendNote = "card.send_note"
+        static let cardSignature = "card.signature"
+        static let cardDefaultLine = "card.default_line"
+        static func cardTitle(_ type: String) -> String { "card.title.\(type)" }
+        /// "Quiet moments" (Their day: moments shown without a notification).
+        static let quietMoments = "theirday.quiet_moments"
+        /// Paywall price lines: "{price} per year", "{price} per month", "{price} once".
+        static let payPerYear = "pay.per_year"
+        static let payPerMonth = "pay.per_month"
+        static let payOnce = "pay.once"
+        /// Renewal terms under the options (REQ-PAY-001).
+        static let payTerms = "pay.terms"
+        /// "Unlock with Premium" on a locked place after a downgrade (REQ-PLC-003).
+        static let placeLocked = "main.locked"
     }
 }

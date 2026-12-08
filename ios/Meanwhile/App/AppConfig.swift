@@ -5,6 +5,8 @@ import Foundation
 enum AppConfig {
     /// Place files live at `<dataBaseURL>/v1/places/<city_id>.json`.
     static let dataBaseURL = URL(string: "https://data.example.invalid")!
+    /// The public site; a sky card links to `<siteBaseURL>/s/<city_id>` (REQ-MOM-005).
+    static let siteBaseURL = URL(string: "https://meanwhile.example.invalid")!
     static let privacyPolicyURL = URL(string: "https://meanwhile.example.invalid/privacy")!
 
     /// No requests are made while the data host is a placeholder: every screen renders from cache.

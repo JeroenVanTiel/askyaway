@@ -23,8 +23,27 @@ final class AppModel {
     var defaultWakingWindow: WakingWindow { didSet { settings.defaultWakingWindow = defaultWakingWindow } }
     var homeCity: PlaceCity? { didSet { settings.homeCity = homeCity } }
     var notifications: NotificationPreferences
+    #if DEBUG
+    /// Notification status before a `-deliverTestMoment` delivery (UI tests).
+    var debugNotificationStatus = ""
+    #endif
+    /// The sky card on screen (REQ-MOM-005).
+    var presentedCard: CardRef?
+    /// Where a tapped notification should take the user; the main screen consumes it.
+    var pendingNavigation: PendingNavigation?
+    /// Set by the store from verified transactions (REQ-PAY-001).
+    var isPremium = false
 
-    init(store: PlaceStore, settings: AppSettings, cache: PlaceFileCache, http: HTTPClient?) {
+    /// Injected in tests; the notification logic reads the time from here.
+    @ObservationIgnored var clock: () -> Date = { Date() }
+    @ObservationIgnored let moments: MomentCenter
+    @ObservationIgnored let topics: TopicSync
+    /// The latest background refresh/notification pass, so tests can wait for it.
+    @ObservationIgnored private(set) var backgroundWork: Task<Void, Never>?
+
+    init(store: PlaceStore, settings: AppSettings, cache: PlaceFileCache, http: HTTPClient?,
+         push: PushTransport = LoggingPushTransport(),
+         notificationCenter: NotificationCenterClient? = nil) {
         self.store = store
         self.settings = settings
         self.cache = cache
@@ -33,6 +52,8 @@ final class AppModel {
         defaultWakingWindow = settings.defaultWakingWindow
         homeCity = settings.homeCity
         notifications = NotificationPreferences(defaults: settings.defaults)
+        moments = MomentCenter(defaults: settings.defaults, notifications: notificationCenter ?? InMemoryNotificationCenter())
+        topics = TopicSync(defaults: settings.defaults, transport: push)
         reload()
     }
 
@@ -46,6 +67,19 @@ final class AppModel {
 
     func place(id: UUID) -> Place? { places.first { $0.id == id } }
 
+    // MARK: Tier (REQ-PLC-003)
+
+    /// Free allows one place; premium is unlimited.
+    var canAddPlace: Bool { isPremium || places.isEmpty }
+
+    /// The place that stays live on free: the first one created (not the first in the list).
+    var firstCreatedPlaceID: UUID? { places.min { $0.createdAt < $1.createdAt }?.id }
+
+    /// On free, every place but the first-created shows a lock state; nothing is deleted.
+    func isLocked(_ place: Place) -> Bool {
+        !isPremium && place.id != firstCreatedPlaceID
+    }
+
     func file(for place: Place) -> PlaceFile? { files[place.cityId] }
 
     /// Places from the store and their place files from the cache (synchronous, cheap).
@@ -58,7 +92,10 @@ final class AppModel {
 
     /// Refreshes every place file the policy says is due. Failures keep the cached copy.
     func refresh(trigger: FetchTrigger) async {
-        guard let service else { return }
+        guard let service else {
+            await syncNotifications()
+            return
+        }
         var wrote = false
         for id in Set(places.map(\.cityId)) {
             if let result = try? await service.place(cityId: id, trigger: trigger) {
@@ -67,6 +104,84 @@ final class AppModel {
             }
         }
         if wrote { WidgetReloader.placesOrDataChanged() }
+        await syncNotifications()
+    }
+
+    // MARK: Moments, push topics and reminders (S11)
+
+    private func momentContext() -> MomentCenter.Context {
+        let now = clock()
+        let prefs = notifications
+        return MomentCenter.Context(places: places, files: files, premium: isPremium,
+                                    isEnabled: { prefs.isEnabled($0) }, homeTimeZone: homeTimeZone, now: now)
+    }
+
+    /// Topics follow the places' cities; moments in the cached files and reminders are brought up
+    /// to date. Runs after every place change and refresh.
+    func syncNotifications() async {
+        await topics.sync(cityIds: places.map(\.cityId))
+        await moments.processPlaceFiles(context: momentContext())
+        await moments.rescheduleReminders(context: momentContext())
+    }
+
+    /// A remote notification (push-payload.v1). Invalid payloads are dropped. A valid one refetches
+    /// that city's place file, then notifies per the policy.
+    @discardableResult
+    func handlePush(userInfo: [AnyHashable: Any]) async -> Bool {
+        guard let payload = try? PushPayload(userInfo: userInfo),
+              places.contains(where: { $0.cityId == payload.cityId }) else { return false }
+        if let service, let result = try? await service.place(cityId: payload.cityId, trigger: .push(cityId: payload.cityId)) {
+            files[payload.cityId] = result.place
+            if result.origin == .network { WidgetReloader.placesOrDataChanged() }
+        }
+        await moments.process(push: payload, context: momentContext())
+        return true
+    }
+
+    /// A tapped notification: a moment opens its sky card, a reminder opens Their day.
+    func open(placeId: UUID, momentId: String?) {
+        guard place(id: placeId) != nil else { return }
+        if let momentId {
+            presentedCard = CardRef(placeId: placeId, momentId: momentId)
+        } else {
+            pendingNavigation = PendingNavigation(placeId: placeId, momentId: nil)
+        }
+    }
+
+    /// The moment type for a card: from the place file, else from the ledger (push-only moments).
+    func momentType(placeId: UUID, momentId: String) -> String? {
+        if let place = place(id: placeId), let m = file(for: place)?.moments.first(where: { $0.id == momentId }) {
+            return m.type
+        }
+        return moments.ledger.records.first { $0.placeId == placeId.uuidString && $0.momentId == momentId }?.type
+    }
+
+    func cardModel(for ref: CardRef, now: Date) -> SkyCardModel? {
+        guard let place = place(id: ref.placeId), let type = momentType(placeId: ref.placeId, momentId: ref.momentId) else {
+            return nil
+        }
+        return SkyCardModel.make(type: type, place: place, file: file(for: place), now: now, unit: temperatureUnit)
+    }
+
+    /// Lines for moments that did not notify, newest first (REQ-MOM-003).
+    func quietMoments(for place: Place, now: Date) -> [QuietMoment] {
+        moments.suppressed(placeId: place.id, now: now).reversed().compactMap { record in
+            let candidate = MomentCandidate(placeId: record.placeId, cityId: record.cityId, momentId: record.momentId,
+                                            type: record.type, severity: record.severity, at: record.at)
+            guard let text = MomentCenter.text(for: candidate, place: place, file: file(for: place)) else { return nil }
+            return QuietMoment(momentId: record.momentId, line: text.title,
+                               time: Formatting.clock(record.at, place.city.timeZone))
+        }
+    }
+
+    /// Waits for the background work started by the last place change.
+    func settle() async {
+        await backgroundWork?.value
+    }
+
+    private func startBackgroundWork(_ work: @escaping @MainActor () async -> Void) {
+        let previous = backgroundWork
+        backgroundWork = Task { await previous?.value; await work() }
     }
 
     func panelModel(for place: Place, now: Date) -> SkyPanelModel {
@@ -77,19 +192,25 @@ final class AppModel {
 
     @discardableResult
     func addPlace(name: String, city: PlaceCity) throws -> Place {
+        guard canAddPlace else { throw PlaceLimit.premiumRequired }
         let isFirst = places.isEmpty
         let place = try store.add(name: name.trimmingCharacters(in: .whitespacesAndNewlines), city: city)
         reload()
         WidgetReloader.placesOrDataChanged()
         if isFirst { showWidgetPrompt = true }
-        Task { await refresh(trigger: .foreground) }
+        startBackgroundWork { [weak self] in
+            await self?.refresh(trigger: .foreground)
+        }
         return place
     }
 
     func delete(_ place: Place) throws {
+        let id = place.id
         try store.delete(place)
         reload()
         WidgetReloader.placesOrDataChanged()
+        moments.forget(placeId: id)
+        startBackgroundWork { [weak self] in await self?.syncNotifications() }
     }
 
     func setWakingWindow(_ window: WakingWindow?, for place: Place) throws {
@@ -118,4 +239,27 @@ final class AppModel {
         guard homeCity == nil, let city = search.largestCity(inTimeZone: timeZone.identifier) else { return }
         homeCity = PlaceCity(city)
     }
+}
+
+struct PendingNavigation: Equatable {
+    var placeId: UUID
+    var momentId: String?
+}
+
+struct CardRef: Identifiable, Equatable {
+    var placeId: UUID
+    var momentId: String
+    var id: String { "\(placeId.uuidString).\(momentId)" }
+}
+
+struct QuietMoment: Identifiable, Equatable {
+    var momentId: String
+    var line: String
+    var time: String
+    var id: String { momentId }
+}
+
+/// Adding a place needs premium (REQ-PLC-003): the caller shows the paywall.
+enum PlaceLimit: Error, Equatable {
+    case premiumRequired
 }

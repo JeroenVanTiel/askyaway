@@ -11,10 +11,14 @@ struct TheirDayScreen: View {
     var body: some View {
         TimelineView(.everyMinute) { context in
             if let place = model.place(id: placeID) {
+                let now = fixedNow ?? context.date
                 TheirDayView(day: TheirDayModel.make(
-                    name: place.name, city: place.city, file: model.file(for: place), now: fixedNow ?? context.date,
+                    name: place.name, city: place.city, file: model.file(for: place), now: now,
                     unit: model.temperatureUnit, homeTimeZone: model.homeTimeZone, homeHours: model.homeHours,
-                    placeHours: model.hours(for: place)))
+                    placeHours: model.hours(for: place)),
+                    quietMoments: model.quietMoments(for: place, now: now)) { momentId in
+                    model.presentedCard = CardRef(placeId: place.id, momentId: momentId)
+                }
             }
         }
         .background(Theme.background.ignoresSafeArea())
@@ -26,10 +30,12 @@ struct TheirDayScreen: View {
 struct TheirDayView: View {
     var day: TheirDayModel
     var animated = true
+    var quietMoments: [QuietMoment] = []
+    var onOpenMoment: (String) -> Void = { _ in }
 
     var body: some View {
         ScrollView {
-            TheirDayContent(day: day, animated: animated)
+            TheirDayContent(day: day, animated: animated, quietMoments: quietMoments, onOpenMoment: onOpenMoment)
         }
     }
 }
@@ -39,6 +45,8 @@ struct TheirDayView: View {
 struct TheirDayContent: View {
     var day: TheirDayModel
     var animated = true
+    var quietMoments: [QuietMoment] = []
+    var onOpenMoment: (String) -> Void = { _ in }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
@@ -49,7 +57,7 @@ struct TheirDayContent: View {
             }
             DaylightCard(day: day)
             ForecastTilesRow(tiles: day.tiles)
-            SuppressedMomentsSlot()
+            SuppressedMomentsSlot(moments: quietMoments, onOpen: onOpenMoment)
             if !day.comingUp.isEmpty {
                 ComingUpList(title: day.comingUpTitle, rows: day.comingUp)
             }
@@ -298,9 +306,42 @@ struct ForecastTilesRow: View {
     }
 }
 
-/// Lines about moments that were not notified (quiet hours, dedupe). Filled in S11.
+/// Moments that were not notified (rate limits, type switched off), one line each; tapping opens
+/// the sky card (REQ-MOM-003, REQ-MOM-005).
 struct SuppressedMomentsSlot: View {
-    var body: some View { EmptyView() }
+    var moments: [QuietMoment]
+    var onOpen: (String) -> Void
+
+    var body: some View {
+        if !moments.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                if let title = Copy.optional(Copy.Keys.quietMoments) {
+                    Text(verbatim: title).font(.title2.bold()).foregroundStyle(Theme.ink)
+                        .accessibilityAddTraits(.isHeader)
+                }
+                VStack(spacing: 0) {
+                    ForEach(Array(moments.enumerated()), id: \.element.id) { index, moment in
+                        if index > 0 { Divider().overlay(Theme.hairline) }
+                        Button { onOpen(moment.momentId) } label: {
+                            HStack(spacing: 12) {
+                                Text(verbatim: moment.line).font(.headline).foregroundStyle(Theme.ink)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Spacer(minLength: 8)
+                                Text(verbatim: moment.time).font(.body).monospacedDigit().foregroundStyle(Theme.inkSecondary)
+                                Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Theme.inkSecondary)
+                            }
+                            .padding(.vertical, 14)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("theirday.quietMoment")
+                    }
+                }
+                .padding(.horizontal, 16)
+                .background(RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous).fill(Theme.surface))
+            }
+        }
+    }
 }
 
 struct ComingUpList: View {

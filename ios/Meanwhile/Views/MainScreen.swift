@@ -11,6 +11,7 @@ struct MainScreen: View {
     @State private var path: [UUID] = []
     @State private var showSettings = false
     @State private var showAddPlace = false
+    @State private var showPaywall = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -29,6 +30,19 @@ struct MainScreen: View {
         .sheet(isPresented: $showAddPlace) {
             AddPlaceSheet()
         }
+        .sheet(isPresented: $showPaywall) {
+            PaywallScreen()
+        }
+        .sheet(item: Bindable(model).presentedCard) { ref in
+            if let card = model.cardModel(for: ref, now: fixedNow ?? Date()) {
+                SkyCardScreen(model: card) { model.presentedCard = nil }
+            }
+        }
+        .onChange(of: model.pendingNavigation) { _, target in
+            guard let target else { return }
+            path = [target.placeId]
+            model.pendingNavigation = nil
+        }
     }
 
     private func content(now: Date) -> some View {
@@ -36,16 +50,22 @@ struct MainScreen: View {
             VStack(alignment: .leading, spacing: 28) {
                 MainHeader(now: now, homeTimeZone: model.homeTimeZone) { showSettings = true }
                 ForEach(model.places, id: \.id) { place in
+                    let locked = model.isLocked(place)
                     Button {
-                        path.append(place.id)
+                        if locked { showPaywall = true } else { path.append(place.id) }
                     } label: {
                         SkyPanel(model: model.panelModel(for: place, now: now))
+                            .overlay { if locked { LockedPlaceOverlay() } }
                     }
                     .buttonStyle(.plain)
                 }
-                AddSomeoneButton { showAddPlace = true }
+                // A second place on free opens the paywall and creates nothing (REQ-PLC-003).
+                AddSomeoneButton { if model.canAddPlace { showAddPlace = true } else { showPaywall = true } }
                 #if DEBUG || PERF_SEED
                 LaunchProbe(ready: model.places.first.map { model.file(for: $0) != nil } ?? false)
+                #endif
+                #if DEBUG
+                NotificationStatusProbe()
                 #endif
             }
             .padding(.horizontal, Theme.gutter)
@@ -102,6 +122,30 @@ struct MainHeader: View {
         if let text = Copy.optional(Copy.Keys.whereYouAre, ["time": Formatting.clock(now, homeTimeZone)]) {
             Text(verbatim: text).monospacedDigit()
         }
+    }
+}
+
+/// Lock state for a place that is not live on free after a downgrade (REQ-PLC-003). The place is
+/// kept; tapping it opens the paywall.
+struct LockedPlaceOverlay: View {
+    var body: some View {
+        let label = Copy.optional(Copy.Keys.placeLocked)
+        ZStack {
+            RoundedRectangle(cornerRadius: Theme.panelCorner, style: .continuous)
+                .fill(Theme.background.opacity(0.72))
+            HStack(spacing: 10) {
+                Image(systemName: "lock.fill")
+                if let label { Text(verbatim: label) }
+            }
+            .font(.title3.weight(.semibold))
+            .foregroundStyle(Theme.ink)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 10)
+            .background(Capsule().fill(Theme.surface))
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: label ?? Copy.text("widget.locked")))
+        .accessibilityIdentifier("panel.locked")
     }
 }
 

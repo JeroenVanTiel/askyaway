@@ -90,7 +90,7 @@ public enum WidgetTimeline {
     /// How long a moment stays the status line after it happened.
     public static let momentWindow: TimeInterval = 24 * 3600
     /// Within this distance of `generated_at` the file's own `now.summary_key` applies.
-    static let nowWindow: TimeInterval = 30 * 60
+    static let nowWindow: TimeInterval = WeatherSummary.nowWindow
 
     /// Floors to the whole minute.
     public static func minute(_ date: Date) -> Date {
@@ -111,12 +111,7 @@ public enum WidgetTimeline {
         }
         guard let sky = try? PlaceSky.sky(for: file, at: date) else { return nil }
         let hour = PlaceSky.nearestHour(in: file, to: date)
-        let summary: String
-        if abs(date.timeIntervalSince(file.generatedAt)) < nowWindow || hour == nil {
-            summary = file.now.summaryKey
-        } else {
-            summary = WeatherSummary.key(wmoCode: hour!.wmoCode, isDay: sky.sunAltitudeDeg > -0.833)
-        }
+        let summary = WeatherSummary.key(for: file, at: date, sky: sky)
         return WidgetFrame(date: date, sky: sky, tempC: hour?.tempC ?? file.now.tempC, summaryKey: summary,
                            moment: moment(in: file, city: place.city.name, at: date))
     }
@@ -185,7 +180,7 @@ public struct WidgetTimelineSource {
     public var tier: TierProvider
     public var clock: () -> Date
 
-    public init(cache: PlaceFileCache = AppGroup.placeFileCache(), tier: TierProvider = StubTierProvider(),
+    public init(cache: PlaceFileCache = AppGroup.placeFileCache(), tier: TierProvider = AppGroupTierProvider(),
                 clock: @escaping () -> Date = Date.init) {
         self.cache = cache
         self.tier = tier
