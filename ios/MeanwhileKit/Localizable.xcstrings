@@ -166,7 +166,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een lucht van {app}"
+            "value" : "Een blik op de lucht, via {app}"
           }
         }
       }
