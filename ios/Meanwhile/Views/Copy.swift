@@ -48,5 +48,12 @@ enum Copy {
         static func notifyToggle(_ type: String) -> String { "set.notify.\(type)" }
         /// "Data and attribution" lines in About.
         static let aboutBody = "set.about_body"
+
+        // Proposed in S11, not yet in docs/strings (owner approval pending). Rendered with
+        // `Copy.optional`, so they show nothing until added.
+        /// "In 3 days it is {day} where {name} is."
+        static let reminderSoon = "remind.in_3_days"
+        /// "Today it is {day} where {name} is."
+        static let reminderToday = "remind.today"
     }
 }
