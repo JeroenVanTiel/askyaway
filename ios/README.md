@@ -28,3 +28,12 @@ swift tools/gen-xcstrings.swift --check       # string catalog is up to date
 cd ios && xcodebuild test -project Meanwhile.xcodeproj -scheme Meanwhile \
   -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
+
+## Debug launch arguments (Debug builds only, compiled out of Release)
+
+- `-resetStore` starts as a fresh install (empty place store and settings).
+- `-seedFixtures` seeds three places from `fixtures/place-files/` into the store and cache. It reads
+  the repo path, so it only works in the simulator.
+
+Snapshot references in `__Snapshots__/` were recorded on the iOS 27.2 simulator (app: iPhone 17,
+widgets: iPhone 18 Pro). Re-record with `SNAPSHOT_RECORD=1` on another OS or device model.
