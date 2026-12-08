@@ -14,7 +14,7 @@
   "products": [
     {
       "displayPrice": "49.99",
-      "familyShareable": false,
+      "familyShareable" : true,
       "internalID": "6700000010",
       "localizations": [
         {
@@ -50,7 +50,7 @@
           "adHocOffers": [],
           "codeOffers": [],
           "displayPrice": "19.99",
-          "familyShareable": false,
+          "familyShareable" : true,
           "groupNumber": 1,
           "internalID": "6700000001",
           "introductoryOffer": null,
@@ -72,7 +72,7 @@
           "adHocOffers": [],
           "codeOffers": [],
           "displayPrice": "2.99",
-          "familyShareable": false,
+          "familyShareable" : true,
           "groupNumber": 2,
           "internalID": "6700000002",
           "introductoryOffer": null,

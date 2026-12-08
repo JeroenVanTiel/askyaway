@@ -140,6 +140,11 @@ struct DaylightCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             callLine
+            if let offset = day.offsetLine {
+                Text(verbatim: offset).font(.subheadline).foregroundStyle(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("theirday.offset")
+            }
         }
         .padding(20)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous))

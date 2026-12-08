@@ -54,6 +54,8 @@ struct TheirDayModel {
     /// Call window position on the bars (0...1), nil when there is none in the next 24 h.
     var callWindowSpan: ClosedRange<Double>?
     var callLine: CallLine
+    /// A time-difference change within 7 days (REQ-DAY-007), else nil.
+    var offsetLine: String?
     var tiles: [Tile]
     var comingUpTitle: String
     var comingUp: [DayRow]
@@ -110,6 +112,9 @@ struct TheirDayModel {
             callLine = parts.isEmpty ? .none : .sentence(parts.joined(separator: " "))
         }
 
+        let offsetLine = OffsetChangePlanner.upcoming(home: homeTimeZone, place: tz, now: now)
+            .map { OffsetText.line($0, name: name, homeTimeZone: homeTimeZone, locale: locale) }
+
         // Forecast tiles (REQ-DAY-001): 4 at 6-hour steps, sky from PlaceSky.
         let tiles: [Tile] = ForecastTiles.times(now: now, timeZone: tz).map { date in
             let sky = (file.flatMap { try? PlaceSky.sky(for: $0, at: date) }) ?? SkyPanelModel.clearSky(city, date)
@@ -132,7 +137,7 @@ struct TheirDayModel {
             name: name, cityLine: Formatting.cityAndCountry(city, locale: locale), time: panel.time, bottomLine: bottom,
             sky: panel.sky, headerAccessibilityLabel: panel.accessibilityLabel,
             band: band, ticks: ticks, sunrise: sunrise, sunset: sunset, theirTimeCaption: theirCaption,
-            yourTimeCaption: Copy.optional(Copy.Keys.yourTime), callWindowSpan: span, callLine: callLine,
+            yourTimeCaption: Copy.optional(Copy.Keys.yourTime), callWindowSpan: span, callLine: callLine, offsetLine: offsetLine,
             tiles: tiles, comingUpTitle: Copy.text("day.coming_up"), comingUp: rows)
     }
 

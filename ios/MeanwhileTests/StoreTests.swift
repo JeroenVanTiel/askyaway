@@ -47,7 +47,7 @@ final class StoreTests: XCTestCase {
     /// which a unit test does not have); the store then verifies the resulting transaction.
     private func buy(_ id: String) async throws {
         try await session.buyProduct(identifier: id)
-        await store.refreshEntitlements()
+        try await waitForPremium(store)
     }
 
     func testYearlyPurchaseUnlocksPremiumAndSharesItWithTheWidget() async throws {
@@ -84,6 +84,7 @@ final class StoreTests: XCTestCase {
         XCTAssertFalse(fresh.isPremium)
         await fresh.restore()
         XCTAssertTrue(synced, "restore asks the App Store to sync")
+        try await waitForPremium(fresh)
         XCTAssertTrue(fresh.isPremium)
     }
 
@@ -153,4 +154,105 @@ final class PlaceLimitTests: XCTestCase {
 final class ModelContainerHolder {
     let container: ModelContainer
     init() throws { container = try PlaceStore.makeContainer(inMemory: true) }
+}
+
+/// T109 (REQ-PAY-003): Family Sharing on for all three products; a family-shared entitlement unlocks
+/// premium exactly like a purchase; revoking it returns to free with the REQ-PLC-003 lock state.
+/// SKTestSession cannot create a family-shared transaction, so the ownership rule is tested on the
+/// entitlement facts the store reads from each verified transaction.
+@MainActor
+final class FamilySharingTests: XCTestCase {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+    private var session: SKTestSession!
+
+    override func setUp() async throws {
+        session = try SKTestSession(contentsOf: TestRepo.url("ios/Meanwhile/Meanwhile.storekit"))
+        session.disableDialogs = true
+        session.resetToDefaultState()
+        session.clearTransactions()
+    }
+
+    override func tearDown() async throws {
+        session.clearTransactions()
+        session.resetToDefaultState()
+    }
+
+    func testAllThreeProductsAreFamilyShareableInTheConfiguration() throws {
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: TestRepo.data("ios/Meanwhile/Meanwhile.storekit")) as? [String: Any])
+        var flags: [String: Bool] = [:]
+        for product in json["products"] as? [[String: Any]] ?? [] {
+            flags[product["productID"] as! String] = product["familyShareable"] as? Bool
+        }
+        for group in json["subscriptionGroups"] as? [[String: Any]] ?? [] {
+            for sub in group["subscriptions"] as? [[String: Any]] ?? [] {
+                flags[sub["productID"] as! String] = sub["familyShareable"] as? Bool
+            }
+        }
+        XCTAssertEqual(flags, Dictionary(uniqueKeysWithValues: Store.productIDs.map { ($0, true) }))
+    }
+
+    func testProductsReportFamilySharing() async throws {
+        let store = Store(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!)
+        try await store.loadProducts()
+        XCTAssertEqual(store.products.count, 3)
+        XCTAssertTrue(store.products.allSatisfy(\.isFamilyShareable))
+    }
+
+    func testFamilySharedEntitlementGrantsPremiumLikeAPurchase() {
+        for id in Store.productIDs {
+            let shared = Entitlement(productID: id, ownership: .familyShared, revocationDate: nil,
+                                     expirationDate: id.hasSuffix("lifetime") ? nil : now.addingTimeInterval(86400))
+            XCTAssertTrue(Entitlement.grantsPremium([shared], now: now), id)
+        }
+    }
+
+    func testRevokedOrExpiredOrForeignEntitlementsDoNot() {
+        let revoked = Entitlement(productID: "meanwhile.premium.yearly", ownership: .familyShared,
+                                  revocationDate: now.addingTimeInterval(-60), expirationDate: now.addingTimeInterval(86400))
+        let expired = Entitlement(productID: "meanwhile.premium.monthly", ownership: .familyShared,
+                                  revocationDate: nil, expirationDate: now.addingTimeInterval(-1))
+        let foreign = Entitlement(productID: "other.product", ownership: .purchased, revocationDate: nil, expirationDate: nil)
+        XCTAssertFalse(Entitlement.grantsPremium([revoked, expired, foreign], now: now))
+        XCTAssertFalse(Entitlement.grantsPremium([], now: now))
+    }
+
+    func testRevocationReturnsToFreeWithTheLockState() async throws {
+        let defaults = UserDefaults(suiteName: "test.\(UUID().uuidString)")!
+        let store = Store(defaults: defaults)
+        let holder = try ModelContainerHolder()
+        let model = AppModel(store: PlaceStore(container: holder.container), settings: AppSettings(defaults: defaults),
+                             cache: PlaceFileCache(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)),
+                             http: nil)
+        store.onTierChange = { model.isPremium = $0 }
+
+        try await session.buyProduct(identifier: "meanwhile.premium.yearly")
+        try await waitForPremium(store)
+        XCTAssertTrue(model.isPremium)
+        let cities = [("Mama", "1717512", "Asia/Manila"), ("Lena", "3094802", "Europe/Warsaw"), ("Opa", "3133880", "Europe/Oslo")]
+        for (name, id, tz) in cities {
+            _ = try model.addPlace(name: name, city: PlaceCity(id: id, name: name, admin1: nil, country: "XX", lat: 0, lon: 0, tz: tz))
+        }
+
+        let transaction = try XCTUnwrap(session.allTransactions().first { $0.productIdentifier == "meanwhile.premium.yearly" })
+        try session.refundTransaction(identifier: transaction.identifier)
+        for _ in 0..<100 where store.isPremium {
+            try await Task.sleep(for: .milliseconds(100))
+            await store.refreshEntitlements()
+        }
+        XCTAssertFalse(store.isPremium)
+        XCTAssertFalse(model.isPremium)
+        XCTAssertEqual(model.places.count, 3, "nothing is deleted")
+        XCTAssertEqual(model.places.filter { !model.isLocked($0) }.map(\.name), ["Mama"])
+        await model.settle()
+    }
+}
+
+/// A purchase made through the test session can take a moment to reach `currentEntitlements`.
+@MainActor
+func waitForPremium(_ store: Store, _ expected: Bool = true) async throws {
+    await store.refreshEntitlements()
+    for _ in 0..<50 where store.isPremium != expected {
+        try await Task.sleep(for: .milliseconds(100))
+        await store.refreshEntitlements()
+    }
 }

@@ -6,6 +6,8 @@ import MeanwhileKit
 struct PlaceWidgetEntryView: View {
     let entry: PlaceEntry
     @Environment(\.widgetFamily) private var family
+    /// Vibrant on a home-screen family means StandBy night mode (REQ-SKY-005).
+    @Environment(\.widgetRenderingMode) private var renderingMode
 
     private var content: WidgetContent {
         WidgetContent(model: entry.model, unit: AppSettings.shared.temperatureUnit)
@@ -29,6 +31,7 @@ struct PlaceWidgetEntryView: View {
     }
 
     private var sky: some View {
-        WidgetSkyBackground(model: entry.model, shape: .wide, home: AppSettings.shared.homeCity)
+        WidgetSkyBackground(model: entry.model, shape: .wide, home: AppSettings.shared.homeCity,
+                            style: renderingMode == .vibrant ? .night : .standard)
     }
 }

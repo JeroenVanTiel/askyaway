@@ -10,7 +10,7 @@ public enum L10n {
     /// - Returns: the localised text, or the key itself when it is unknown.
     public static func string(_ key: String, _ args: [String: String] = [:], locale: String? = nil) -> String {
         var text = bundle(for: locale).localizedString(forKey: key, value: missing, table: "Localizable")
-        if text == missing { text = key }
+        if text == missing { text = key } else if let pseudo { text = pseudo(text) }
         for (name, value) in args {
             text = text.replacingOccurrences(of: "{\(name)}", with: value)
         }
@@ -25,6 +25,10 @@ public enum L10n {
     public static func has(_ key: String) -> Bool {
         bundle(for: "en").localizedString(forKey: key, value: missing, table: "Localizable") != missing
     }
+
+    /// Pseudo-localisation for layout tests (T110, REQ-LOC-001): applied to every catalogue string
+    /// before its placeholders are filled. Tests only; nil in the app.
+    nonisolated(unsafe) public static var pseudo: ((String) -> String)?
 
     private static let missing = "\u{1}missing\u{1}"
     private static let brandKey = "web.brand"

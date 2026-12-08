@@ -61,13 +61,14 @@ final class Store {
 
     /// Premium while any verified, unrevoked, unexpired entitlement for our products exists.
     func refreshEntitlements() async {
-        var premium = false
+        var entitlements: [Entitlement] = []
         for await result in Transaction.currentEntitlements {
-            guard case .verified(let t) = result, Self.productIDs.contains(t.productID), t.revocationDate == nil else { continue }
-            if let expiry = t.expirationDate, expiry <= Date() { continue }
-            premium = true
+            guard case .verified(let t) = result else { continue }
+            entitlements.append(Entitlement(productID: t.productID,
+                                            ownership: t.ownershipType == .familyShared ? .familyShared : .purchased,
+                                            revocationDate: t.revocationDate, expirationDate: t.expirationDate))
         }
-        set(premium: premium || forcePremium)
+        set(premium: Entitlement.grantsPremium(entitlements, now: Date()) || forcePremium)
     }
 
     /// Follows renewals, refunds and purchases made elsewhere while the app runs.
@@ -87,5 +88,22 @@ final class Store {
         AppGroupTierProvider.write(premium, to: defaults)
         onTierChange?(premium)
         if changed { WidgetReloader.placesOrDataChanged() }
+    }
+}
+
+/// The facts the store reads from one verified transaction (REQ-PAY-001, REQ-PAY-003). A family-shared
+/// entitlement unlocks premium exactly like a purchase; revoked or expired ones never do.
+struct Entitlement: Equatable {
+    enum Ownership: Equatable { case purchased, familyShared }
+
+    var productID: String
+    var ownership: Ownership
+    var revocationDate: Date?
+    var expirationDate: Date?
+
+    static func grantsPremium(_ entitlements: [Entitlement], now: Date) -> Bool {
+        entitlements.contains { e in
+            Store.productIDs.contains(e.productID) && e.revocationDate == nil && (e.expirationDate.map { $0 > now } ?? true)
+        }
     }
 }

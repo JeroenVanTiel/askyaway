@@ -19,7 +19,12 @@ final class MomentCenter {
         var isEnabled: (String) -> Bool
         var homeTimeZone: TimeZone
         var now: Date
+        var homeHours: WakingHours = .standard
+        var placeHours: (Place) -> WakingHours = { _ in .standard }
     }
+
+    /// Local notifications this center owns and replaces on every reschedule.
+    static let localPrefixes = ["reminder.", "awake.", "offset."]
 
     let notifications: NotificationCenterClient
     let permission: PermissionCoordinator
@@ -120,27 +125,47 @@ final class MomentCenter {
     // MARK: Important-day reminders
 
     /// Replaces all pending reminders with the plan from the current place files.
+    /// Important-day reminders (REQ-DAY-005), awake reminders (REQ-DAY-006) and offset-change notices
+    /// (REQ-DAY-007), all local, all tiers, none counted against the moment quota. Replaced as a whole
+    /// on every call; the nearest 60 are kept (iOS keeps 64 pending per app).
     func rescheduleReminders(context: Context) async {
-        let existing = await notifications.pendingIdentifiers().filter { $0.hasPrefix("reminder.") }
-        var planned: [(ImportantDayReminder, Place)] = []
-        if context.isEnabled("important_day") {
-            for place in context.places {
-                guard let file = context.files[place.cityId] else { continue }
-                planned += ReminderPlanner.plan(placeId: place.id.uuidString, days: file.days,
-                                                homeTimeZone: context.homeTimeZone, now: context.now).map { ($0, place) }
+        let existing = await notifications.pendingIdentifiers().filter { id in Self.localPrefixes.contains { id.hasPrefix($0) } }
+        var planned: [LocalNotification] = []
+        for place in context.places {
+            let placeId = place.id.uuidString
+            let tz = place.city.timeZone
+            if context.isEnabled("important_day"), let file = context.files[place.cityId] {
+                for reminder in ReminderPlanner.plan(placeId: placeId, days: file.days,
+                                                     homeTimeZone: context.homeTimeZone, now: context.now) {
+                    let day = Copy.optional(reminder.nameKey) ?? reminder.nameLocal ?? reminder.nameEn ?? ""
+                    let args = ["day": day, "name": place.name, "city": place.cityName]
+                    let body = Copy.optional(reminder.daysBefore == 0 ? Copy.Keys.reminderToday : Copy.Keys.reminderSoon, args) ?? ""
+                    planned.append(LocalNotification(id: reminder.id, title: day, body: body, fireDate: reminder.fireDate,
+                                                     userInfo: ["kind": "reminder", "placeId": placeId]))
+                }
+            }
+            if place.awakeReminder {
+                let body = Copy.optional(Copy.Keys.awakeBody, ["name": place.name]) ?? Copy.text("badge.good_time")
+                for reminder in AwakePlanner.plan(placeId: placeId, now: context.now, home: context.homeTimeZone,
+                                                  homeHours: context.homeHours, place: tz,
+                                                  placeHours: context.placeHours(place)) {
+                    planned.append(LocalNotification(id: reminder.id, title: place.name, body: body, fireDate: reminder.fireDate,
+                                                     userInfo: ["kind": "awake", "placeId": placeId]))
+                }
+            }
+            if context.isEnabled(OffsetText.preferenceType) {
+                for notice in OffsetChangePlanner.notices(placeId: placeId, home: context.homeTimeZone, place: tz, now: context.now) {
+                    let body = OffsetText.line(notice.change, name: place.name, homeTimeZone: context.homeTimeZone)
+                    planned.append(LocalNotification(id: notice.id, title: Copy.optional(Copy.Keys.offsetTitle) ?? place.name,
+                                                     body: body, fireDate: notice.fireDate,
+                                                     userInfo: ["kind": "offset", "placeId": placeId]))
+                }
             }
         }
-        planned.sort { $0.0.fireDate < $1.0.fireDate }
+        planned.sort { ($0.fireDate ?? .distantFuture) < ($1.fireDate ?? .distantFuture) }
         planned = Array(planned.prefix(Self.maxPendingReminders))
         notifications.removePending(existing)
         guard !planned.isEmpty, await permission.ensureAuthorized() else { return }
-        for (reminder, place) in planned {
-            let day = Copy.optional(reminder.nameKey) ?? reminder.nameLocal ?? reminder.nameEn ?? ""
-            let args = ["day": day, "name": place.name, "city": place.cityName]
-            let body = Copy.optional(reminder.daysBefore == 0 ? Copy.Keys.reminderToday : Copy.Keys.reminderSoon, args) ?? ""
-            await notifications.add(LocalNotification(
-                id: reminder.id, title: day, body: body, fireDate: reminder.fireDate,
-                userInfo: ["kind": "reminder", "placeId": place.id.uuidString]))
-        }
+        for notification in planned { await notifications.add(notification) }
     }
 }

@@ -5,7 +5,7 @@ import Foundation
 struct NotificationPreferences: Equatable {
     /// Moment types from place-file.v1 `moments[].type`, plus important-day reminders (REQ-DAY-005).
     static let types = ["first_snow", "heat_wave", "cold_snap", "storm", "earthquake", "hazard_alert",
-                        "holiday_tomorrow", "important_day"]
+                        "holiday_tomorrow", "important_day", "offset_change"]
 
     static func key(_ type: String) -> String { "settings.notify.\(type)" }
 

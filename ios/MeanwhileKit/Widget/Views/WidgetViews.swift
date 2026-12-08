@@ -37,22 +37,37 @@ public struct WidgetContent {
     }
 }
 
+/// How the system is rendering the home-screen families (REQ-SKY-005).
+public enum WidgetStyle: Equatable, Sendable {
+    /// Home screen and StandBy: the full-colour sky, full-bleed.
+    case standard
+    /// StandBy night mode (vibrant rendering): the system maps luminance to red, so the sky is dimmed
+    /// to keep the room dark and the white text at 4.5:1 or better (NFR-005).
+    case night
+
+    /// Black over the sky in night mode; 0 otherwise.
+    var dimming: Double { self == .night ? 0.8 : 0 }
+}
+
 /// The sky behind the home-screen families, with the text scrim for AA contrast (NFR-005).
 public struct WidgetSkyBackground: View {
     public var model: WidgetEntryModel
     public var shape: SkyShape
     /// Used only for the empty state (no place chosen): the sky over the user's home city.
     public var home: PlaceCity?
+    public var style: WidgetStyle
 
-    public init(model: WidgetEntryModel, shape: SkyShape = .wide, home: PlaceCity? = nil) {
+    public init(model: WidgetEntryModel, shape: SkyShape = .wide, home: PlaceCity? = nil, style: WidgetStyle = .standard) {
         self.model = model
         self.shape = shape
         self.home = home
+        self.style = style
     }
 
     public var body: some View {
         if let sky = model.frame?.sky ?? WidgetTimeline.backdropSky(at: model.date, home: home) {
             SkyCanvas(sky: sky, shape: shape, scrim: model.place != nil)
+                .overlay { if style == .night { Color.black.opacity(style.dimming) } }
         } else {
             Color.black
         }

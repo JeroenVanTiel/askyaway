@@ -20,8 +20,10 @@ final class AppModel {
 
     // Mirrors of AppSettings so SwiftUI observes changes; every write persists.
     var temperatureUnit: TemperatureUnit { didSet { settings.temperatureUnit = temperatureUnit } }
-    var defaultWakingWindow: WakingWindow { didSet { settings.defaultWakingWindow = defaultWakingWindow } }
-    var homeCity: PlaceCity? { didSet { settings.homeCity = homeCity } }
+    var defaultWakingWindow: WakingWindow {
+        didSet { settings.defaultWakingWindow = defaultWakingWindow; notificationInputsChanged() }
+    }
+    var homeCity: PlaceCity? { didSet { settings.homeCity = homeCity; notificationInputsChanged() } }
     var notifications: NotificationPreferences
     #if DEBUG
     /// Notification status before a `-deliverTestMoment` delivery (UI tests).
@@ -112,8 +114,15 @@ final class AppModel {
     private func momentContext() -> MomentCenter.Context {
         let now = clock()
         let prefs = notifications
+        let fallback = defaultWakingWindow
         return MomentCenter.Context(places: places, files: files, premium: isPremium,
-                                    isEnabled: { prefs.isEnabled($0) }, homeTimeZone: homeTimeZone, now: now)
+                                    isEnabled: { prefs.isEnabled($0) }, homeTimeZone: homeTimeZone, now: now,
+                                    homeHours: homeHours, placeHours: { $0.wakingWindow(default: fallback).hours })
+    }
+
+    /// Waking windows, the home city and the awake toggles feed the local notices (REQ-DAY-006/007).
+    private func notificationInputsChanged() {
+        startBackgroundWork { [weak self] in await self?.syncNotifications() }
     }
 
     /// Topics follow the places' cities; moments in the cached files and reminders are brought up
@@ -217,6 +226,16 @@ final class AppModel {
         place.wakingWindowOverride = window
         try store.save()
         reload()
+        notificationInputsChanged()
+    }
+
+    /// REQ-DAY-006: per place, off by default. Turning it on is what makes a reminder "ready", so the
+    /// permission prompt follows here and never during onboarding (REQ-MOM-004).
+    func setAwakeReminder(_ on: Bool, for place: Place) throws {
+        place.awakeReminder = on
+        try store.save()
+        reload()
+        notificationInputsChanged()
     }
 
     func rename(_ place: Place, to name: String) throws {

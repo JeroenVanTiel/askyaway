@@ -76,5 +76,20 @@ enum Copy {
         static let payTerms = "pay.terms"
         /// "Unlock with Premium" on a locked place after a downgrade (REQ-PLC-003).
         static let placeLocked = "main.locked"
+
+        // Proposed in S16, not yet in docs/strings (owner approval pending). Rendered with
+        // `Copy.optional`; each use has a fallback from approved copy or neutral symbols.
+        /// "{name} is awake now. Good time to call." (REQ-DAY-006).
+        static let awakeBody = "awake.body"
+        /// Per-place toggle in Settings: "Remind me when {name} wakes up".
+        static let awakeToggle = "set.awake_reminder"
+        /// "From {day}, {name} is {new} instead of {old}." (REQ-DAY-007).
+        static let offsetLine = "offset.change"
+        /// "{hours} h ahead", "{hours} h behind", "the same time".
+        static let offsetAhead = "offset.ahead"
+        static let offsetBehind = "offset.behind"
+        static let offsetSame = "offset.same"
+        /// Notification title: "Time difference changes".
+        static let offsetTitle = "offset.notice_title"
     }
 }
