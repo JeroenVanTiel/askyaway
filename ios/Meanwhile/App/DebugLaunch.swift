@@ -21,6 +21,12 @@ enum DebugLaunch {
     }
     /// Use the real notification center even when seeding (permission UI tests).
     static var systemNotifications: Bool { arguments.contains("-systemNotifications") }
+    /// The app is the host process of a unit-test bundle. StoreKit is left alone at launch then: the
+    /// first StoreKit call binds the process to an environment, and on a clean simulator that is the
+    /// Sandbox, before the tests' SKTestSession can select the .storekit configuration.
+    static var hostsUnitTests: Bool {
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    }
 
     /// Runs before the store opens.
     static func resetIfRequested() {

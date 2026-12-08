@@ -63,6 +63,9 @@ struct MeanwhileApp: App {
                 .environment(model)
                 .environment(store)
                 .task {
+                    #if DEBUG || PERF_SEED
+                    if DebugLaunch.hostsUnitTests { return }
+                    #endif
                     store.startObserving()
                     try? await store.loadProducts()
                     await store.refreshEntitlements()
