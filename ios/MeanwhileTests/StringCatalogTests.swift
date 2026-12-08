@@ -35,6 +35,21 @@ final class StringCatalogTests: XCTestCase {
                        "It has started to snow where Lena is.")
     }
 
+    /// `{app}` is the brand placeholder (the app name is not final): it comes from `web.brand`.
+    func testAppPlaceholderIsFilledFromTheBrandKey() {
+        let brand = L10n.string("web.brand", locale: "en")
+        XCTAssertFalse(brand.isEmpty)
+        for locale in ["en", "nl"] {
+            for key in ["card.signature", "card.send_note"] {
+                let text = L10n.string(key, locale: locale)
+                XCTAssertFalse(text.contains("{app}"), "\(locale) \(key): \(text)")
+                XCTAssertTrue(text.contains(L10n.string("web.brand", locale: locale)), "\(locale) \(key): \(text)")
+            }
+        }
+        XCTAssertEqual(L10n.string("card.signature", locale: "en"), "A sky from \(brand)")
+        XCTAssertEqual(L10n.string("card.signature", ["app": "Elsewhere"], locale: "en"), "A sky from Elsewhere")
+    }
+
     func testUnknownKeyFallsBackToTheKey() {
         XCTAssertEqual(L10n.string("does.not.exist", locale: "en"), "does.not.exist")
         XCTAssertFalse(L10n.has("does.not.exist"))

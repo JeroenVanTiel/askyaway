@@ -14,6 +14,10 @@ public enum L10n {
         for (name, value) in args {
             text = text.replacingOccurrences(of: "{\(name)}", with: value)
         }
+        // `{app}` is the brand placeholder (the name is not final); it comes from `web.brand`.
+        if args["app"] == nil, key != brandKey, text.contains("{app}") {
+            text = text.replacingOccurrences(of: "{app}", with: string(brandKey, locale: locale))
+        }
         return text
     }
 
@@ -23,6 +27,7 @@ public enum L10n {
     }
 
     private static let missing = "\u{1}missing\u{1}"
+    private static let brandKey = "web.brand"
 
     private static func bundle(for locale: String?) -> Bundle {
         guard let locale,

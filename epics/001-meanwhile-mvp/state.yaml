@@ -55,7 +55,7 @@ sprints:
     - { id: S15, name: ios-app-shell, layer: 4, status: completed, blocked_tasks: [T102], blocked_by: iphone-12-and-apple-developer-account }
     - { id: S09, name: ios-live-sky-and-their-day, layer: 5, status: completed, blocked_tasks: [T067], blocked_by: iphone-12-and-apple-developer-account }
     - { id: S10, name: ios-widgets, layer: 5, status: completed, blocked_tasks: [T072], blocked_by: device-and-apple-developer-account, open_items: [wire-widget-string-keys] }
-    - { id: S11, name: ios-moments-and-paywall, layer: 6, status: completed, completed_at: 2026-12-08, blocked_items: [fcm-firebase-apns, asc-products, real-purchase, device-push], proposed_string_keys: awaiting-owner }
+    - { id: S11, name: ios-moments-and-paywall, layer: 6, status: completed, completed_at: 2026-12-08, blocked_items: [fcm-firebase-apns, asc-products, real-purchase, device-push] }
     - { id: S16, name: ios-reach-and-reminders, layer: 7, status: pending, added: 2026-12-08 }
     - { id: S12, name: integration-privacy-release-readiness, layer: 8, status: blocked, blocked_by: macos-host }
     - { id: S13, name: android-foundation, layer: 9, status: blocked, blocked_by: M3 }
