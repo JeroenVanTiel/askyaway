@@ -31,7 +31,7 @@ shared_files_touched:
 blocked_items:
   - task: T072
     reason: "Widget memory per family and the 24 h reload count must be measured on a physical iPhone"
-    needs: "Owner: an Apple developer account (DEVELOPMENT_TEAM set, app group group.app.meanwhile.ios registered) and an iPhone on iOS 17+; install a Release build, add one widget of each family, measure peak memory of MeanwhileWidgetExtension with Instruments and count getTimeline calls for kind app.meanwhile.place over 24 h in Console.app; fill the table in docs/nfr-results.md (REQ-SKY-003 section)."
+    needs: "Owner: an Apple developer account (DEVELOPMENT_TEAM set, app group group.app.meanwhile.ios registered) and an iPhone on iOS 17+; run the MeanwhilePerformance scheme (WidgetMemoryTests is an in-process proxy, < 30 MB), check MeanwhileWidgetExtension in the Xcode memory gauge with one widget of each family, and count getTimeline calls for kind app.meanwhile.place over 24 h in Console.app; fill docs/nfr-results.md (REQ-SKY-003)."
 follow_ups:
   - "Wire the widget keys added to docs/strings on 2026-12-07 (widget.empty, widget.locked, widget.gallery_title, widget.gallery_description, widget.place_label, sky.updated_ago with {hours}) into ios/MeanwhileKit/Widget/Views/WidgetViews.swift, ios/MeanwhileWidget/SelectPlaceIntent.swift and the widget configuration; until then the widget shows no text for those states."
   - "S11: replace StubTierProvider (MeanwhileKit/Widget/TierProvider.swift) with the StoreKit tier, and pass it to WidgetTimelineSource in ios/MeanwhileWidget/Provider.swift."

@@ -22,7 +22,7 @@ deviations:
 blocked_items:
   - task: T102
     reason: "4-char city search < 30 ms must be measured on a physical iPhone 12"
-    needs: "Owner: an Apple developer account (team id set in Xcode signing) and an iPhone 12; install a Release build, run CityIndexLoaderTests.testFourCharacterQueryTimingOnSimulator on the device or profile with Instruments, record in docs/nfr-results.md"
+    needs: "Owner: an Apple developer account (team id for signing) and an iPhone 12, or a device cloud; run the MeanwhilePerformance scheme on it (CitySearchPerformanceTests asserts < 30 ms on a device) and copy the PERF T102 lines into docs/nfr-results.md (REQ-PLC-002)."
 follow_ups:
   - "CI job ios-app (macos-15 runner) is unverified: the project was built with Xcode 27.2 locally; check the runner's Xcode and simulator name."
   - "App signing: set DEVELOPMENT_TEAM and register the app group in the developer portal before any device build."
