@@ -857,6 +857,14 @@ backlog:
   - id: BL-14
     name: Apple Watch
     summary: Complications and Smart Stack widgets showing a place's time, sky colour and call badge; places synced from the iPhone.
+  - id: BL-15
+    name: Sunset there
+    summary: A quiet moment shortly before sunset or golden hour at a place ("The sun sets where Mama is in 20 minutes"), so the user can send a sky card at the right time. Computed on device from the sun model; no push, no pipeline change. Opt-in per place, at most once per place per week. Seen in OurSky (2026-12, golden-hour prompt).
+    cost: none
+  - id: BL-16
+    name: Same weather
+    summary: A moment when home and a place have the same notable weather at the same time ("It is snowing on both of you"). Computed on device from the home place file and the place's place file; only for rain, snow, fog and clear starry nights. Complements BL-06. Seen in OurSky (2026-12, same-conditions alert).
+    cost: none
 ```
 
 ## 13. Open questions
