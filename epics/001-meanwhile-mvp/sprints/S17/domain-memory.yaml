@@ -1,0 +1,26 @@
+version: "1.0"
+created: 2026-12-10T12:00:00Z
+last_updated: 2026-12-10T12:00:00Z
+goal:
+  original_prompt: "Sprint S17 ios-manage-and-polish of epic 001-meanwhile-mvp"
+  expanded_description: "Manage places (rename, reorder, delete with confirmation), the place photo shown as a round window on the hill in their sky, restore and manage subscription in Settings, Terms of Use and privacy links on the paywall, a notifications-off state, and send feedback."
+  success_criteria:
+    - "swift test in ios/MeanwhileCore and xcodebuild test stay green (per-test timeouts on)"
+    - "Existing no-photo snapshots unchanged; new photo snapshots for panel, Their day, small, medium, RTL and accessibility XXXL"
+    - "Every delete asks for confirmation; cancel changes nothing"
+    - "The photo never leaves the device and never appears in the sky card or accessory widgets"
+  constraints:
+    - "Do not modify schemas/**, fixtures/**, assets/sky/*.json, docs/strings/*.json"
+    - "Owner reviews simulator screenshots before the push; ask before pushing; one push for all of S17"
+    - "Placeholders: Apple standard EULA for the Terms of Use, AppConfig.supportEmail"
+features:
+  - {id: T111, name: "Manage places tests", status: pending, priority: 1, dependencies: [], domain: ios}
+  - {id: T112, name: "Place list with rename, reorder and delete", status: pending, priority: 2, dependencies: [T111], domain: ios}
+  - {id: T113, name: "Place photo, shown in their sky", status: pending, priority: 3, dependencies: [T112], domain: ios}
+  - {id: T114, name: "Restore and manage subscription in Settings", status: pending, priority: 4, dependencies: [], domain: ios}
+  - {id: T115, name: "Terms of Use and privacy links on the paywall", status: pending, priority: 5, dependencies: [], domain: ios}
+  - {id: T116, name: "Notifications-off state", status: pending, priority: 6, dependencies: [], domain: ios}
+  - {id: T117, name: "Send feedback", status: pending, priority: 7, dependencies: [], domain: ios}
+log: []
+tried: {}
+current: {feature_id: T111, started_at: 2026-12-10T12:00:00Z, status: in_progress}

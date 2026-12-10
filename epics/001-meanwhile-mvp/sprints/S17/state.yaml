@@ -1,0 +1,14 @@
+sprint:
+  id: S17
+  name: ios-manage-and-polish
+  status: in_progress   # in_progress | completed | failed | blocked
+  started_at: 2026-12-10T12:00:00Z
+  completed_at: null
+  build_host: macOS 26.6.2, Xcode 27.2, iOS 27.2 simulator (iPhone 17)
+  branch: sprint/S17-ios-manage-and-polish
+tasks:
+  total: 7
+  completed: 0
+  blocked: 0
+progress:
+  done: []
