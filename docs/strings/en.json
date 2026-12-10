@@ -175,6 +175,9 @@
   "set.feedback_subject": "Feedback on {app}",
   "pay.terms_of_use": "Terms of Use",
 
+  "set.warnings_note": "Weather warnings and earthquakes in {app} are for information only. Always follow official warnings and local authorities.",
+  "moment.warning_note": "For information only. Follow official local warnings.",
+
   "offset.change": "From {day}, {name} is {new} instead of {old}.",
   "offset.ahead": "{hours} h ahead",
   "offset.behind": "{hours} h behind",
