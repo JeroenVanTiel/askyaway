@@ -2,8 +2,8 @@ import SwiftUI
 import StoreKit
 import MeanwhileKit
 
-/// Paywall (REQ-PAY-001): yearly first and selected, then monthly and lifetime, the renewal terms
-/// and "Restore purchases". Shown only when the user tries a premium action.
+/// Paywall (REQ-PAY-001): yearly first and selected, then monthly and lifetime, the renewal terms,
+/// links to the Terms of Use and the privacy policy, and "Restore purchases". Shown only when the user tries a premium action.
 struct PaywallScreen: View {
     @Environment(Store.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -46,6 +46,21 @@ struct PaywallScreen: View {
                     Text(verbatim: terms).font(.footnote).foregroundStyle(Theme.inkSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                // Guideline 3.1.2: the Terms of Use (EULA) and the privacy policy, under the renewal terms.
+                HStack(spacing: 20) {
+                    Link(destination: AppConfig.termsOfUseURL) {
+                        Text(verbatim: Copy.text("pay.terms_of_use"))
+                    }
+                    .accessibilityIdentifier("pay.terms_of_use")
+                    Link(destination: AppConfig.privacyPolicyURL) {
+                        Text(verbatim: Copy.text("set.privacy"))
+                    }
+                    .accessibilityIdentifier("pay.privacy")
+                }
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(Theme.ink)
+                .underline()
+                .frame(maxWidth: .infinity, minHeight: 44)
                 Button {
                     Task {
                         busy = true
