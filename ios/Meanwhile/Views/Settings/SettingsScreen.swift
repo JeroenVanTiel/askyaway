@@ -1,9 +1,9 @@
 import SwiftUI
 import MeanwhileKit
 
-/// Settings (REQ-SET-001): home city, temperature unit, default and per-place waking hours,
-/// per-type notification toggles (stored; scheduling is S11), restore purchases (placeholder until
-/// the paywall), About with attribution, and the privacy policy.
+/// Settings (REQ-SET-001): home city, temperature unit, the people (rename, reorder, delete, photo,
+/// per-place waking hours and awake reminder), default waking hours, per-type notification toggles,
+/// restore purchases, About with attribution, and the privacy policy.
 struct SettingsScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -33,23 +33,13 @@ struct SettingsScreen: View {
                     .accessibilityIdentifier("set.unit")
                 }
 
+                PeopleSection()
+
                 Section {
                     WakingWindowRow(title: Copy.optional(Copy.Keys.defaultWakingWindow),
                                     window: Binding(get: { model.defaultWakingWindow },
                                                     set: { model.defaultWakingWindow = $0 }))
                         .accessibilityIdentifier("set.waking.default")
-                    ForEach(model.places, id: \.id) { place in
-                        WakingWindowRow(title: place.name,
-                                        window: Binding(get: { place.wakingWindow(default: model.defaultWakingWindow) },
-                                                        set: { try? model.setWakingWindow($0, for: place) }))
-                            .accessibilityIdentifier("set.waking.place")
-                        Toggle(isOn: Binding(get: { place.awakeReminder },
-                                             set: { try? model.setAwakeReminder($0, for: place) })) {
-                            Text(verbatim: Copy.optional(Copy.Keys.awakeToggle, ["name": place.name])
-                                 ?? "\(place.name): \(Copy.text("badge.good_time"))")
-                        }
-                        .accessibilityIdentifier("set.awake.place")
-                    }
                 } header: {
                     Text(verbatim: Copy.text("set.waking_window"))
                 }
@@ -75,6 +65,9 @@ struct SettingsScreen: View {
                     .accessibilityIdentifier("set.privacy")
                 }
             }
+            .navigationDestination(for: UUID.self) { id in
+                PlaceSettingsScreen(placeID: id)
+            }
             .navigationTitle(Text(verbatim: Copy.text("set.title")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -85,6 +78,7 @@ struct SettingsScreen: View {
                 }
             }
         }
+        .modifier(DeletePlaceConfirmation())
     }
 }
 
