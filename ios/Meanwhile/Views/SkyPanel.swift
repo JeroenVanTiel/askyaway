@@ -91,6 +91,7 @@ struct SkyPanel: View {
             } else {
                 SkyCanvas(sky: model.sky, shape: .wide, scrim: true)
             }
+            SkyPhotoLayer(photo: model.photo)
         }
         .clipShape(RoundedRectangle(cornerRadius: Theme.panelCorner, style: .continuous))
     }

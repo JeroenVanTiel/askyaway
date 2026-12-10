@@ -68,6 +68,8 @@ public struct WidgetSkyBackground: View {
         if let sky = model.frame?.sky ?? WidgetTimeline.backdropSky(at: model.date, home: home) {
             SkyCanvas(sky: sky, shape: shape, scrim: model.place != nil)
                 .overlay { if style == .night { Color.black.opacity(style.dimming) } }
+                // Small, medium and StandBy only: lock-screen families never draw this background.
+                .overlay { SkyPhotoLayer(photo: model.place?.photo, dimming: style.dimming) }
         } else {
             Color.black
         }
@@ -154,6 +156,8 @@ public struct MediumWidgetView: View {
                         .font(.system(size: 15, weight: .semibold))
                         .modifier(SkyText())
                         .padding(.top, 6)
+                        // Leave the photo window on the hill free.
+                        .padding(.trailing, content.model.place?.photo == nil ? 0 : SkyPhotoLayer.textReserve)
                 }
                 Spacer(minLength: 0)
             }

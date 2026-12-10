@@ -196,7 +196,7 @@ final class AppModel {
     func panelModel(for place: Place, now: Date) -> SkyPanelModel {
         SkyPanelModel.make(id: place.id, name: place.name, city: place.city, file: file(for: place), now: now,
                            unit: temperatureUnit, homeTimeZone: homeTimeZone, homeHours: homeHours,
-                           placeHours: hours(for: place))
+                           placeHours: hours(for: place), photo: place.photo)
     }
 
     @discardableResult
@@ -241,6 +241,11 @@ final class AppModel {
     /// fall back to the first remaining place; the reminders are rebuilt without it.
     func delete(_ place: Place) throws {
         let id = place.id
+        // The photo goes first, so no image data outlives the place (REQ-PLC-006).
+        if place.photo != nil {
+            place.photo = nil
+            try store.save()
+        }
         try store.delete(place)
         reload()
         WidgetReloader.placesOrDataChanged()
@@ -262,6 +267,29 @@ final class AppModel {
         try store.save()
         reload()
         notificationInputsChanged()
+    }
+
+    // MARK: Place photo (REQ-PLC-006)
+
+    /// Stores the picked image downscaled (long side 512 px, JPEG, no metadata) and reloads the
+    /// widgets. The work happens off the main actor; the current photo stays if the data is unreadable.
+    func setPhoto(_ picked: Data, for place: Place) async throws {
+        let downscaled = await Task.detached(priority: .userInitiated) { PlacePhoto.downscaled(picked) }.value
+        guard let downscaled else { throw PlacePhoto.Failure.unreadable }
+        place.photo = downscaled
+        try store.save()
+        reload()
+        WidgetReloader.placesOrDataChanged()
+    }
+
+    /// Deletes the stored image; the panel, Their day and every widget return to the no-photo look.
+    /// The settings screen asks for confirmation before calling this.
+    func removePhoto(for place: Place) throws {
+        guard place.photo != nil else { return }
+        place.photo = nil
+        try store.save()
+        reload()
+        WidgetReloader.placesOrDataChanged()
     }
 
     func rename(_ place: Place, to name: String) throws {
