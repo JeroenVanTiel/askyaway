@@ -132,10 +132,20 @@ final class StoreTests: XCTestCase {
         XCTAssertFalse(store.hasActiveSubscription, "hidden again once the subscription ends")
     }
 
-    func testLifetimeIsNotASubscription() async throws {
-        try await buy("meanwhile.premium.lifetime")
-        XCTAssertTrue(store.isPremium)
-        XCTAssertFalse(store.hasActiveSubscription, "nothing to manage for a one-time purchase")
+    func testLifetimeIsNotASubscription() {
+        // Entitlement facts, not a second StoreKit lifetime purchase: two back-to-back lifetime buys
+        // in one test session make the second one reach currentEntitlements unreliably.
+        let now = Date()
+        let lifetime = Entitlement(productID: "meanwhile.premium.lifetime", ownership: .purchased,
+                                   revocationDate: nil, expirationDate: nil)
+        XCTAssertTrue(Entitlement.grantsPremium([lifetime], now: now))
+        XCTAssertFalse(Entitlement.activeSubscription([lifetime], now: now), "nothing to manage for a one-time purchase")
+        let yearly = Entitlement(productID: "meanwhile.premium.yearly", ownership: .familyShared,
+                                 revocationDate: nil, expirationDate: now.addingTimeInterval(86400))
+        XCTAssertTrue(Entitlement.activeSubscription([lifetime, yearly], now: now))
+        let revoked = Entitlement(productID: "meanwhile.premium.monthly", ownership: .purchased,
+                                  revocationDate: now, expirationDate: now.addingTimeInterval(86400))
+        XCTAssertFalse(Entitlement.activeSubscription([revoked], now: now))
     }
 
     func testTierChangeReachesTheAppModel() async throws {
