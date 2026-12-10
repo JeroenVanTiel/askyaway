@@ -79,14 +79,63 @@ final class StoreTests: XCTestCase {
     }
 
     func testRestoreFindsAPurchaseMadeElsewhere() async throws {
-        try await session.buyProduct(identifier: "meanwhile.premium.lifetime")
+        // `buy` waits until the purchase is in currentEntitlements; `fresh` has not seen it.
+        try await buy("meanwhile.premium.lifetime")
         var synced = false
-        let fresh = Store(defaults: defaults, sync: { synced = true })
+        // Its own defaults: `store` already wrote the tier to the shared ones.
+        let fresh = Store(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!, sync: { synced = true })
         XCTAssertFalse(fresh.isPremium)
         await fresh.restore()
         XCTAssertTrue(synced, "restore asks the App Store to sync")
         try await waitForPremium(fresh)
         XCTAssertTrue(fresh.isPremium)
+    }
+
+    // T114 (REQ-SET-001): Settings runs the same restore as the paywall and reports the outcome.
+
+    func testRestoreReportsWhatItFound() async throws {
+        try await buy("meanwhile.premium.lifetime")
+        let fresh = Store(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!, sync: {})
+        XCTAssertFalse(fresh.isPremium)
+        let outcome = await fresh.restore()
+        XCTAssertEqual(outcome, .restored)
+        XCTAssertTrue(fresh.isPremium)
+    }
+
+    func testRestoreWithNothingToRestoreSaysSo() async throws {
+        let fresh = Store(defaults: defaults, sync: {})
+        let outcome = await fresh.restore()
+        XCTAssertEqual(outcome, .nothingFound)
+        XCTAssertFalse(fresh.isPremium)
+    }
+
+    func testRestoreThatCannotReachTheAppStoreFails() async throws {
+        struct Offline: Error {}
+        let fresh = Store(defaults: defaults, sync: { throw Offline() })
+        let outcome = await fresh.restore()
+        XCTAssertEqual(outcome, .failed)
+    }
+
+    func testManageSubscriptionOnlyWhileASubscriptionIsActive() async throws {
+        XCTAssertFalse(store.hasActiveSubscription)
+        try await buy("meanwhile.premium.monthly")
+        XCTAssertTrue(store.hasActiveSubscription)
+        // Stop the renewal and expire it, so nothing renews into the next test either.
+        for transaction in session.allTransactions() where transaction.productIdentifier == "meanwhile.premium.monthly" {
+            try session.disableAutoRenewForTransaction(identifier: transaction.identifier)
+        }
+        try session.expireSubscription(productIdentifier: "meanwhile.premium.monthly")
+        for _ in 0..<100 where store.hasActiveSubscription {
+            try await Task.sleep(for: .milliseconds(100))
+            await store.refreshEntitlements()
+        }
+        XCTAssertFalse(store.hasActiveSubscription, "hidden again once the subscription ends")
+    }
+
+    func testLifetimeIsNotASubscription() async throws {
+        try await buy("meanwhile.premium.lifetime")
+        XCTAssertTrue(store.isPremium)
+        XCTAssertFalse(store.hasActiveSubscription, "nothing to manage for a one-time purchase")
     }
 
     func testTierChangeReachesTheAppModel() async throws {
