@@ -1,0 +1,85 @@
+name: ios
+
+# macOS minutes are billed at about 10x on a private repo, so this job only runs when something the
+# iOS build reads changes. Start it by hand from the Actions tab (workflow_dispatch) when needed.
+on:
+  push:
+    paths:
+      - "ios/**"
+      - "assets/sky/**"
+      - "data/**"
+      - "fixtures/**"
+      - "schemas/**"
+      - "docs/strings/**"
+      - "tools/gen-xcstrings.swift"
+      - ".github/workflows/ios.yml"
+  pull_request:
+    paths:
+      - "ios/**"
+      - "assets/sky/**"
+      - "data/**"
+      - "fixtures/**"
+      - "schemas/**"
+      - "docs/strings/**"
+      - "tools/gen-xcstrings.swift"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # iOS app shell (S15). Unverified on GitHub runners: the project was built on Xcode 27.2 locally.
+  ios-app:
+    # Same toolchain as the build host: Xcode 27.2 with the iOS 27.2 simulator (iPhone 17). The
+    # xcode-27 image (macOS 27, Apple Silicon) defaults to Xcode 27.1, so 27.2 is selected explicitly.
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+      - name: Select Xcode 27.2
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
+          xcrun simctl list devices available | grep -E "iPhone 17 " || true
+      - name: Decompress the city index for the Swift tests
+        run: gunzip -k data/city-index.v1.json.gz
+      - name: MeanwhileCore tests on macOS
+        working-directory: ios/MeanwhileCore
+        run: swift test
+      - name: String Catalog is up to date with docs/strings
+        run: swift tools/gen-xcstrings.swift --check
+      - name: Boot the test simulator
+        # The image has an "iPhone 17" for iOS 27.0 and 27.2: boot the 27.2 one by UDID and wait
+        # until it is fully booted, so the first UI test launch does not race the boot.
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for d in devices.get("com.apple.CoreSimulator.SimRuntime.iOS-27-2", []) if d["name"] == "iPhone 17"))
+          ')
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+      - name: xcodebuild test
+        working-directory: ios
+        # Per-test timeouts: a hung test fails after its allowance instead of blocking the job.
+        run: >
+          xcodebuild test -project Meanwhile.xcodeproj -scheme Meanwhile
+          -destination "platform=iOS Simulator,id=$SIM_UDID"
+          -parallel-testing-enabled NO
+          -test-timeouts-enabled YES
+          -default-test-execution-time-allowance 120
+          -maximum-test-execution-time-allowance 300
+          -resultBundlePath "$RUNNER_TEMP/Meanwhile.xcresult"
+          CODE_SIGNING_ALLOWED=YES
+      - name: Upload the test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-xcresult
+          path: ${{ runner.temp }}/Meanwhile.xcresult
+          retention-days: 7
