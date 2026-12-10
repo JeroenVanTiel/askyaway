@@ -14,10 +14,20 @@ struct PeopleSection: View {
                     PlaceRow(place: place, locked: model.isLocked(place))
                 }
                 .accessibilityIdentifier("set.place.row")
-            }
-            .onDelete { offsets in
-                if let i = offsets.first, model.places.indices.contains(i) {
-                    model.requestDeletion(of: model.places[i])
+                // Not `onDelete` or a destructive role: both remove the row before the confirmation
+                // is answered, so a cancel would leave it missing from the list.
+                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                    Button {
+                        model.requestDeletion(of: place)
+                    } label: {
+                        Label {
+                            Text(verbatim: Copy.text("set.place.delete"))
+                        } icon: {
+                            Image(systemName: "trash")
+                        }
+                    }
+                    .tint(.red)
+                    .accessibilityIdentifier("set.place.swipe.delete")
                 }
             }
             .onMove { source, destination in
@@ -154,6 +164,7 @@ struct DeletePlaceConfirmation: ViewModifier {
             } label: {
                 Text(verbatim: Copy.text("set.cancel"))
             }
+            .accessibilityIdentifier("set.place.delete.cancel")
         } message: { place in
             Text(verbatim: Copy.text("set.place.delete_body", ["name": place.name]))
         }
