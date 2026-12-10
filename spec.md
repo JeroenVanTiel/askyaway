@@ -1,8 +1,8 @@
 ---
 spec: meanwhile
-spec_version: 0.2.1
+spec_version: 0.2.2
 status: draft
-updated: 2026-12-10
+updated: 2026-12-11
 owner: product owner (solo founder)
 product_name: Meanwhile        # working title, not trademark-checked (OQ-01)
 tagline: "Meanwhile, where they are."
@@ -212,6 +212,16 @@ attribution:
     - Reordering changes the order in the place list, the widget place picker and the Control place picker.
     - The confirmation can be cancelled; cancelling changes nothing.
 
+- id: REQ-PLC-006
+  title: Place photo
+  must: The user can add, replace and remove an optional photo per place in that place's settings, using the system photo picker (no photo-library permission). The photo is shown as a small round "window" with a white ring in the bottom trailing corner of the sky, on the hill.
+  acceptance:
+    - The photo appears in the sky panel, the Their day header, the small and medium home-screen widgets and StandBy; not in lock-screen (accessory) widgets.
+    - The photo is stored downscaled on the device only (REQ-PLC-004) and is never part of a network request or the sky card (proxy capture test).
+    - Without a photo the sky looks exactly as before (snapshot tests unchanged).
+    - "Remove photo" (with confirmation) deletes the stored image from the device and returns the panel, Their day and every widget to the no-photo look; deleting a place (REQ-PLC-005) deletes its photo too.
+    - The time, temperature and status stay legible with a photo, including at accessibility text sizes and right-to-left.
+
 - id: REQ-SKY-001
   title: Sky panel
   must: Each place renders a sky panel showing local time (HH:mm, tabular numerals), temperature (°C default, °F setting), and a sky drawn by the sky model (§8).
@@ -381,7 +391,12 @@ dedupe: Same type for the same city within 7 days is one moment (except earthqua
 
 - id: REQ-SET-001
   title: Settings
-  must: Settings contains home city, temperature unit, default waking window, the place list (rename, reorder, delete; REQ-PLC-005), per-place waking window, per-place awake reminder (REQ-DAY-006), notification toggles per moment type, restore purchases, about and attribution, privacy policy.
+  must: Settings contains home city, temperature unit, default waking window, the place list (rename, reorder, delete, photo; REQ-PLC-005, REQ-PLC-006), per-place waking window, per-place awake reminder (REQ-DAY-006), notification toggles per moment type, restore purchases, manage subscription, send feedback, about and attribution, privacy policy.
+  acceptance:
+    - Restore purchases in Settings runs the same restore as the paywall and reports the result.
+    - Manage subscription opens the system subscription sheet; it is shown only while a subscription is active.
+    - When notification permission is denied, the notification section says so and offers a button to the app's page in the system Settings; the moment toggles are shown as not delivering.
+    - Send feedback opens a mail draft to the support address with the app version and iOS version; no other data is attached.
 ```
 
 ### 6.5 Monetisation
@@ -426,7 +441,7 @@ tiers:
 
 - id: REQ-PAY-001
   title: Paywall
-  must: The paywall shows yearly first, then monthly and lifetime, the renewal terms, and restore purchases. It appears only when the user tries a premium action.
+  must: The paywall shows yearly first, then monthly and lifetime, the renewal terms, restore purchases, and links to the Terms of Use (EULA) and the privacy policy (App Store Review Guideline 3.1.2). It appears only when the user tries a premium action.
 - id: REQ-PAY-002
   title: Severe alerts never paywalled
   must: No code path gates severe moments on tier.

@@ -5,7 +5,7 @@ Index for the epic. The task definitions live in `sprints/SNN/tasks.md` (that is
 in [sprint-plan.md](sprint-plan.md).
 
 - **Source**: `/spec.md` v0.1.0 (requirement IDs referenced in each task's `<reqs>`)
-- **Task ids**: T001–T110, global and stable. Never renumber; deprecate instead. T059 moved
+- **Task ids**: T001–T117, global and stable. Never renumber; deprecate instead. T059 moved
   from S08 to S15 on 2026-12-06 when S08 was split; T100–T102 were added then. T103–T110 (S16)
   were added on 2026-12-08 after the competitor review.
 - **Type key**: `test` = write the failing test first, `impl` = make it pass, `config`, `docs`,
@@ -28,10 +28,11 @@ in [sprint-plan.md](sprint-plan.md).
 | S10 | ios-widgets (requires macOS) | 5 | 14 | 5 | T068–T072 |
 | S11 | ios-moments-and-paywall (requires macOS) | 6 | 22 | 8 | T073–T080 |
 | S16 | ios-reach-and-reminders (requires macOS) | 7 | 16 | 8 | T103–T110 |
+| S17 | ios-manage-and-polish (requires macOS, added 2026-12-11) | 7 | 14 | 7 | T111–T117 |
 | S12 | integration-privacy-release-readiness (requires macOS) | 8 | 14 | 6 | T081–T086 |
 | S13 | android-foundation (M3 gate) | 9 | 16 | 5 | T087–T091 |
 | S14 | android-parity | 10 | 36 | 8 | T092–T099 |
-| | **Total** | | **254** | **110** | |
+| | **Total** | | **268** | **117** | |
 
 ## Cross-sprint inputs
 
