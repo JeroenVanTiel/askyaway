@@ -35,6 +35,9 @@ final class AppModel {
     var pendingNavigation: PendingNavigation?
     /// Set by the store from verified transactions (REQ-PAY-001).
     var isPremium = false
+    /// The user turned notifications off for the app (REQ-SET-001): Settings says so and links to
+    /// the system Settings. Re-read when the app comes to the foreground and when Settings opens.
+    private(set) var notificationsDenied = false
 
     /// Injected in tests; the notification logic reads the time from here.
     @ObservationIgnored var clock: () -> Date = { Date() }
@@ -181,6 +184,12 @@ final class AppModel {
             return QuietMoment(momentId: record.momentId, line: text.title,
                                time: Formatting.clock(record.at, place.city.timeZone))
         }
+    }
+
+    /// Reads the permission without asking for it (REQ-MOM-004: the prompt stays tied to a ready
+    /// notification).
+    func refreshNotificationStatus() async {
+        notificationsDenied = await moments.permission.status() == .denied
     }
 
     /// Waits for the background work started by the last place change.

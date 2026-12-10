@@ -20,7 +20,12 @@ struct RootView: View {
         }
         .task { await model.refresh(trigger: .scheduled) }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await model.refresh(trigger: .foreground) } }
+            if phase == .active {
+                Task {
+                    await model.refreshNotificationStatus()
+                    await model.refresh(trigger: .foreground)
+                }
+            }
         }
     }
 }
