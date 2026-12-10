@@ -817,6 +817,23 @@
         }
       }
     },
+    "moment.warning_note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For information only. Follow official local warnings."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen ter informatie. Volg de officiële lokale waarschuwingen."
+          }
+        }
+      }
+    },
     "offset.ahead" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2105,6 +2122,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wakkere uren"
+          }
+        }
+      }
+    },
+    "set.warnings_note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weather warnings and earthquakes in {app} are for information only. Always follow official warnings and local authorities."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weerwaarschuwingen en aardbevingen in {app} zijn alleen ter informatie. Volg altijd de officiële waarschuwingen en de lokale autoriteiten."
           }
         }
       }

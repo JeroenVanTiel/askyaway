@@ -1,6 +1,7 @@
 // T078: sky card (REQ-MOM-005). The share payload is the user's line plus https://<domain>/s/<city_id>;
 // no display name unless the user typed it.
 import XCTest
+import SwiftUI
 @testable import Meanwhile
 import MeanwhileKit
 
@@ -57,5 +58,41 @@ final class SkyCardTests: XCTestCase {
         assertSnapshot(SkyCardImage(model: card, message: "Thinking of you. Is it sticking?").frame(width: 350)
                         .padding(20).background(Theme.background),
                        size: CGSize(width: 390, height: 480), named: "skycard_krakow")
+    }
+
+    // T118 (REQ-MOM-006): storm, earthquake and hazard_alert cards say the warning is informative only.
+    private func card(_ type: String) -> SkyCardModel {
+        SkyCardModel.make(type: type, place: place, file: file, now: file.generatedAt.addingTimeInterval(40 * 60), unit: .celsius)
+    }
+
+    func testWarningCardsCarryTheNote() {
+        let note = "For information only. Follow official local warnings."
+        for type in ["storm", "earthquake", "hazard_alert"] {
+            XCTAssertEqual(card(type).warningNote, note, type)
+            XCTAssertTrue(card(type).imageTexts(message: "").contains(note), "travels with the shared image")
+            XCTAssertFalse(card(type).shareText(message: card(type).defaultLine).contains(note), "not in the message text")
+        }
+        for type in ["first_snow", "heat_wave", "cold_snap", "holiday_tomorrow"] {
+            XCTAssertNil(card(type).warningNote, type)
+        }
+    }
+
+    private func stormCard() -> some View {
+        SkyCardImage(model: card("storm"), message: "Stay safe tonight.").frame(width: 350)
+            .padding(20).background(Theme.background)
+    }
+
+    func testStormCardSnapshot() {
+        assertSnapshot(stormCard(), size: CGSize(width: 390, height: 540), named: "skycard_storm_note")
+    }
+
+    func testStormCardRightToLeft() {
+        assertSnapshot(stormCard(), size: CGSize(width: 390, height: 540), named: "skycard_storm_note_rtl",
+                       layoutDirection: .rightToLeft)
+    }
+
+    func testStormCardAtAccessibilityXXXL() {
+        assertSnapshot(stormCard(), size: CGSize(width: 390, height: 900), named: "skycard_storm_note_xxxl",
+                       dynamicType: AccessibilityLayoutTests.xxxl)
     }
 }

@@ -29,6 +29,23 @@ final class MomentTextTests: XCTestCase {
         }
     }
 
+    func testWarningsAreStormEarthquakeAndHazardOnly() {
+        XCTAssertEqual(MomentText.warningTypes, ["storm", "earthquake", "hazard_alert"])
+        for type in ["first_snow", "heat_wave", "cold_snap", "holiday_tomorrow"] { XCTAssertFalse(MomentText.isWarning(type)) }
+    }
+
+    func testTheWarningNoteIsNeverInTheNotificationText() throws {
+        // REQ-MOM-006: the note belongs on the card, not in the notification.
+        for locale in ["en", "nl"] {
+            let lookup = try catalogue(locale)
+            let note = try XCTUnwrap(lookup(MomentText.warningNoteKey, [:]), locale)
+            for type in MomentText.warningTypes {
+                let text = try XCTUnwrap(MomentText.make(type: type, name: "Lena", city: "Kraków", lookup: lookup))
+                XCTAssertFalse(text.title.contains(note) || text.body.contains(note), "\(locale) \(type)")
+            }
+        }
+    }
+
     func testUnknownTypeOrUnfilledPlaceholderGivesNoText() throws {
         let lookup = try catalogue("en")
         XCTAssertNil(MomentText.make(type: "volcano", name: "Lena", city: "Kraków", lookup: lookup))

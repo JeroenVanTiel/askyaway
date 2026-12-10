@@ -207,7 +207,21 @@ struct NotificationTogglesSection: View {
                 }
             } header: {
                 Text(verbatim: Copy.text("set.notifications"))
+            } footer: {
+                WarningsNote()
             }
+        }
+    }
+}
+
+/// REQ-MOM-006: warnings and earthquakes are for information only. Shown under the notification
+/// toggles and in About; nothing when the string is missing.
+struct WarningsNote: View {
+    var body: some View {
+        if let note = Copy.optional(Copy.Keys.warningsNote) {
+            Text(verbatim: note)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("set.warnings_note")
         }
     }
 }
@@ -252,6 +266,7 @@ struct AboutScreen: View {
             if let body = Copy.optional(Copy.Keys.aboutBody) {
                 Section { Text(verbatim: body) }
             }
+            Section { WarningsNote() }
             Section {
                 ForEach(Attribution.all) { source in
                     Link(destination: source.url) {
