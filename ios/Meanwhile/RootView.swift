@@ -10,7 +10,7 @@ struct RootView: View {
 
     var body: some View {
         Group {
-            if model.places.isEmpty {
+            if model.showsOnboarding {
                 OnboardingScreen()
             } else if model.showWidgetPrompt {
                 WidgetPromptScreen()

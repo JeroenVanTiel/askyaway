@@ -213,6 +213,32 @@ final class AppModel {
         return place
     }
 
+    // MARK: Manage places (REQ-PLC-005)
+
+    /// The place a delete confirmation is showing for; nil when none is.
+    var pendingDeletion: Place?
+
+    /// Onboarding shows until a place exists, and again after the last one is deleted.
+    var showsOnboarding: Bool { places.isEmpty }
+
+    /// Every delete asks first: the list's swipe action and the place screen's button both call this,
+    /// and the confirmation dialog then calls `confirmDeletion()` or `cancelDeletion()`.
+    func requestDeletion(of place: Place) {
+        pendingDeletion = place
+    }
+
+    func cancelDeletion() {
+        pendingDeletion = nil
+    }
+
+    func confirmDeletion() throws {
+        guard let place = pendingDeletion else { throw ManagePlacesError.nothingToDelete }
+        pendingDeletion = nil
+        try delete(place)
+    }
+
+    /// Removes the place, its photo (stored on the place) and its moment history; widgets reload and
+    /// fall back to the first remaining place; the reminders are rebuilt without it.
     func delete(_ place: Place) throws {
         let id = place.id
         try store.delete(place)
@@ -276,6 +302,10 @@ struct QuietMoment: Identifiable, Equatable {
     var line: String
     var time: String
     var id: String { momentId }
+}
+
+enum ManagePlacesError: Error, Equatable {
+    case nothingToDelete
 }
 
 /// Adding a place needs premium (REQ-PLC-003): the caller shows the paywall.
