@@ -1,6 +1,6 @@
 ---
 spec: meanwhile
-spec_version: 0.2.2
+spec_version: 0.2.3
 status: draft
 updated: 2026-12-11
 owner: product owner (solo founder)
@@ -341,6 +341,13 @@ attribution:
   acceptance:
     - The share payload contains no display name unless the user typed it in the message.
     - /s/<city_id> on the web renders the current sky of that city and an install link.
+
+- id: REQ-MOM-006
+  title: Warnings are informative only
+  must: The app states that storm, heat, cold, earthquake and weather-warning information is for information only and does not replace official warnings or local authorities. The note is shown in About, under the notification toggles in Settings, and on the sky card of a severe moment (storm, earthquake, hazard_alert). It is not added to the notification text itself.
+  acceptance:
+    - The note appears in all three places in every launch locale, including at accessibility text sizes and right-to-left.
+    - The web page /s/<city_id> shows the same note when it shows a severe moment.
 ```
 
 #### 6.3.1 Moment rules

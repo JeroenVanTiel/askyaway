@@ -60,4 +60,11 @@ ask before that push (GitHub macOS minutes are scarce).
     <files>/ios/Meanwhile/Views/Settings/SettingsScreen.swift, /ios/Meanwhile/App/AppConfig.swift</files>
     <acceptance>"Send feedback" opens a mail draft (mailto) to AppConfig.supportEmail (placeholder until the owner picks an address) with app version and iOS version in the body; nothing else attached; hidden when the device cannot open mail links.</acceptance>
   </task>
+  <task id="T118" type="impl">
+    <title>Warnings disclaimer</title>
+    <depends></depends>
+    <reqs>REQ-MOM-006</reqs>
+    <files>/ios/Meanwhile/Views/Settings/*.swift, /ios/Meanwhile/Views/SkyCard.swift</files>
+    <acceptance>The owner-approved note in About, as the footer of the notification toggles in Settings, and on the sky card of storm, earthquake and hazard_alert moments; not in notification text; snapshot or UI test for each place, including XXXL and RTL. The web /s/ page part is noted for the web sprint and not built here.</acceptance>
+  </task>
 </tasks>
