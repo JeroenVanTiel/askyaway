@@ -175,6 +175,9 @@
   "set.feedback_subject": "Feedback over {app}",
   "pay.terms_of_use": "Gebruiksvoorwaarden",
 
+  "set.warnings_note": "Weerwaarschuwingen en aardbevingen in {app} zijn alleen ter informatie. Volg altijd de officiële waarschuwingen en de lokale autoriteiten.",
+  "moment.warning_note": "Alleen ter informatie. Volg de officiële lokale waarschuwingen.",
+
   "offset.change": "Vanaf {day} loopt {name} {new} in plaats van {old}.",
   "offset.ahead": "{hours} uur voor",
   "offset.behind": "{hours} uur achter",
