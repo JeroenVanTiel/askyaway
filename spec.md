@@ -1,8 +1,8 @@
 ---
 spec: meanwhile
-spec_version: 0.2.0
+spec_version: 0.2.1
 status: draft
-updated: 2026-12-08
+updated: 2026-12-10
 owner: product owner (solo founder)
 product_name: Meanwhile        # working title, not trademark-checked (OQ-01)
 tagline: "Meanwhile, where they are."
@@ -201,6 +201,17 @@ attribution:
   acceptance:
     - Server code has no endpoint that accepts place data (code review + route list test).
 
+- id: REQ-PLC-005
+  title: Manage places
+  must: The user can rename, reorder and delete a place. Delete is offered as a swipe action in the place list and as a button in that place's settings, and always asks for confirmation. Changing a place's city is delete and re-add (no separate edit in v1).
+  acceptance:
+    - Deleting a place removes it from the device store, every widget and Control that showed it (they fall back to the first remaining place, or the empty state), its pending notifications and its moment history.
+    - On free tier with places in the lock state (REQ-PLC-003), deleting the live place makes the oldest remaining place live.
+    - Deleting the only place returns the app to the onboarding screen.
+    - Renaming changes the name everywhere it is shown (sky panel, widgets, notifications scheduled after the change) without a network request.
+    - Reordering changes the order in the place list, the widget place picker and the Control place picker.
+    - The confirmation can be cancelled; cancelling changes nothing.
+
 - id: REQ-SKY-001
   title: Sky panel
   must: Each place renders a sky panel showing local time (HH:mm, tabular numerals), temperature (°C default, °F setting), and a sky drawn by the sky model (§8).
@@ -370,7 +381,7 @@ dedupe: Same type for the same city within 7 days is one moment (except earthqua
 
 - id: REQ-SET-001
   title: Settings
-  must: Settings contains home city, temperature unit, default waking window, per-place waking window, per-place awake reminder (REQ-DAY-006), notification toggles per moment type, restore purchases, about and attribution, privacy policy.
+  must: Settings contains home city, temperature unit, default waking window, the place list (rename, reorder, delete; REQ-PLC-005), per-place waking window, per-place awake reminder (REQ-DAY-006), notification toggles per moment type, restore purchases, about and attribution, privacy policy.
 ```
 
 ### 6.5 Monetisation
