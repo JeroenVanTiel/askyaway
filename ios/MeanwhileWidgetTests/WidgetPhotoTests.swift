@@ -19,9 +19,10 @@ final class WidgetPhotoTests: XCTestCase {
         return WidgetTimeline.entry(place: place, file: file, at: file.generatedAt.addingTimeInterval(40 * 60), premium: true)
     }
 
-    private func home<V: View>(_ model: WidgetEntryModel, _ view: V, style: WidgetStyle = .standard) -> some View {
+    private func home<V: View>(_ model: WidgetEntryModel, _ view: V, style: WidgetStyle = .standard,
+                               photoScale: CGFloat = 1) -> some View {
         ZStack {
-            WidgetSkyBackground(model: model, shape: .wide, home: nil, style: style)
+            WidgetSkyBackground(model: model, shape: .wide, home: nil, style: style, photoScale: photoScale)
             view
         }
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -30,18 +31,30 @@ final class WidgetPhotoTests: XCTestCase {
 
     func testSmallAndMediumWithAPhoto() throws {
         let cebu = try entry("cebu", "Mama")
-        assertSnapshot(home(cebu, SmallWidgetView(content: WidgetContent(model: cebu, unit: .celsius))),
+        assertSnapshot(home(cebu, SmallWidgetView(content: WidgetContent(model: cebu, unit: .celsius)),
+                            photoScale: SkyPhotoLayer.smallWidgetScale),
                        size: Self.small, named: "photo-widget-small-cebu")
         let krakow = try entry("krakow", "Lena")
         assertSnapshot(home(krakow, MediumWidgetView(content: WidgetContent(model: krakow, unit: .celsius))),
                        size: Self.medium, named: "photo-widget-medium-krakow")
     }
 
-    func testStandByNightDimsThePhotoWithTheSky() throws {
+    func testStandByNightModeHidesThePhoto() throws {
+        // The red night rendering turns the photo into a murky blob (owner review 2026-12-11): the
+        // night widget is exactly the no-photo one.
         let cebu = try entry("cebu", "Mama")
-        let view = home(cebu, SmallWidgetView(content: WidgetContent(model: cebu, unit: .celsius)), style: .night)
+        let view = home(cebu, SmallWidgetView(content: WidgetContent(model: cebu, unit: .celsius)), style: .night,
+                        photoScale: SkyPhotoLayer.smallWidgetScale)
             .grayscale(1).colorMultiply(Color(red: 1, green: 0.12, blue: 0.08))
         assertSnapshot(view, size: Self.small, named: "photo-widget-standby-night-small-cebu")
+        XCTAssertNil(WidgetSkyBackground(model: cebu, style: .night).photo)
+        XCTAssertNotNil(WidgetSkyBackground(model: cebu, style: .standard).photo)
+    }
+
+    func testTheSmallWindowIsAFifthSmallerThanTheMediumOne() {
+        let medium = SkyPhotoLayer.diameter(forSkyHeight: 170)
+        XCTAssertEqual(medium, 51)
+        XCTAssertEqual((medium * SkyPhotoLayer.smallWidgetScale).rounded(), 41)
     }
 
     func testRightToLeftPutsThePhotoOnTheLeadingSide() throws {

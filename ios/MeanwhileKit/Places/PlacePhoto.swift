@@ -75,16 +75,19 @@ public struct PlacePhotoWindow: View {
 }
 
 /// Fills the sky and puts the photo window in its bottom trailing corner, resting on the hill. Draws
-/// nothing without a photo, so the no-photo sky is unchanged. In StandBy night mode it is dimmed like
-/// the sky.
+/// nothing without a photo, so the no-photo sky is unchanged.
 public struct SkyPhotoLayer: View {
     public var photo: Data?
-    public var dimming: Double
+    /// 1 everywhere except the small widget, where the window would pull attention from the time.
+    public var scale: CGFloat
 
-    public init(photo: Data?, dimming: Double = 0) {
+    public init(photo: Data?, scale: CGFloat = 1) {
         self.photo = photo
-        self.dimming = dimming
+        self.scale = scale
     }
+
+    /// Owner review 2026-12-11: the small widget's window is about 20% smaller.
+    public static let smallWidgetScale: CGFloat = 0.8
 
     /// About 30% of the sky's height, between 32 and 72 pt.
     public static func diameter(forSkyHeight height: CGFloat) -> CGFloat {
@@ -107,9 +110,8 @@ public struct SkyPhotoLayer: View {
     public var body: some View {
         if let photo, let image = PlacePhoto.image(photo) {
             GeometryReader { proxy in
-                let d = Self.diameter(forSkyHeight: proxy.size.height)
+                let d = (Self.diameter(forSkyHeight: proxy.size.height) * scale).rounded()
                 PlacePhotoWindow(image: image, diameter: d)
-                    .overlay { if dimming > 0 { Circle().fill(Color.black.opacity(dimming)) } }
                     .padding(.trailing, Self.trailingInset(diameter: d))
                     .padding(.bottom, Self.bottomInset(forSkyHeight: proxy.size.height))
                     .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottomTrailing)

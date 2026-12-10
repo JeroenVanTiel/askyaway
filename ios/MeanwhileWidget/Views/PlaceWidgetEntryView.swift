@@ -23,15 +23,15 @@ struct PlaceWidgetEntryView: View {
                 .containerBackground(for: .widget) { AccessoryWidgetBackground() }
         case .systemMedium:
             MediumWidgetView(content: content)
-                .containerBackground(for: .widget) { sky }
+                .containerBackground(for: .widget) { sky(photoScale: 1) }
         default:
             SmallWidgetView(content: content)
-                .containerBackground(for: .widget) { sky }
+                .containerBackground(for: .widget) { sky(photoScale: SkyPhotoLayer.smallWidgetScale) }
         }
     }
 
-    private var sky: some View {
+    private func sky(photoScale: CGFloat) -> some View {
         WidgetSkyBackground(model: entry.model, shape: .wide, home: AppSettings.shared.homeCity,
-                            style: renderingMode == .vibrant ? .night : .standard)
+                            style: renderingMode == .vibrant ? .night : .standard, photoScale: photoScale)
     }
 }
