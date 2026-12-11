@@ -34,11 +34,21 @@ final class DemoTour: XCTestCase {
     func testDemo() {
         let app = XCUIApplication()
 
+        // 0. The icon on the home screen (fresh installs land on a later page).
+        XCUIDevice.shared.press(.home)
+        pause(1)
+        let icon = springboard.icons.matching(NSPredicate(format: "label CONTAINS[c] 'Sky Away'")).firstMatch
+        for _ in 0..<2 where !(icon.exists && icon.isHittable) { springboard.swipeLeft(); pause(1) }
+        XCTAssertTrue(icon.exists && icon.isHittable, "home-screen icon")
+        if icon.exists { log.notice("DEMO_ICON \(icon.label, privacy: .public)") }
+        mark("START")
+        mark("CHAPTER Home screen")
+        pause(3)
+
         // 1. First run.
         app.launchArguments = ["-resetStore"] + english
         app.launch()
         XCTAssertTrue(app.staticTexts["onb.title"].waitForExistence(timeout: 30))
-        mark("START")
         mark("CHAPTER First run: add a person")
         pause(3)
         app.textFields["onb.name"].tap()
