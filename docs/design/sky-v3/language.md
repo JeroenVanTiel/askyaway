@@ -28,10 +28,11 @@ A cloud is one of four kinds. Each kind moves as one piece.
 | Staircase | Mama (card and hero) | Two long pills: the back one bigger, higher and darker; the front one about 0.73 × its size, lower and to the right, overlapping, lighter |
 | Band | Daan, Vancouver | A very long, thin, see-through pill. Fog and overcast |
 
-Clouds move in **two lanes**. The upper lane is far and slow; the lower lane is near and a little faster.
-The lanes don't overlap in height, so clouds never overlap each other. Two clouds in one lane share its
-speed and keep their spacing. Clouds glide from right to left without stopping and come back in on the
-right.
+Clouds move in **two lanes** that hug the line between them, so an upper and a lower cloud can sit at
+almost the same height. Clouds glide from right to left without stopping and come back in on the right.
+All clouds share one average speed, so none ever catches up with another. The lanes still move at
+different speeds: they swing in opposite directions, one hurrying while the other lingers, and the swing
+never uses more than the room between two clouds. So clouds never overlap, even at the same height.
 
 ## Weather marks
 

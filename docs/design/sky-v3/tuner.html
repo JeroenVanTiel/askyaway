@@ -104,8 +104,9 @@ const GLOBAL = [
   ["Cloud lanes", [
     ["lanes.top", "Upper lane: top", 0.2, 0.45, 0.01], ["lanes.split", "Line between the lanes", 0.4, 0.7, 0.01],
     ["lanes.bottom", "Lower lane: bottom", 0.7, 0.9, 0.01],
-    ["lanes.gap", "Gap between upper and lower clouds", 0, 0.15, 0.005], ["lanes.drift", "Drift away from the line (0 = on it, 1 = anywhere)", 0, 1, 0.05], ["lanes.upScale", "Upper lane cloud size", 0.6, 1.1, 0.02],
-    ["lanes.upSpeed", "Upper lane speed (px per second)", 0, 15, 0.1], ["lanes.lowSpeed", "Lower lane speed (px per second)", 0, 15, 0.1],
+    ["lanes.gap", "Gap between upper and lower clouds (below 0: shared height)", -0.2, 0.15, 0.005], ["lanes.drift", "Drift away from the line (0 = on it, 1 = anywhere)", 0, 1, 0.05], ["lanes.upScale", "Upper lane cloud size", 0.6, 1.1, 0.02],
+    ["lanes.speed", "Average speed (px per second)", 0, 15, 0.1], ["lanes.contrast", "Speed difference between the lanes (share of the speed)", 0, 1.5, 0.05],
+    ["lanes.swing", "Swing: share of the room between clouds it may use", 0, 1, 0.05],
     ["lanes.windSpeed", "Speed in wind", 5, 80, 1],
   ]],
   ["Cloud shapes", [

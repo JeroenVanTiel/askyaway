@@ -42,11 +42,10 @@ const FRAMES = [
       svg.setAttribute("height", 140 * scale);
       // Gliding clouds: keep the laid-out copy, drop the one waiting off-canvas (one loop to the right).
       let n = 0;
-      doc.querySelectorAll("animateTransform").forEach((a) => {
-        if (!a.getAttribute("values").startsWith("0 0;-")) return;
+      doc.querySelectorAll("animateTransform[data-glide]").forEach((a) => {
         const g = a.parentElement;
         a.previousElementSibling?.remove(); // the second copy is written right before the glide
-        if (!g.querySelector("path[d^='M 6 0']")) label(g, `cloud ${++n}`);
+        if (!g.querySelector("path[d^='M 6 0']")) label(g.parentElement, `cloud ${++n}`);
       });
       // Thunder: show the bolt, drop the full-sky flash.
       doc.querySelectorAll("animate").forEach((a) => {

@@ -44,10 +44,14 @@ const SKY_DEFAULTS = {
     bandH: 0.07, bandWidth: 0.75, bandOpacity: 0.92,
     windStretch: 1.7, windThin: 0.7,
   },
-  // Two lanes that never overlap in height, so clouds never overlap each other. Clouds hug the line between the
-  // lanes: gap is the space left between an upper and a lower cloud; drift is how much of the rest of its lane
-  // a cloud may wander away from that line (0 = all on the line, 1 = anywhere in the lane).
-  lanes: { top: 0.3, split: 0.6, bottom: 0.84, gap: 0.03, drift: 0.2, upScale: 0.88, upSpeed: 2.2, lowSpeed: 3.4, windSpeed: 22 },
+  // Two lanes. Clouds hug the line between them: gap is the height between an upper and a lower cloud (below 0
+  // they share part of their height); drift is how much of the rest of its lane a cloud may wander away from that
+  // line (0 = all on the line, 1 = anywhere in the lane).
+  // All clouds share one loop and one average speed (px per second), so they never catch up with each other.
+  // The lanes still move at different speeds: they swing in opposite directions, one hurrying while the other
+  // lingers. swing is the share of the room between neighbours the swing may use (it never uses more, so clouds
+  // never overlap); contrast is the biggest speed difference between the lanes, as a share of the speed.
+  lanes: { top: 0.3, split: 0.62, bottom: 0.86, gap: -0.08, drift: 0.2, upScale: 0.88, speed: 2.8, swing: 0.8, contrast: 0.6, windSpeed: 22 },
   bodies: { sun: "#FFE7A0", sunGolden: "#FFD08A", sunDawn: "#FFDDA8", sunHeat: "#FFF6DA", sunR: 0.12, halo: 1.6, haloOpacity: 0.25, moon: "#878788", moonR: 0.1, stars: 26, starOpacity: 0.85 },
   rain: { opacity: 0.5, width: 1, slant: 0.28, windSlant: 0.6, gapRatio: 1.6 },
   snow: { opacity: 0.85, small: 0.65 },
@@ -186,44 +190,67 @@ function sky(light, w, seed, land = "hills") {
   if (w.hail) pre.push(dotGrid(P.hail.gap, P.hail.size, P.hail.secs, P.hail.colour, 0.95, false, H * 0.85));
   if (pre.length) out.push(`<g mask="url(#q${seed})">${pre.join("")}</g>`);
 
-  // Clouds in two lanes. Each lane has one speed, so clouds in a lane keep their spacing and the lanes never
-  // overlap in height: clouds never overlap each other. They glide right to left and come back in on the right.
-  // The still frame (widgets, the PNG at 2.6 s) shows the laid-out position.
+  // Clouds: one loop for all of them, upper and lower clouds taking turns around it. They glide right to left
+  // and come back in on the right. The still frame (widgets, the PNG at 2.6 s) shows the laid-out position.
   const STILL = 2.6, cloudsOut = []; let boltOut = "";
   let c = mix(L.cloud, L.grey, P.tone[w.tone] ?? 0);
   if (w.desat) c = desat(c, w.desat * 0.5);
   const lanes = [
-    { kinds: w.up || [], y0: A.top, y1: A.split, scale: A.upScale, speed: A.upSpeed },
-    { kinds: w.low || [], y0: A.split, y1: A.bottom, scale: 1, speed: A.lowSpeed },
-  ];
-  lanes.forEach((ln, li) => {
-    if (!ln.kinds.length) return;
+    { kinds: w.up || [], y0: A.top, y1: A.split, scale: A.upScale },
+    { kinds: w.low || [], y0: A.split, y1: A.bottom, scale: 1 },
+  ].map(ln => {
     const lh = H * (ln.y1 - ln.y0);
-    const shapes = ln.kinds.map(kind => {
+    return { lh, shapes: ln.kinds.map(kind => {
       let s = cloudShape(kind, (w.size || 1) * ln.scale, c, w, L.grey);
       if (s.h > lh) s = cloudShape(kind, (w.size || 1) * ln.scale * lh / s.h, c, w, L.grey);   // fit the lane
       return { kind, ...s };
-    });
-    const m = 12, D = W + Math.max(...shapes.map(s => s.w)) + 2 * m;
-    const speed = (w.wind ? A.windSpeed * (li ? 1.3 : 1) : ln.speed) * (w.speed ?? 1), dur = D / Math.max(0.05, speed);
-    let x = W * (0.05 + r() * 0.5);
-    shapes.forEach((s, i) => {
-      let xi = x + i * D / shapes.length;
-      if (xi > W - s.w * 0.3) xi -= D;
-      const free = Math.max(0, lh - s.h - H * A.gap / 2), away = r() * A.drift * free;
-      const y = li ? H * (A.split + A.gap / 2) + away : H * (A.split - A.gap / 2) - s.h - away;
-      // Light rain falls under its own cloud and travels with it.
-      // The cloud is drawn twice, one loop apart, so one copy is always coming in while the other leaves.
-      const body = id => (w.rain && w.under ? hatch(xi + s.w * 0.12, y + s.h - 3, xi + s.w * 0.88, H, w, `u${seed}${li}${i}${id}`) : "") + s.draw(xi, y);
-      const glide = `<animateTransform attributeName="transform" type="translate" values="0 0;${f(-D)} 0" dur="${f(dur)}s" begin="${f(STILL - dur)}s" repeatCount="indefinite"/>`;
-      cloudsOut.push(`<g>${body("a")}<g transform="translate(${f(D)} 0)">${body("b")}</g>${glide}</g>`);
-      // Thunder: one simple bolt under the first near cloud, in front of the land, travelling with the cloud.
-      if (w.flash && li === 1 && i === 0) {
-        const T = P.thunder, path = `M 6 0 L 22 0 L 13 19 L 26 19 L 1 58 L 7 31 L -5 31 Z`;
-        const one = `<g transform="translate(${f(xi + s.w * 0.45)} ${f(y + s.h * 0.75)}) scale(${T.boltScale})"><path d="${path}" fill="${T.bolt}" stroke="${T.bolt}" stroke-width="2" stroke-linejoin="round"/></g>`;
-        boltOut = `<g opacity="0"><animate attributeName="opacity" values="0;0;1;0.3;1;0;0" keyTimes="0;0.4;0.42;0.45;0.47;0.55;1" dur="6s" repeatCount="indefinite"/><g>${one}<g transform="translate(${f(D)} 0)">${one}</g>${glide}</g></g>`;
-      }
-    });
+    }) };
+  });
+  const ring = [];
+  for (let i = 0; i < Math.max(lanes[0].shapes.length, lanes[1].shapes.length); i++)
+    lanes.forEach((ln, li) => { if (ln.shapes[i]) ring.push({ li, i, s: ln.shapes[i] }); });
+  const m = 12, D = ring.length ? W + Math.max(...ring.map(e => e.s.w)) + 2 * m : 0, step = D / Math.max(1, ring.length);
+  // Still-frame layout: spread across the card when the clouds fit, so a widget shows all of them; otherwise
+  // evenly round the loop.
+  const edge = 8, spare = W - 2 * edge - ring.reduce((t, e) => t + e.s.w, 0);
+  let xs;
+  if (ring.length > 1 && spare > 0) {
+    const g = spare / ring.length;
+    let at = edge + r() * g;
+    xs = ring.map(e => { const v = at; at += e.s.w + g; return v; });
+  } else {
+    const x0 = W * (0.05 + r() * 0.5);
+    xs = ring.map((e, k) => { const v = x0 + k * step; return v > W - e.s.w * 0.3 ? v - D : v; });
+  }
+  // Room between each cloud and the next one round the loop, counted only where the two are in different lanes.
+  const room = Math.min(Infinity, ...ring.map((e, k) => {
+    const n = (k + 1) % ring.length;
+    return e.li !== ring[n].li ? (((xs[n] - xs[k]) % D) + D) % D - e.s.w : Infinity;
+  }));
+  const swing = room === Infinity ? 0 : A.swing * Math.max(0, room - 4) / 2;
+  const gap = room < 4 ? Math.max(A.gap, 0.01) : A.gap;   // no room to pass: keep the heights apart
+  const speed = (w.wind ? A.windSpeed : A.speed) * (w.speed ?? 1), dur = D / Math.max(0.05, speed);
+  const swingSecs = swing > 0.5 && A.contrast > 0 ? 2 * Math.PI * swing / (A.contrast / 2 * speed) : 0;
+  const sway = li => {
+    if (!swingSecs) return "";
+    const n = 24, v = [...Array(n + 1)].map((_, k) => `${f((li ? -1 : 1) * swing * Math.sin(2 * Math.PI * k / n))} 0`).join(";");
+    return `<animateTransform attributeName="transform" type="translate" values="${v}" dur="${f(swingSecs)}s" begin="${f(STILL - swingSecs)}s" repeatCount="indefinite"/>`;
+  };
+  ring.forEach(({ li, i, s }, k) => {
+    const lh = lanes[li].lh, xi = xs[k];
+    const free = Math.max(0, lh - s.h - H * gap / 2), away = r() * A.drift * free;
+    const y = li ? H * (A.split + gap / 2) + away : H * (A.split - gap / 2) - s.h - away;
+    // Light rain falls under its own cloud and travels with it.
+    // The cloud is drawn twice, one loop apart, so one copy is always coming in while the other leaves.
+    const body = id => (w.rain && w.under ? hatch(xi + s.w * 0.12, y + s.h - 3, xi + s.w * 0.88, H, w, `u${seed}${li}${i}${id}`) : "") + s.draw(xi, y);
+    const glide = `<animateTransform data-glide="1" attributeName="transform" type="translate" values="0 0;${f(-D)} 0" dur="${f(dur)}s" begin="${f(STILL - dur)}s" repeatCount="indefinite"/>`;
+    cloudsOut.push(`<g><g>${body("a")}<g transform="translate(${f(D)} 0)">${body("b")}</g>${glide}</g>${sway(li)}</g>`);
+    // Thunder: one simple bolt under the first near cloud, in front of the land, travelling with the cloud.
+    if (w.flash && li === 1 && i === 0) {
+      const T = P.thunder, path = `M 6 0 L 22 0 L 13 19 L 26 19 L 1 58 L 7 31 L -5 31 Z`;
+      const one = `<g transform="translate(${f(xi + s.w * 0.45)} ${f(y + s.h * 0.75)}) scale(${T.boltScale})"><path d="${path}" fill="${T.bolt}" stroke="${T.bolt}" stroke-width="2" stroke-linejoin="round"/></g>`;
+      boltOut = `<g opacity="0"><animate attributeName="opacity" values="0;0;1;0.3;1;0;0" keyTimes="0;0.4;0.42;0.45;0.47;0.55;1" dur="6s" repeatCount="indefinite"/><g><g>${one}<g transform="translate(${f(D)} 0)">${one}</g>${glide}</g>${sway(li)}</g></g>`;
+    }
   });
   out.push(cloudsOut.join(""));
   if (w.flash) out.push(`<rect width="${W}" height="${H}" fill="#E6E2FF" opacity="0"><animate attributeName="opacity" values="0;0;${P.thunder.flash};${(P.thunder.flash / 4).toFixed(2)};${(P.thunder.flash * 0.75).toFixed(2)};0;0" keyTimes="0;0.4;0.42;0.45;0.47;0.55;1" dur="6s" repeatCount="indefinite"/></rect>`);
