@@ -39,7 +39,8 @@ cached file against it (`--refresh` re-downloads and re-records). The build also
 ## Land (column 9)
 
 The landscape drawn under the sky (sky art v3): 0 hills, 1 mountains, 2 coast, 3 dunes, 4 city.
-First match wins (readings made 2026-12-11 and 2026-12-12, awaiting owner confirmation):
+First match wins. Coast (5 km) and the dunes exclusions are owner decisions (2026-12-12); the city
+and mountain thresholds are readings made 2026-12-11, awaiting owner confirmation:
 
 1. City: population of 500,000 or more.
 2. Coast: within 5 km of the Natural Earth 1:10m coastline.
