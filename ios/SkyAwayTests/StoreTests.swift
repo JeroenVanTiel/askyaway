@@ -21,6 +21,7 @@ final class StoreTests: XCTestCase {
         session.disableDialogs = true
         session.resetToDefaultState()
         session.clearTransactions()
+        try await waitUntilCleared()
         defaults = UserDefaults(suiteName: "test.\(UUID().uuidString)")
         store = Store(defaults: defaults)
         try await store.loadProducts()
@@ -49,6 +50,18 @@ final class StoreTests: XCTestCase {
 
     /// Purchases are simulated with the test session (`Product.purchase()` needs the app's UI scene,
     /// which a unit test does not have); the store then verifies the resulting transaction.
+    /// `clearTransactions()` can land late under load and wipe the next test's purchase, so wait
+    /// (up to 10 s) until the local store really has no transactions left before the test starts.
+    private func waitUntilCleared() async throws {
+        for _ in 0..<100 {
+            var any = false
+            for await _ in Transaction.all { any = true; break }
+            if !any { return }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        XCTFail("StoreKitTest did not clear its transactions within 10 s")
+    }
+
     private func buy(_ id: String) async throws {
         try await session.buyProduct(identifier: id)
         try await waitForPremium(store)
