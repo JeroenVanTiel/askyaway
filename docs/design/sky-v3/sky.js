@@ -19,11 +19,11 @@ const SKY_DEFAULTS = {
   weather: {
     clear:    { label: "Clear",         note: "sun with a halo; grey moon and a dot grid of stars" },
     partly:   { label: "Partly cloudy", note: "a single pill and a stacked cloud (Opa)", up: ["single"], low: ["stacked"], tone: "white", size: 1 },
-    cloudy:   { label: "Cloudy",        note: "three clouds; the upper lane carries two", up: ["stacked", "single"], low: ["stacked"], tone: "white", size: 1.05, desat: 0.12 },
+    cloudy:   { label: "Cloudy",        note: "three clouds; a single pill in the middle", up: ["stacked", "stacked"], low: ["single"], tone: "white", size: 1.05, desat: 0.12 },
     overcast: { label: "Overcast",      note: "long bands in both lanes; the sky stays covered", up: ["band", "band"], low: ["band", "band"], tone: "light", size: 1.8, speed: 0.3, desat: 0.4, hideBodies: true },
     mist:     { label: "Mist",          note: "a thin band over the horizon and one over the land (Daan)", fog: 1, desat: 0.1 },
     fog:      { label: "Fog",           note: "hazy sky, three bands, pale sun", fog: 2, desat: 0.3 },
-    drizzle:  { label: "Drizzle",       note: "light clouds; sparse, slow drizzle", up: ["single"], low: ["stacked"], tone: "light", size: 1, desat: 0.3, rain: [21, 5, 2], hideBodies: true },
+    drizzle:  { label: "Drizzle",       note: "light clouds; sparse, slow drizzle", up: ["single"], low: ["stacked"], tone: "light", size: 1, desat: 0.3, rain: [40, 6, 1.8], hideBodies: true },
     rain:     { label: "Rain",          note: "a staircase cloud and steady rain (Mama)", up: ["stair"], low: ["single"], tone: "medium", size: 1.05, desat: 0.35, darken: 0.08, rain: [55, 9, 0.9], hideBodies: true },
     downpour: { label: "Downpour",      note: "two staircases; dense, fast rain", up: ["stair"], low: ["stair"], tone: "medium", size: 1.1, desat: 0.4, darken: 0.18, rain: [120, 14, 0.5], hideBodies: true },
     thunder:  { label: "Thunderstorm",  note: "dark staircases; bolt and flash", up: ["stair"], low: ["stair"], tone: "dark", size: 1.15, desat: 0.4, darken: 0.28, rain: [65, 11, 0.6], flash: true, hideBodies: true },
@@ -32,7 +32,7 @@ const SKY_DEFAULTS = {
     sleet:    { label: "Sleet",         note: "rain and wet flakes together", up: ["stair"], low: ["single"], tone: "medium", size: 1.05, desat: 0.4, rain: [24, 8, 0.9], snow: [24, 5], flake: 1.6, hideBodies: true },
     freezing: { label: "Freezing rain", note: "rain; an icy edge on the land", up: ["stair"], low: ["single"], tone: "medium", size: 1.05, desat: 0.45, rain: [50, 9, 0.9], glaze: true, hideBodies: true },
     hail:     { label: "Hail",          note: "dark staircases; icy pellets that bounce, some on the ground", up: ["stair"], low: ["stair"], tone: "dark", size: 1.1, desat: 0.35, darken: 0.12, hail: true, hideBodies: true },
-    windy:    { label: "Windy",         note: "long thin pills moving fast", up: ["single"], low: ["single", "single"], tone: "white", size: 1, wind: true },
+    windy:    { label: "Windy",         note: "long thin pills moving fast; the middle one has a top pill", up: ["stacked"], low: ["single", "single"], tone: "white", size: 1, wind: true },
     rainwind: { label: "Rain + wind",   note: "rain slanted further, faster clouds", up: ["stair"], low: ["single"], tone: "medium", size: 1.05, desat: 0.35, darken: 0.08, rain: [55, 9, 1.2], wind: true, hideBodies: true },
     heat:     { label: "Heat",          note: "≥ 35 °C; bigger sun, two halos, shimmer", heat: true },
   },
@@ -73,7 +73,7 @@ const LANDS = [
   { id: "hills", label: "Hills", note: "default: one shallow arc" },
   { id: "mountains", label: "Mountains", note: "elevation, relief" },
   { id: "coast", label: "Coast", note: "near the sea" },
-  { id: "flat", label: "Flat land", note: "low, open" },
+  { id: "flat", label: "Flat land", note: "low, open: the same arch as hills" },
   { id: "dunes", label: "Desert", note: "arid climate" },
   { id: "city", label: "City", note: "large population (Lena)" },
 ];
@@ -108,7 +108,11 @@ function cloudShape(kind, k, c, w, grey) {
     return { w: bw, h, draw: (x, y) => pill(x, y, bw, h, c, C.singleOpacity) };
   }
   if (kind === "stacked") {
-    const h = H * C.baseH * k, bw = h / C.baseRatio, tw = bw * C.topWidth, th = h * C.topHeight, rise = th * C.topRise;
+    // In wind the base stretches and thins like a single pill; the top pill keeps its usual length.
+    let h = H * C.baseH * k, bw = h / C.baseRatio;
+    const tw = bw * C.topWidth;
+    if (w.wind) { bw *= C.windStretch; h *= C.windThin; }
+    const th = h * C.topHeight, rise = th * C.topRise;
     return { w: bw, h: h + rise, draw: (x, y) => pill(x + bw * C.topInset, y, tw, th, c, C.pillOpacity) + pill(x, y + rise, bw, h, c, C.pillOpacity) };
   }
   // Staircase: a bigger, darker back pill and a smaller, lighter front pill lower and to the right.
@@ -222,8 +226,9 @@ function sky(light, w, seed, land = "hills") {
     let at = edge + r() * g;
     xs = ring.map(e => { const v = at; at += e.s.w + g; return v; });
   } else {
-    const x0 = W * (0.05 + r() * 0.5);
-    xs = ring.map((e, k) => { const v = x0 + k * step; return v > W - e.s.w * 0.3 ? v - D : v; });
+    // Start so the second cloud is still on the card: the first one then sits in the middle, the rest wrap to the left.
+    const x0 = W * 0.05 + r() * Math.max(0, Math.min(W * 0.5, W * 0.95 - step - W * 0.05));
+    xs = ring.map((e, k) => { const v = x0 + k * step; return v >= W ? v - D : v; });   // wrapping earlier would make a cloud pop in on the right
   }
   // Room between each cloud and the next one round the loop, counted only where the two are in different lanes.
   const room = Math.min(Infinity, ...ring.map((e, k) => {
@@ -266,8 +271,9 @@ function sky(light, w, seed, land = "hills") {
   out.push(frontOut.join("").replace(/ fill-opacity="[^"]*"/g, ""));
   if (w.fog === 1) out.push(band(0.86, 0.08, F.mistOpacity * 1.2, W * 0.17, 8, 34));
   if (w.fog > 1) out.push(band(0.8, 0.14, F.fogOpacity, W * 0.1, 8, 34));
-  if (w.glaze && land === "hills") out.push(`<path d="M 0 ${f(H * ARC[0])} Q ${W / 2} ${f(H * ARC[1])} ${W} ${f(H * ARC[0])}" stroke="${P.glaze}" stroke-width="2" fill="none" opacity="0.85"/>`);
-  if (w.hail) for (let i = 0; i < P.hail.resting; i++) { const x = W * (0.06 + i / P.hail.resting + (r() - 0.5) * 0.04); out.push(`<circle cx="${f(x)}" cy="${f(arcY(x) + 2.5)}" r="${(P.hail.size * 0.8).toFixed(2)}" fill="${P.hail.colour}" stroke="${P.hail.edge}" stroke-width="0.8"/>`); }
+  if (w.glaze && (land === "hills" || land === "flat")) out.push(`<path d="M 0 ${f(H * ARC[0])} Q ${W / 2} ${f(H * ARC[1])} ${W} ${f(H * ARC[0])}" stroke="${P.glaze}" stroke-width="2" fill="none" opacity="0.85"/>`);
+  // Hail on the ground lies on the arch, so only on hills and flat land.
+  if (w.hail && (land === "hills" || land === "flat")) for (let i = 0; i < P.hail.resting; i++) { const x = W * (0.06 + i / P.hail.resting + (r() - 0.5) * 0.04); out.push(`<circle cx="${f(x)}" cy="${f(arcY(x) + 2.5)}" r="${(P.hail.size * 0.8).toFixed(2)}" fill="${P.hail.colour}" stroke="${P.hail.edge}" stroke-width="0.8"/>`); }
   if (w.heat) for (let i = 0; i < 3; i++) { const y = H * (P.heat.y + i * 0.035); out.push(`<path d="M 10 ${f(y)} q 15 -3 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" fill="none" opacity="${Math.max(0, P.heat.shimmer - i * 0.13).toFixed(2)}"><animateTransform attributeName="transform" type="translate" values="0 0;-15 0;0 0" dur="4s" repeatCount="indefinite"/></path>`); }
   out.push(boltOut);
 
@@ -293,8 +299,6 @@ function ground(land, g, far, light, r) {
         + pill(W * 0.12, H * 0.88, W * 0.16, 2, "#FFFFFF", night ? 0.25 : 0.45) + pill(W * 0.5, H * 0.93, W * 0.22, 2, "#FFFFFF", night ? 0.2 : 0.35)
         + `<path d="M 0 ${H * 0.9} Q ${W * 0.2} ${H * 0.84} ${W * 0.36} ${H} L 0 ${H} Z" fill="${g}"/>`;
     }
-    case "flat":
-      return `<rect y="${H * 0.85}" width="${W}" height="${H * 0.15}" fill="${far}"/><rect y="${H * 0.89}" width="${W}" height="${H * 0.11}" fill="${g}"/>`;
     case "dunes": {
       const sand = mix(g, night ? "#3B3446" : "#C79A5B", 0.6), sandFar = mix(sand, far, 0.45);
       return `<path d="M 0 ${H * 0.84} Q ${W * 0.3} ${H * 0.7} ${W * 0.62} ${H * 0.84} Q ${W * 0.82} ${H * 0.74} ${W} ${H * 0.8} L ${W} ${H} L 0 ${H} Z" fill="${sandFar}"/>`
@@ -314,7 +318,7 @@ function ground(land, g, far, light, r) {
         if (kind === "dome") s += `<path d="M ${f(X - 2)} ${f(base - Bh)} a ${f(Bw / 2 + 2)} ${f(Bw / 2 + 2)} 0 0 1 ${f(Bw + 4)} 0 Z" fill="${g}"/>`;
       }
       // Lit windows, each inside a building: 3 px clear of its edges and of the street line.
-      if (night || light === "twilight") for (let k = 0; k < 6; k++) {
+      if (night || light === "twilight") for (let k = 0; k < 14; k++) {
         const [X, Bw, Bh] = lit[Math.floor(r() * lit.length)];
         s += `<rect x="${f(X + 3 + r() * (Bw - 8))}" y="${f(base - 5 - r() * Math.max(0, Bh - 8))}" width="2" height="2" fill="#FFD98A" opacity="0.8"/>`;
       }
