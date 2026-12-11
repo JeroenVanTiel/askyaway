@@ -35,6 +35,9 @@ final class AppModel {
     var pendingNavigation: PendingNavigation?
     /// Set by the store from verified transactions (REQ-PAY-001).
     var isPremium = false
+    /// The user turned notifications off for the app (REQ-SET-001): Settings says so and links to
+    /// the system Settings. Re-read when the app comes to the foreground and when Settings opens.
+    private(set) var notificationsDenied = false
 
     /// Injected in tests; the notification logic reads the time from here.
     @ObservationIgnored var clock: () -> Date = { Date() }
@@ -183,6 +186,12 @@ final class AppModel {
         }
     }
 
+    /// Reads the permission without asking for it (REQ-MOM-004: the prompt stays tied to a ready
+    /// notification).
+    func refreshNotificationStatus() async {
+        notificationsDenied = await moments.permission.status() == .denied
+    }
+
     /// Waits for the background work started by the last place change.
     func settle() async {
         await backgroundWork?.value
@@ -196,7 +205,7 @@ final class AppModel {
     func panelModel(for place: Place, now: Date) -> SkyPanelModel {
         SkyPanelModel.make(id: place.id, name: place.name, city: place.city, file: file(for: place), now: now,
                            unit: temperatureUnit, homeTimeZone: homeTimeZone, homeHours: homeHours,
-                           placeHours: hours(for: place))
+                           placeHours: hours(for: place), photo: place.photo)
     }
 
     @discardableResult
@@ -213,8 +222,39 @@ final class AppModel {
         return place
     }
 
+    // MARK: Manage places (REQ-PLC-005)
+
+    /// The place a delete confirmation is showing for; nil when none is.
+    var pendingDeletion: Place?
+
+    /// Onboarding shows until a place exists, and again after the last one is deleted.
+    var showsOnboarding: Bool { places.isEmpty }
+
+    /// Every delete asks first: the list's swipe action and the place screen's button both call this,
+    /// and the confirmation dialog then calls `confirmDeletion()` or `cancelDeletion()`.
+    func requestDeletion(of place: Place) {
+        pendingDeletion = place
+    }
+
+    func cancelDeletion() {
+        pendingDeletion = nil
+    }
+
+    func confirmDeletion() throws {
+        guard let place = pendingDeletion else { throw ManagePlacesError.nothingToDelete }
+        pendingDeletion = nil
+        try delete(place)
+    }
+
+    /// Removes the place, its photo (stored on the place) and its moment history; widgets reload and
+    /// fall back to the first remaining place; the reminders are rebuilt without it.
     func delete(_ place: Place) throws {
         let id = place.id
+        // The photo goes first, so no image data outlives the place (REQ-PLC-006).
+        if place.photo != nil {
+            place.photo = nil
+            try store.save()
+        }
         try store.delete(place)
         reload()
         WidgetReloader.placesOrDataChanged()
@@ -236,6 +276,29 @@ final class AppModel {
         try store.save()
         reload()
         notificationInputsChanged()
+    }
+
+    // MARK: Place photo (REQ-PLC-006)
+
+    /// Stores the picked image downscaled (long side 512 px, JPEG, no metadata) and reloads the
+    /// widgets. The work happens off the main actor; the current photo stays if the data is unreadable.
+    func setPhoto(_ picked: Data, for place: Place) async throws {
+        let downscaled = await Task.detached(priority: .userInitiated) { PlacePhoto.downscaled(picked) }.value
+        guard let downscaled else { throw PlacePhoto.Failure.unreadable }
+        place.photo = downscaled
+        try store.save()
+        reload()
+        WidgetReloader.placesOrDataChanged()
+    }
+
+    /// Deletes the stored image; the panel, Their day and every widget return to the no-photo look.
+    /// The settings screen asks for confirmation before calling this.
+    func removePhoto(for place: Place) throws {
+        guard place.photo != nil else { return }
+        place.photo = nil
+        try store.save()
+        reload()
+        WidgetReloader.placesOrDataChanged()
     }
 
     func rename(_ place: Place, to name: String) throws {
@@ -276,6 +339,10 @@ struct QuietMoment: Identifiable, Equatable {
     var line: String
     var time: String
     var id: String { momentId }
+}
+
+enum ManagePlacesError: Error, Equatable {
+    case nothingToDelete
 }
 
 /// Adding a place needs premium (REQ-PLC-003): the caller shows the paywall.

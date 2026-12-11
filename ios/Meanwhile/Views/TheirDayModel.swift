@@ -44,6 +44,8 @@ struct TheirDayModel {
     var bottomLine: String
     var sky: SkyExpected
     var headerAccessibilityLabel: String
+    /// The place photo on the header's hill (REQ-PLC-006); set by the screen, nil without one.
+    var photo: Data? = nil
 
     var band: DaylightBand
     var ticks: [Tick]
@@ -146,5 +148,13 @@ struct TheirDayModel {
         guard let hour = PlaceSky.nearestHour(in: file, to: date), let t = parseISO8601Millis(hour.t),
               abs(t / 1000 - date.timeIntervalSince1970) <= 90 * 60 else { return nil }
         return hour.tempC
+    }
+}
+
+extension TheirDayModel {
+    func with(photo: Data?) -> TheirDayModel {
+        var copy = self
+        copy.photo = photo
+        return copy
     }
 }

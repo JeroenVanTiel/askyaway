@@ -11,6 +11,11 @@ final class PermissionCoordinator {
         self.center = center
     }
 
+    /// The current answer without prompting (Settings shows "Notifications are off" when denied).
+    func status() async -> NotificationAuthorization {
+        await center.authorizationStatus()
+    }
+
     /// Call with a notification in hand. Prompts once (when undetermined); afterwards follows the
     /// user's answer.
     func ensureAuthorized() async -> Bool {

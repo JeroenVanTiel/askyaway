@@ -13,6 +13,8 @@ final class Store {
 
     private(set) var products: [Product] = []
     private(set) var isPremium: Bool
+    /// A monthly or yearly subscription is active: Settings offers "Manage subscription" (REQ-SET-001).
+    private(set) var hasActiveSubscription = false
     /// Called whenever the verified tier changes.
     @ObservationIgnored var onTierChange: ((Bool) -> Void)?
 
@@ -53,10 +55,28 @@ final class Store {
         }
     }
 
-    /// "Restore purchases": syncs with the App Store, then re-reads the entitlements.
-    func restore() async {
-        try? await sync()
-        await refreshEntitlements()
+    /// What "Restore purchases" found, for the line Settings shows (set.restore_*).
+    enum RestoreOutcome: Equatable {
+        case restored, nothingFound, failed
+    }
+
+    /// "Restore purchases" (the paywall and Settings run this same code): syncs with the App Store,
+    /// then re-reads the entitlements. A restored purchase can take a moment to appear in
+    /// `currentEntitlements`, so it looks a few times before reporting nothing found.
+    @discardableResult
+    func restore() async -> RestoreOutcome {
+        do {
+            try await sync()
+        } catch {
+            await refreshEntitlements()
+            return isPremium ? .restored : .failed
+        }
+        for attempt in 0..<4 {
+            if attempt > 0 { try? await Task.sleep(for: .milliseconds(300)) }
+            await refreshEntitlements()
+            if isPremium { return .restored }
+        }
+        return .nothingFound
     }
 
     /// Premium while any verified, unrevoked, unexpired entitlement for our products exists.
@@ -68,6 +88,7 @@ final class Store {
                                             ownership: t.ownershipType == .familyShared ? .familyShared : .purchased,
                                             revocationDate: t.revocationDate, expirationDate: t.expirationDate))
         }
+        hasActiveSubscription = Entitlement.activeSubscription(entitlements, now: Date())
         set(premium: Entitlement.grantsPremium(entitlements, now: Date()) || forcePremium)
     }
 
@@ -100,6 +121,15 @@ struct Entitlement: Equatable {
     var ownership: Ownership
     var revocationDate: Date?
     var expirationDate: Date?
+
+    /// The renewable products: only these have something to manage in the subscription sheet.
+    static let subscriptionIDs: Set<String> = ["meanwhile.premium.yearly", "meanwhile.premium.monthly"]
+
+    static func activeSubscription(_ entitlements: [Entitlement], now: Date) -> Bool {
+        entitlements.contains { e in
+            subscriptionIDs.contains(e.productID) && e.revocationDate == nil && (e.expirationDate.map { $0 > now } ?? false)
+        }
+    }
 
     static func grantsPremium(_ entitlements: [Entitlement], now: Date) -> Bool {
         entitlements.contains { e in

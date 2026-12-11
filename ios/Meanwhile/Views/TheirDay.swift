@@ -15,7 +15,7 @@ struct TheirDayScreen: View {
                 TheirDayView(day: TheirDayModel.make(
                     name: place.name, city: place.city, file: model.file(for: place), now: now,
                     unit: model.temperatureUnit, homeTimeZone: model.homeTimeZone, homeHours: model.homeHours,
-                    placeHours: model.hours(for: place)),
+                    placeHours: model.hours(for: place)).with(photo: place.photo),
                     quietMoments: model.quietMoments(for: place, now: now)) { momentId in
                     model.presentedCard = CardRef(placeId: place.id, momentId: momentId)
                 }
@@ -94,6 +94,8 @@ struct TheirDayHeader: View {
                 Text(verbatim: day.bottomLine)
                     .font(.body)
                     .fixedSize(horizontal: false, vertical: true)
+                    // Leave the photo window on the hill free.
+                    .padding(.trailing, day.photo == nil ? 0 : SkyPhotoLayer.textReserve)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .foregroundStyle(Theme.onSky)
@@ -108,6 +110,7 @@ struct TheirDayHeader: View {
             } else {
                 SkyCanvas(sky: day.sky, shape: .wide, scrim: true)
             }
+            SkyPhotoLayer(photo: day.photo)
         }
         .clipShape(RoundedRectangle(cornerRadius: Theme.panelCorner, style: .continuous))
         .accessibilityElement(children: .ignore)

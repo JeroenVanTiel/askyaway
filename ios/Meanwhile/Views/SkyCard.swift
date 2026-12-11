@@ -18,6 +18,8 @@ struct SkyCardModel {
     var cardTitle: String?
     var signature: String?
     var defaultLine: String
+    /// REQ-MOM-006: "For information only…" on storm, earthquake and hazard_alert cards; nil otherwise.
+    var warningNote: String? = nil
 
     static func make(type: String, place: Place, file: PlaceFile?, now: Date, unit: TemperatureUnit) -> SkyCardModel {
         let city = place.city
@@ -31,12 +33,13 @@ struct SkyCardModel {
             detail: Copy.optional(MomentText.titleKey(type), args).flatMap { $0.contains("{") ? nil : $0 },
             cardTitle: Copy.optional(Copy.Keys.cardTitle(type)),
             signature: Copy.optional(Copy.Keys.cardSignature),
-            defaultLine: Copy.optional(Copy.Keys.cardDefaultLine) ?? "")
+            defaultLine: Copy.optional(Copy.Keys.cardDefaultLine) ?? "",
+            warningNote: MomentText.isWarning(type) ? Copy.optional(MomentText.warningNoteKey) : nil)
     }
 
     /// Every string drawn into the shared image.
     func imageTexts(message: String) -> [String] {
-        [cityName, localTime, temperature, cardTitle, message, signature].compactMap { $0 }.filter { !$0.isEmpty }
+        [cityName, localTime, temperature, cardTitle, message, warningNote, signature].compactMap { $0 }.filter { !$0.isEmpty }
     }
 
     /// `https://<domain>/s/<city_id>` and nothing else.
@@ -81,6 +84,17 @@ struct SkyCardImage: View {
             VStack(alignment: .leading, spacing: 6) {
                 if !message.isEmpty {
                     Text(verbatim: message).font(.title3).foregroundStyle(Theme.onSky).lineLimit(3)
+                }
+                if let note = model.warningNote {
+                    // Travels with the shared image, so a forwarded warning keeps its caveat.
+                    Label {
+                        Text(verbatim: note).fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "info.circle")
+                    }
+                    .font(.footnote)
+                    .foregroundStyle(Theme.onSky.opacity(0.85))
+                    .accessibilityIdentifier("card.warning_note")
                 }
                 if let signature = model.signature {
                     Text(verbatim: signature).font(.subheadline).foregroundStyle(Theme.onSky.opacity(0.7))

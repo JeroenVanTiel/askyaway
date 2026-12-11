@@ -20,23 +20,25 @@ struct SkyPanelModel: Identifiable, Equatable {
     var sky: SkyExpected
     /// "Name, City, HH:mm, N degrees, summary".
     var accessibilityLabel: String
+    /// The place photo, drawn on the hill (REQ-PLC-006); nil draws the sky as before.
+    var photo: Data? = nil
 
     static func make(id: UUID = UUID(), name: String, city: PlaceCity, file: PlaceFile?, now: Date,
                      unit: TemperatureUnit, homeTimeZone: TimeZone, homeHours: WakingHours,
-                     placeHours: WakingHours, policy: FetchPolicy = FetchPolicy()) -> SkyPanelModel {
+                     placeHours: WakingHours, policy: FetchPolicy = FetchPolicy(), photo: Data? = nil) -> SkyPanelModel {
         let sky = (file.flatMap { try? PlaceSky.sky(for: $0, at: now) }) ?? clearSky(city, now)
         let tempC = file.map { currentTemperature($0, now: now) }
         let badge = CallWindow.badge(now: now, home: homeTimeZone, homeHours: homeHours,
                                      place: city.timeZone, placeHours: placeHours)
         return make(id: id, name: name, city: city, now: now, sky: sky, tempC: tempC,
                     summaryKey: file.map { WeatherSummary.key(for: $0, at: now, sky: sky) }, generatedAt: file?.generatedAt, unit: unit, badge: badge,
-                    policy: policy)
+                    policy: policy, photo: photo)
     }
 
     static func make(id: UUID = UUID(), name: String, city: PlaceCity, now: Date, sky: SkyExpected,
                      tempC: Double?, summaryKey: String?, generatedAt: Date?, unit: TemperatureUnit,
                      badge: CallBadge, policy: FetchPolicy = FetchPolicy(),
-                     locale: Locale = .current) -> SkyPanelModel {
+                     locale: Locale = .current, photo: Data? = nil) -> SkyPanelModel {
         let time = Formatting.clock(now, city.timeZone)
         let summary = summaryKey.flatMap { Copy.optional($0) } ?? ""
         let stale = generatedAt.map { policy.isStale(generatedAt: $0, now: now) } ?? false
@@ -52,7 +54,7 @@ struct SkyPanelModel: Identifiable, Equatable {
         return SkyPanelModel(id: id, name: name, city: city.name, time: time,
                              temperature: tempC.map { TemperatureFormat.string(celsius: $0, unit: unit) },
                              summary: summary, badge: badge, staleLabel: staleLabel, isStale: stale, sky: sky,
-                             accessibilityLabel: spoken)
+                             accessibilityLabel: spoken, photo: photo)
     }
 
     /// The sky model only throws for an unparseable time, which `PlaceSky.isoString` never produces.

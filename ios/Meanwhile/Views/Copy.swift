@@ -48,6 +48,7 @@ enum Copy {
         static func notifyToggle(_ type: String) -> String { "set.notify.\(type)" }
         /// "Data and attribution" lines in About.
         static let aboutBody = "set.about_body"
+        static let warningsNote = "set.warnings_note"
 
         // Proposed in S11, not yet in docs/strings (owner approval pending). Rendered with
         // `Copy.optional`, so they show nothing until added.

@@ -56,18 +56,28 @@ public struct WidgetSkyBackground: View {
     /// Used only for the empty state (no place chosen): the sky over the user's home city.
     public var home: PlaceCity?
     public var style: WidgetStyle
+    /// `SkyPhotoLayer.smallWidgetScale` for systemSmall, 1 for systemMedium.
+    public var photoScale: CGFloat
 
-    public init(model: WidgetEntryModel, shape: SkyShape = .wide, home: PlaceCity? = nil, style: WidgetStyle = .standard) {
+    public init(model: WidgetEntryModel, shape: SkyShape = .wide, home: PlaceCity? = nil, style: WidgetStyle = .standard,
+                photoScale: CGFloat = 1) {
         self.model = model
         self.shape = shape
         self.home = home
         self.style = style
+        self.photoScale = photoScale
     }
+
+    /// The place photo on the hill (REQ-PLC-006); hidden in StandBy night mode, where the red
+    /// rendering turns it into a murky blob (owner review 2026-12-11).
+    public var photo: Data? { style == .night ? nil : model.place?.photo }
 
     public var body: some View {
         if let sky = model.frame?.sky ?? WidgetTimeline.backdropSky(at: model.date, home: home) {
             SkyCanvas(sky: sky, shape: shape, scrim: model.place != nil)
                 .overlay { if style == .night { Color.black.opacity(style.dimming) } }
+                // Small, medium and StandBy only: lock-screen families never draw this background.
+                .overlay { SkyPhotoLayer(photo: photo, scale: photoScale) }
         } else {
             Color.black
         }
@@ -154,6 +164,8 @@ public struct MediumWidgetView: View {
                         .font(.system(size: 15, weight: .semibold))
                         .modifier(SkyText())
                         .padding(.top, 6)
+                        // Leave the photo window on the hill free.
+                        .padding(.trailing, content.model.place?.photo == nil ? 0 : SkyPhotoLayer.textReserve)
                 }
                 Spacer(minLength: 0)
             }

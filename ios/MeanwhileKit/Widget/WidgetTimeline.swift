@@ -14,15 +14,20 @@ public struct WidgetPlace: Equatable, Hashable, Sendable {
     public var id: String
     public var name: String
     public var city: PlaceCity
+    /// The downscaled place photo for the small and medium widgets (REQ-PLC-006); only loaded when a
+    /// widget resolves its place, never for the pickers.
+    public var photo: Data?
 
-    public init(id: String, name: String, city: PlaceCity) {
+    public init(id: String, name: String, city: PlaceCity, photo: Data? = nil) {
         self.id = id
         self.name = name
         self.city = city
+        self.photo = photo
     }
 
-    public init(_ place: Place) {
-        self.init(id: place.id.uuidString, name: place.name, city: place.city)
+    public init(_ place: Place, includePhoto: Bool = false) {
+        self.init(id: place.id.uuidString, name: place.name, city: place.city,
+                  photo: includePhoto ? place.photo : nil)
     }
 }
 

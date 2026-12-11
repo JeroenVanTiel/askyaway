@@ -12,10 +12,10 @@ public enum WidgetPlaces {
     }
 
     /// All places in the app's display order.
-    public static func all(in container: ModelContainer) throws -> [WidgetPlace] {
+    public static func all(in container: ModelContainer, includePhotos: Bool = false) throws -> [WidgetPlace] {
         let context = ModelContext(container)
         let places = try context.fetch(FetchDescriptor<Place>(sortBy: [SortDescriptor(\.order), SortDescriptor(\.createdAt)]))
-        return places.map(WidgetPlace.init)
+        return places.map { WidgetPlace($0, includePhoto: includePhotos) }
     }
 
     public static func places(ids: [String], in container: ModelContainer) throws -> [WidgetPlace] {
@@ -35,7 +35,7 @@ public enum WidgetPlaces {
     /// The configured place, refreshed from the store (renamed or moved places stay current). With
     /// nothing chosen, or the chosen place deleted, the first place; nil when there are none.
     public static func resolve(id: String?, in container: ModelContainer) throws -> WidgetPlace? {
-        let all = try all(in: container)
+        let all = try all(in: container, includePhotos: true)
         if let id, let place = all.first(where: { $0.id == id }) { return place }
         return all.first
     }
