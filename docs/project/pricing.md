@@ -22,7 +22,7 @@ The decision behind spec §6.5, taken by the owner on 2026-12-11.
 
 | Product | Band A price | Note |
 |---|---|---|
-| Yearly | €9.99 | Shown first, 7-day free trial |
+| Yearly | €9.99 | Shown first, 14-day free trial |
 | Monthly | €1.49 | For short separations; makes yearly the clear choice |
 | Lifetime | €24.99 | €19.99 founders price for the first two months after launch |
 
@@ -33,6 +33,14 @@ Regional bands are set by hand per storefront:
 | A | 100 % | EU, EEA, UK, CH, US, CA, AU, JP |
 | B | about 60 % | PL, TR, BR, MX, ZA, MY, TH |
 | C | about 35 %, never below the store minimum | PH, IN, ID, VN, PK, BD, NG, EG, SR |
+
+## Free trial
+
+14 days, on the yearly plan only:
+- Moments are rare by design and the widget habit takes time, so a week often shows too little. A month
+  makes forgotten trials, refunds and bad reviews more likely.
+- Apple allows one introductory offer per person per subscription group, so the trial steers people to yearly.
+- A local reminder two days before the end keeps it honest.
 
 ## Competitors (checked 2026-12-11)
 
