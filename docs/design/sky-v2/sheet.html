@@ -17,7 +17,7 @@
 </head>
 <body>
 <h1>Sky art v2 · design sheet (draft 2)</h1>
-<p class="note">Simplicity with a little flow: clouds are plain pills (no bumps, no outlines), at most 2 to 4 per sky,
+<p class="note">Simplicity with a little flow: clouds are plain pills (no bumps, no outlines), never more than 3 per sky; the weather shows in their size and colour,
 drifting slowly. Rain falls at a speed that matches its strength. Mist and fog are long soft bands low over the land,
 as in the Daan example. Wind is not a picture of its own: it makes the clouds drift faster and the rain slant.
 Open this file in a browser to see the motion; the PNG is a still.</p>
@@ -44,25 +44,25 @@ function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let
 
 // Cloud tones: how far the pill moves from the light's "white" towards grey.
 const TONE = { white: 0, light: 0.28, medium: 0.48, dark: 0.68 };
-// pills: number of clouds; wide: overcast-style long pills; rain: [count, length, seconds per fall].
+// pills: number of clouds (never more than 3); size: pill scale; wide: overcast-style long pills; rain: [count, length, seconds per fall].
 const WEATHER = [
   { id: "clear",    label: "Clear",          note: "sun or moon, stars" },
-  { id: "partly",   label: "Partly cloudy",  note: "max 2 white pills",           pills: 2, tone: "white" },
-  { id: "cloudy",   label: "Cloudy",         note: "max 4 white pills",           pills: 4, tone: "white", desat: 0.15 },
-  { id: "overcast", label: "Overcast",       note: "3 wide light-grey pills",     pills: 3, tone: "light", wide: true, desat: 0.45, hideBodies: true },
+  { id: "partly",   label: "Partly cloudy",  note: "2 small white pills",           pills: 2, tone: "white", size: 0.85, },
+  { id: "cloudy",   label: "Cloudy",         note: "3 white pills",           pills: 3, tone: "white", size: 1.1, desat: 0.15 },
+  { id: "overcast", label: "Overcast",       note: "3 wide light-grey pills",     pills: 3, tone: "light", wide: true, size: 1.2, desat: 0.45, hideBodies: true },
   { id: "mist",     label: "Mist",           note: "one soft band (Daan)",        fog: 1, desat: 0.15 },
   { id: "fog",      label: "Fog",            note: "two bands, sun behind (Daan)", fog: 2, desat: 0.35 },
-  { id: "drizzle",  label: "Drizzle",        note: "sparse, slow",                pills: 4, tone: "medium", desat: 0.35, rain: [28, 5, 1.6], hideBodies: true },
-  { id: "rain",     label: "Rain",           note: "medium, steady",              pills: 4, tone: "medium", desat: 0.4, darken: 0.1, rain: [55, 9, 0.9], hideBodies: true },
-  { id: "downpour", label: "Downpour",       note: "dense, fast",                 pills: 4, tone: "medium", desat: 0.45, darken: 0.2, rain: [120, 14, 0.5], hideBodies: true },
-  { id: "thunder",  label: "Thunderstorm",   note: "dark pills, a sky flash",     pills: 4, tone: "dark", desat: 0.45, darken: 0.3, rain: [65, 11, 0.6], flash: true, hideBodies: true },
-  { id: "snow",     label: "Snow",           note: "slow flakes",                 pills: 3, tone: "light", desat: 0.3, snow: [45, 6], snowGround: true, hideBodies: true },
-  { id: "blizzard", label: "Heavy snow",     note: "dense, faster",               pills: 4, tone: "medium", desat: 0.5, snow: [110, 3.5], snowGround: true, hideBodies: true },
-  { id: "sleet",    label: "Sleet",          note: "rain and flakes",             pills: 4, tone: "medium", desat: 0.45, rain: [16, 8, 0.9], snow: [14, 5], hideBodies: true },
-  { id: "freezing", label: "Freezing rain",  note: "rain, icy hill edge",         pills: 4, tone: "medium", desat: 0.5, rain: [50, 9, 0.9], glaze: true, hideBodies: true },
-  { id: "hail",     label: "Hail",           note: "pellets that bounce",         pills: 4, tone: "dark", desat: 0.4, darken: 0.15, hail: true, hideBodies: true },
-  { id: "windy",    label: "Windy",          note: "a modifier: fast drift, slant", pills: 2, tone: "white", wind: true },
-  { id: "rainwind", label: "Rain + wind",    note: "the modifier on rain",        pills: 4, tone: "medium", desat: 0.4, darken: 0.1, rain: [55, 9, 0.7], wind: true, hideBodies: true },
+  { id: "drizzle",  label: "Drizzle",        note: "3 light-grey pills; sparse, slow",                pills: 3, tone: "light", size: 1, desat: 0.35, rain: [28, 5, 1.6], hideBodies: true },
+  { id: "rain",     label: "Rain",           note: "3 grey pills; steady",              pills: 3, tone: "medium", size: 1.15, desat: 0.4, darken: 0.1, rain: [55, 9, 0.9], hideBodies: true },
+  { id: "downpour", label: "Downpour",       note: "3 large grey pills; dense, fast",                 pills: 3, tone: "medium", size: 1.35, desat: 0.45, darken: 0.2, rain: [120, 14, 0.5], hideBodies: true },
+  { id: "thunder",  label: "Thunderstorm",   note: "3 large dark pills; sky flash",     pills: 3, tone: "dark", size: 1.35, desat: 0.45, darken: 0.3, rain: [65, 11, 0.6], flash: true, hideBodies: true },
+  { id: "snow",     label: "Snow",           note: "3 light-grey pills; slow flakes",                 pills: 3, tone: "light", size: 1.05, desat: 0.3, snow: [45, 6], snowGround: true, hideBodies: true },
+  { id: "blizzard", label: "Heavy snow",     note: "3 large grey pills; dense",               pills: 3, tone: "medium", size: 1.35, desat: 0.5, snow: [110, 3.5], snowGround: true, hideBodies: true },
+  { id: "sleet",    label: "Sleet",          note: "3 grey pills; rain and flakes",             pills: 3, tone: "medium", size: 1.1, desat: 0.45, rain: [16, 8, 0.9], snow: [14, 5], hideBodies: true },
+  { id: "freezing", label: "Freezing rain",  note: "3 grey pills; icy hill edge",         pills: 3, tone: "medium", size: 1.1, desat: 0.5, rain: [50, 9, 0.9], glaze: true, hideBodies: true },
+  { id: "hail",     label: "Hail",           note: "3 dark pills; bouncing pellets",         pills: 3, tone: "dark", size: 1.2, desat: 0.4, darken: 0.15, hail: true, hideBodies: true },
+  { id: "windy",    label: "Windy",          note: "modifier: fast drift, slant", pills: 2, tone: "white", size: 0.85, wind: true },
+  { id: "rainwind", label: "Rain + wind",    note: "the modifier on rain",        pills: 3, tone: "medium", size: 1.15, desat: 0.4, darken: 0.1, rain: [55, 9, 0.7], wind: true, hideBodies: true },
   { id: "heat",     label: "Heat",           note: "≥ 35 °C",                     heat: true },
 ];
 
@@ -98,12 +98,12 @@ function sky(light, w, seed, land = "hills") {
   if (w.pills) {
     let c = mix(L.white, night ? "#20263D" : "#6E7684", TONE[w.tone]);
     if (w.desat) c = desat(c, w.desat * 0.5);
-    const n = w.pills, slots = [0.06, 0.52, 0.3, 0.68].slice(0, n).sort(() => r() - 0.5);
+    const n = w.pills, slots = [0.06, 0.56, 0.32].slice(0, n).sort(() => r() - 0.5), k = w.size || 1;
     for (let i = 0; i < n; i++) {
       const d = n === 1 ? 1 : i / (n - 1);                 // 0 = far, 1 = near
-      const h = H * (w.wind ? 0.06 + d * 0.03 : 0.085 + d * 0.05);
-      let bw = W * (0.2 + d * 0.14 + r() * 0.06);
-      if (w.wide) bw = W * (0.5 + r() * 0.2);
+      const h = H * (w.wind ? 0.06 + d * 0.03 : 0.085 + d * 0.05) * Math.sqrt(k);
+      let bw = W * (0.2 + d * 0.14 + r() * 0.06) * k;
+      if (w.wide) bw = W * (0.48 + r() * 0.14) * k;
       if (w.wind) bw *= 1.4;
       const y = H * (0.62 - d * 0.24) + (r() - 0.5) * H * 0.03;
       const x = w.wide ? W * (i % 2 ? 0.38 : -0.08) + (r() - 0.5) * W * 0.1 : W * slots[i] + (r() - 0.5) * W * 0.06;
