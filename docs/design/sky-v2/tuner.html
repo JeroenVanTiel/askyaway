@@ -102,8 +102,9 @@ function merge(t, s) { for (const k of Object.keys(s)) { if (s[k] && typeof s[k]
 // Control schema: [path, label, min, max, step] for sliders, [path, label, "colour"] for colours.
 const GLOBAL = [
   ["Clouds", [
-    ["clouds.ratio", "Cloud thickness (height ÷ width)", 0.15, 0.45, 0.01], ["clouds.topWidth", "Top pill width", 0.3, 0.75, 0.01],
-    ["clouds.topHeight", "Top pill height", 0.7, 1.4, 0.05], ["clouds.topRise", "Top pill rise", 0.2, 0.8, 0.02],
+    ["clouds.ratio", "Cloud thickness (height ÷ width)", 0.15, 0.45, 0.01], ["clouds.topWidth", "Top pill width", 0.3, 0.9, 0.01],
+    ["clouds.topRise", "Top pill: part above the base", 0.2, 1, 0.02], ["clouds.baseOpacity", "Base pill opacity (top is 1)", 0.4, 1, 0.02],
+    ["clouds.minGap", "Height difference between clouds", 0, 0.2, 0.01],
     ["clouds.width", "Far cloud width", 0.1, 0.4, 0.01], ["clouds.widthNear", "Extra width, near cloud", 0, 0.3, 0.01],
     ["clouds.height", "Overcast: far band height", 0.04, 0.16, 0.005], ["clouds.heightNear", "Overcast: extra height, near band", 0, 0.12, 0.005],
     ["clouds.y", "Height in the sky (lower = bigger)", 0.38, 0.62, 0.01], ["clouds.depth", "Near pill sits higher by", 0, 0.25, 0.01],
@@ -146,7 +147,7 @@ const LIGHT_ROWS = light => [
 ];
 const WEATHER_ROWS = id => {
   const w = SKY_DEFAULTS.weather[id], rows = [];
-  if (w.pills) rows.push([`weather.${id}.pills`, "Clouds (1–3)", 1, 3, 1], [`weather.${id}.tone`, "Tone", "tone"], [`weather.${id}.size`, "Cloud size", 0.5, 1.8, 0.05]);
+  if (w.pills) rows.push([`weather.${id}.pills`, "Clouds (1–3)", 1, 3, 1], [`weather.${id}.tone`, "Tone", "tone"], [`weather.${id}.size`, "Cloud size", 0.5, 1.8, 0.05], [`weather.${id}.speed`, "Cloud speed (× normal)", 0, 2, 0.05]);
   rows.push([`weather.${id}.desat`, "Sky greyness", 0, 0.8, 0.01], [`weather.${id}.darken`, "Sky darkness", 0, 0.6, 0.01]);
   if (w.rain) rows.push([`weather.${id}.rain.0`, "Raindrops", 0, 220, 1], [`weather.${id}.rain.1`, "Drop length", 2, 26, 0.5], [`weather.${id}.rain.2`, "Seconds per fall (lower = faster)", 0.25, 3, 0.05]);
   if (w.snow) rows.push([`weather.${id}.snow.0`, "Flakes", 0, 200, 1], [`weather.${id}.snow.1`, "Seconds per fall", 1, 12, 0.25], [`weather.${id}.flake`, "Flake size", 0.5, 2.5, 0.1]);
@@ -154,7 +155,7 @@ const WEATHER_ROWS = id => {
 };
 
 function control([path, label, a, b, step]) {
-  const val = get(P, path) ?? 0, base = get(SKY_DEFAULTS, path) ?? 0, changed = JSON.stringify(val) !== JSON.stringify(base);
+  const dflt = path.endsWith(".speed") ? 1 : 0, val = get(P, path) ?? dflt, base = get(SKY_DEFAULTS, path) ?? dflt, changed = JSON.stringify(val) !== JSON.stringify(base);
   const cls = `row${a === "colour" ? " colour" : ""}${changed ? " changed" : ""}`;
   if (a === "colour") return `<label class="${cls}"><span class="name">${label}</span><input type="color" data-path="${path}" value="${val}"><code>${val}</code></label>`;
   if (a === "tone") return `<label class="${cls}"><span class="name">${label}</span><select data-path="${path}">${Object.keys(P.tone).map(t => `<option${t === val ? " selected" : ""}>${t}</option>`).join("")}</select><span></span></label>`;
