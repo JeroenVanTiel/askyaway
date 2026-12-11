@@ -32,6 +32,9 @@ function svg(defs, body) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}"><defs>${defs}</defs>${body}</svg>`;
 }
 
+// Soft warm light around a low sun.
+const GLOW = `<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFD9A0" stop-opacity="0.55"/><stop offset="1" stop-color="#FFD9A0" stop-opacity="0"/></radialGradient>`;
+
 const DUSK = [[0, "#141C3E"], [0.42, "#3A3C78"], [0.66, "#9C6A92"], [0.8, "#E79A84"], [0.9, "#F6CFA0"]];
 
 const ICONS = {
@@ -39,7 +42,7 @@ const ICONS = {
   together: {
     label: "A · Together",
     note: "Your idea, redrawn: two people sharing one dusk sky. Bigger figures, one pill cloud, three stars.",
-    svg: () => svg(grad("sky", DUSK) + `<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFD9A0" stop-opacity="0.55"/><stop offset="1" stop-color="#FFD9A0" stop-opacity="0"/></radialGradient>`,
+    svg: () => svg(grad("sky", DUSK) + GLOW,
       `<rect width="${S}" height="${S}" fill="url(#sky)"/>` +
       stars([[180, 170, 7], [360, 110, 5], [600, 200, 6, 0.7]]) +
       `<circle cx="720" cy="740" r="260" fill="url(#glow)"/><circle cx="720" cy="748" r="132" fill="#FFD98E"/>` +
@@ -52,10 +55,10 @@ const ICONS = {
   apart: {
     label: "B · Apart, one sky",
     note: "Two people on two hills, the same sun between them: far apart, under one sky.",
-    svg: () => svg(grad("sky", DUSK),
+    svg: () => svg(grad("sky", DUSK) + GLOW,
       `<rect width="${S}" height="${S}" fill="url(#sky)"/>` +
       stars([[150, 150, 6], [870, 130, 7], [520, 90, 5, 0.7]]) +
-      `<circle cx="512" cy="800" r="120" fill="#FFD98E"/>` +
+      `<circle cx="512" cy="792" r="260" fill="url(#glow)"/><circle cx="512" cy="800" r="120" fill="#FFD98E"/>` +
       cloud(330, 330, 360, "#C7B4DE") +
       // a far, flat horizon between the hills, so the sun sits on it as a half circle
       `<rect x="0" y="800" width="${S}" height="${S - 800}" fill="#6B5A93"/>` +
