@@ -47,20 +47,24 @@ enum DebugLaunch {
     @MainActor
     static func seedIfRequested(_ model: AppModel, now: Date = Date()) {
         guard seedFixtures else { return }
-        let seeds: [(name: String, file: String)] = [("Mama", "cebu"), ("Lena", "krakow"), ("Opa", "tromso-polar-night")]
+        // Lands as data/city-index.v1.json.gz has them for these cities.
+        let seeds: [(name: String, file: String, land: SkyLand)] = [
+            ("Mama", "cebu", .city), ("Lena", "krakow", .city), ("Opa", "tromso-polar-night", .hills),
+        ]
         for seed in seeds {
             guard var file = FixtureFiles.placeFile(seed.file) else { continue }
             FixtureFiles.redate(&file, to: now)
             try? model.cache.store(file, fetchedAt: now)
             if !model.places.contains(where: { $0.cityId == file.city.id }) {
                 let c = file.city
-                let city = PlaceCity(id: c.id, name: c.name, admin1: c.admin1, country: c.country, lat: c.lat, lon: c.lon, tz: c.tz)
+                let city = PlaceCity(id: c.id, name: c.name, admin1: c.admin1, country: c.country, lat: c.lat, lon: c.lon, tz: c.tz,
+                                     land: seed.land)
                 _ = try? model.store.add(name: seed.name, city: city, now: now)
             }
         }
         if model.homeCity == nil {
             model.homeCity = PlaceCity(id: "2759794", name: "Amsterdam", admin1: "North Holland", country: "NL",
-                                       lat: 52.37403, lon: 4.88969, tz: "Europe/Amsterdam")
+                                       lat: 52.37403, lon: 4.88969, tz: "Europe/Amsterdam", land: .city)
         }
         if arguments.contains("-seedPhoto"), let mama = (try? model.store.places())?.first(where: { $0.name == "Mama" }) {
             mama.photo = PlacePhoto.downscaled(placeholderPortrait())

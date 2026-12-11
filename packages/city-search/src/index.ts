@@ -4,8 +4,15 @@ import { fold } from "./fold.ts";
 
 export { fold };
 
-/** Row layout of city-index.v1: id, name, search key, country, admin1 idx, lat, lon, tz idx, population. */
-export type CityIndexRow = [number, string, string, string, number | null, number, number, number, number];
+/** Row layout of city-index.v1: id, name, search key, country, admin1 idx, lat, lon, tz idx, population, land code. */
+export type CityIndexRow = [number, string, string, string, number | null, number, number, number, number, number?];
+
+/** Landscapes of the sky, by the land code in column 9. */
+export const LANDS = ["hills", "mountains", "coast", "dunes", "city"] as const;
+export type Land = (typeof LANDS)[number];
+
+/** Land code to landscape; unknown or missing codes are hills. */
+export const landOfCode = (code: number | undefined | null): Land => LANDS[code ?? 0] ?? "hills";
 
 export interface CityIndexData {
   v: 1;
@@ -28,6 +35,8 @@ export interface CityResult {
   /** IANA time zone, so callers can show local time */
   tz: string;
   population: number;
+  /** Landscape drawn under the sky */
+  land: Land;
 }
 
 export const DEFAULT_LIMIT = 10;
@@ -50,6 +59,7 @@ export function createCitySearch(index: CityIndexData): (query: string, limit?: 
     lon: row[6],
     tz: tz[row[7]] ?? "UTC",
     population: row[8],
+    land: landOfCode(row[9]),
   });
 
   return (query: string, limit: number = DEFAULT_LIMIT): CityResult[] => {

@@ -11,8 +11,11 @@ public struct PlaceCity: Codable, Equatable, Hashable, Sendable {
     public var lon: Double
     /// IANA time zone.
     public var tz: String
+    /// Landscape under the sky, from the city index; nil (places saved before it existed) draws hills.
+    public var land: SkyLand?
 
-    public init(id: String, name: String, admin1: String?, country: String, lat: Double, lon: Double, tz: String) {
+    public init(id: String, name: String, admin1: String?, country: String, lat: Double, lon: Double, tz: String,
+                land: SkyLand? = nil) {
         self.id = id
         self.name = name
         self.admin1 = admin1
@@ -20,12 +23,16 @@ public struct PlaceCity: Codable, Equatable, Hashable, Sendable {
         self.lat = lat
         self.lon = lon
         self.tz = tz
+        self.land = land
     }
 
     public init(_ result: CityResult) {
         self.init(id: String(result.id), name: result.name, admin1: result.admin1, country: result.country,
-                  lat: result.lat, lon: result.lon, tz: result.tz)
+                  lat: result.lat, lon: result.lon, tz: result.tz, land: result.land)
     }
+
+    /// The landscape to draw.
+    public var skyLand: SkyLand { land ?? .hills }
 
     public var timeZone: TimeZone { TimeZone(identifier: tz) ?? .gmt }
 }

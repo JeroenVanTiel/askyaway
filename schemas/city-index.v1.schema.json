@@ -34,10 +34,11 @@
           { "type": "number", "description": "5: lat, 4 decimals" },
           { "type": "number", "description": "6: lon, 4 decimals" },
           { "type": "integer", "description": "7: index into tz" },
-          { "type": "integer", "description": "8: population" }
+          { "type": "integer", "description": "8: population" },
+          { "type": "integer", "minimum": 0, "maximum": 4, "description": "9: land for the sky (0 hills, 1 mountains, 2 coast, 3 dunes, 4 city); added 2026-12-11" }
         ],
         "items": false,
-        "minItems": 9
+        "minItems": 10
       }
     }
   },

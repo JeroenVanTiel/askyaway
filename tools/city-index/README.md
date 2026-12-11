@@ -36,6 +36,17 @@ cached file against it (`--refresh` re-downloads and re-records). The build also
 - Admin1 names come from `admin1CodesASCII.txt` column 2 (UTF-8 name) keyed by `CC.admin1code`;
   null when GeoNames has no admin1 or no name for it.
 
+## Land (column 9)
+
+The landscape drawn under the sky (sky art v3): 0 hills, 1 mountains, 2 coast, 3 dunes, 4 city.
+First match wins (readings made 2026-12-11, awaiting owner confirmation):
+
+1. City: population of 500,000 or more.
+2. Mountains: GeoNames `dem` of 1,500 m or more, or at least 500 m of relief, which is the highest
+   `dem` of any cities1000 place within 20 km minus the place's own. GeoNames has no terrain grid,
+   so neighbouring towns stand in for the slopes. A `dem` of -9999 (sea) counts as missing.
+3. Otherwise hills. Coast and dunes need data GeoNames does not have and are not assigned yet.
+
 ## Junk filter
 
 `cleanName` (owner decision 2026-12-06) drops rows GeoNames marks as duplicates or with a URL in the

@@ -15,6 +15,8 @@ public final class Place {
     public var cityLat: Double
     public var cityLon: Double
     public var cityTimeZone: String
+    /// `SkyLand` raw value; nil for places saved before landscapes existed (drawn as hills).
+    public var cityLand: String?
     /// Per-place waking window in minutes since local midnight; nil means "use the default".
     public var wakeStartMinutes: Int?
     public var wakeEndMinutes: Int?
@@ -35,6 +37,7 @@ public final class Place {
         self.cityLat = city.lat
         self.cityLon = city.lon
         self.cityTimeZone = city.tz
+        self.cityLand = city.land?.rawValue
         self.wakeStartMinutes = wakingWindow?.start
         self.wakeEndMinutes = wakingWindow?.end
         self.order = order
@@ -44,7 +47,7 @@ public final class Place {
     public var city: PlaceCity {
         get {
             PlaceCity(id: cityId, name: cityName, admin1: cityAdmin1, country: cityCountry,
-                      lat: cityLat, lon: cityLon, tz: cityTimeZone)
+                      lat: cityLat, lon: cityLon, tz: cityTimeZone, land: cityLand.flatMap(SkyLand.init(rawValue:)))
         }
         set {
             cityId = newValue.id
@@ -54,6 +57,7 @@ public final class Place {
             cityLat = newValue.lat
             cityLon = newValue.lon
             cityTimeZone = newValue.tz
+            cityLand = newValue.land?.rawValue
         }
     }
 

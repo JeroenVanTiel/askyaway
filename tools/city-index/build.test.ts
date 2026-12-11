@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { buildIndex, loadIndexValidator, selectAlternates, type CityIndex } from "./build.ts";
+import { buildIndex, LANDS, landOf, loadIndexValidator, reliefs, selectAlternates, type CityIndex } from "./build.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const cities = readFileSync(join(here, "test-data", "sample-cities1000.txt"), "utf8");
@@ -112,5 +112,27 @@ describe("buildIndex", () => {
 
   it("is deterministic for a fixed clock", () => {
     expect(JSON.stringify(buildIndex(cities, admin1, { now: NOW }))).toBe(JSON.stringify(index));
+  });
+});
+
+describe("land (sky art v3 grounds)", () => {
+  it("city from 500,000 people, then mountains from 1,500 m or 500 m of relief, else hills", () => {
+    expect(landOf(500_000, 2000, 900)).toBe("city");
+    expect(landOf(499_999, 1500, 0)).toBe("mountains");
+    expect(landOf(1000, 200, 500)).toBe("mountains");
+    expect(landOf(1000, 1499, 499)).toBe("hills");
+    expect(landOf(1000, null, 0)).toBe("hills");
+  });
+  it("relief is the highest neighbour within 20 km minus the place itself; sea and missing terrain count as none", () => {
+    const at = (lat: number, lon: number, dem: number | null) => ({ lat, lon, dem });
+    // 0.15 degrees of latitude is about 17 km, 0.2 about 22 km.
+    expect(reliefs([at(47, 11, 600), at(47.15, 11, 1400), at(47.2, 11, 3000)])).toEqual([800, 1600, 0]);
+    expect(reliefs([at(47, 11, null), at(47.01, 11, 900)])).toEqual([0, 0]);
+  });
+  it("writes a land code into column 9 of every row", () => {
+    const built = buildIndex(cities, admin1, { now: NOW });
+    for (const row of built.cities) expect(LANDS[row[9]]).toBeDefined();
+    const vancouver = built.cities.find((r) => r[0] === 6173331)!;
+    expect(LANDS[vancouver[9]]).toBe("city");
   });
 });

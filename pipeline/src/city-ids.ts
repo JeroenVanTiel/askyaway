@@ -4,19 +4,20 @@
 // The Worker needs name, country, admin1, coordinates and time zone for any city_id, and the id
 // set doubles as the 404 check. The full index search keys are not needed, so this keeps only the
 // place-file city block in a compact binary table sorted by id:
-//   header   magic "MCL1" and 5 little-endian u32: count, tzBytes, admin1Bytes, namesBytes, idBytes
+//   header   magic "MCL2" and 5 little-endian u32: count, tzBytes, admin1Bytes, namesBytes, idBytes
 //   text     tz names, admin1 names, city names (each "\n"-separated UTF-8)
 //   ids      delta-encoded varints (ids ascending)
 //   columns  country (2 ASCII bytes), admin1 index (u16, 0xFFFF = none), tz index (u16),
-//            lat and lon (i32, degrees x 10000), each `count` entries long
+//            lat and lon (i32, degrees x 10000), land code (u8, city-index column 9), each `count`
+//            entries long
 import type { CityMeta } from "./build.ts";
 
 /** Shape of data/city-index.v1.json.gz (schemas/city-index.v1.schema.json), the parts used here. */
 export interface CityIndexData {
   tz: string[];
   admin1: string[];
-  /** id, name, search key, country, admin1 index, lat, lon, tz index, population */
-  cities: Array<[number, string, string, string, number | null, number, number, number, number]>;
+  /** id, name, search key, country, admin1 index, lat, lon, tz index, population, land code */
+  cities: Array<[number, string, string, string, number | null, number, number, number, number, number?]>;
 }
 
 export interface CityLookup {
@@ -24,7 +25,9 @@ export interface CityLookup {
   readonly size: number;
 }
 
-const MAGIC = [0x4d, 0x43, 0x4c, 0x31]; // "MCL1"
+const MAGIC = [0x4d, 0x43, 0x4c, 0x32]; // "MCL2"
+/** Landscapes by land code (city-index.v1 column 9). */
+const LANDS = ["hills", "mountains", "coast", "dunes", "city"] as const;
 const NO_ADMIN1 = 0xffff;
 const COORD_SCALE = 10_000;
 const HEADER_BYTES = 4 + 5 * 4;
@@ -50,7 +53,7 @@ export function encodeCityLookup(index: CityIndexData): Uint8Array {
   }
 
   const n = rows.length;
-  const total = HEADER_BYTES + tz.length + admin1.length + names.length + idBytes.length + n * (2 + 2 + 2 + 4 + 4);
+  const total = HEADER_BYTES + tz.length + admin1.length + names.length + idBytes.length + n * (2 + 2 + 2 + 4 + 4 + 1);
   const out = new Uint8Array(total);
   const view = new DataView(out.buffer);
   out.set(MAGIC, 0);
@@ -66,6 +69,7 @@ export function encodeCityLookup(index: CityIndexData): Uint8Array {
   const tzCol = adm + n * 2;
   const latCol = tzCol + n * 2;
   const lonCol = latCol + n * 4;
+  const landCol = lonCol + n * 4;
   rows.forEach((r, i) => {
     out[country + i * 2] = r[3].charCodeAt(0);
     out[country + i * 2 + 1] = r[3].charCodeAt(1);
@@ -73,6 +77,7 @@ export function encodeCityLookup(index: CityIndexData): Uint8Array {
     view.setUint16(tzCol + i * 2, r[7], true);
     view.setInt32(latCol + i * 4, Math.round(r[5] * COORD_SCALE), true);
     view.setInt32(lonCol + i * 4, Math.round(r[6] * COORD_SCALE), true);
+    out[landCol + i] = r[9] ?? 0;
   });
   return out;
 }
@@ -115,6 +120,7 @@ export function decodeCityLookup(bytes: Uint8Array): CityLookup {
   const tzCol = adm + n * 2;
   const latCol = tzCol + n * 2;
   const lonCol = latCol + n * 4;
+  const landCol = lonCol + n * 4;
 
   const find = ((id: string): CityMeta | null => {
     if (!/^[0-9]{1,10}$/.test(id)) return null;
@@ -134,6 +140,7 @@ export function decodeCityLookup(bytes: Uint8Array): CityLookup {
           lat: view.getInt32(latCol + mid * 4, true) / COORD_SCALE,
           lon: view.getInt32(lonCol + mid * 4, true) / COORD_SCALE,
           tz: tz[view.getUint16(tzCol + mid * 2, true)]!,
+          land: LANDS[bytes[landCol + mid]!] ?? "hills",
         };
       }
       if (v < want) lo = mid + 1;

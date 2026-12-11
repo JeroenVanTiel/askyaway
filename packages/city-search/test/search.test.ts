@@ -107,3 +107,16 @@ describe("performance", () => {
     expect(times[Math.floor(times.length / 2)]).toBeLessThan(20);
   });
 });
+
+describe("land (column 9)", () => {
+  const index = (cities: CityIndexData["cities"]): CityIndexData => ({ v: 1, generated_at: "2026-01-01T00:00:00Z", attribution: "GeoNames (CC BY 4.0)", tz: ["UTC"], admin1: [], cities });
+  it("maps the land code to a landscape; missing or unknown codes are hills", () => {
+    const search = createCitySearch(index([
+      [1, "Alpa", "alpa", "AA", null, 0, 0, 0, 30, 1],
+      [2, "Alpb", "alpb", "AA", null, 0, 0, 0, 20, 4],
+      [3, "Alpc", "alpc", "AA", null, 0, 0, 0, 10],
+      [4, "Alpd", "alpd", "AA", null, 0, 0, 0, 5, 9],
+    ]));
+    expect(search("alp").map((c) => c.land)).toEqual(["mountains", "city", "hills", "hills"]);
+  });
+});

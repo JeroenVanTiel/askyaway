@@ -15,7 +15,8 @@
         "admin1": { "type": "string" },
         "lat": { "type": "number" },
         "lon": { "type": "number" },
-        "tz": { "type": "string" }
+        "tz": { "type": "string" },
+        "land": { "enum": ["hills", "mountains", "coast", "dunes", "city"], "description": "Landscape under the sky, from city-index.v1 column 9; missing means hills (added 2026-12-11)" }
       }
     },
     "generated_at": { "type": "string", "format": "date-time" },

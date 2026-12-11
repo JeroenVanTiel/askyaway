@@ -328,7 +328,7 @@ describe("city id set derived from the S03 index", () => {
   });
 
   it("returns the place-file city block for a known id", () => {
-    expect(find("2867714")).toEqual(MUNICH);
+    expect(find("2867714")).toEqual({ ...MUNICH, land: "city" });
     expect(find("2911298")).toMatchObject({ name: "Hamburg", country: "DE", admin1: "Hamburg", tz: "Europe/Berlin" });
   });
 
@@ -339,6 +339,7 @@ describe("city id set derived from the S03 index", () => {
       expect(c, String(id)).not.toBeNull();
       expect(c).toMatchObject({ id: String(id), name, country, lat, lon, tz: index.tz[tz] });
       expect(c?.admin1).toBe(admin1 === null ? undefined : index.admin1[admin1]);
+      expect(c?.land).toBe(["hills", "mountains", "coast", "dunes", "city"][index.cities[i]![9] ?? 0]);
     }
   });
 

@@ -12,7 +12,67 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "..", "..");
 const BASE_URL = "https://download.geonames.org/export/dump/";
 
-export type CityRow = [number, string, string, string, number | null, number, number, number, number];
+/** id, name, search key, country, admin1 index, lat, lon, tz index, population, land (see LANDS). */
+export type CityRow = [number, string, string, string, number | null, number, number, number, number, number];
+
+/** Landscape codes of column 9 (sky art v3 grounds). */
+export const LANDS = ["hills", "mountains", "coast", "dunes", "city"] as const;
+export type Land = (typeof LANDS)[number];
+/** City skyline from this population (owner reading, 2026-12-11). */
+export const CITY_POPULATION = 500_000;
+/** Mountains: terrain at least this high (m), or this much relief within RELIEF_KM. */
+export const MOUNTAIN_DEM_M = 1500;
+export const MOUNTAIN_RELIEF_M = 500;
+export const RELIEF_KM = 20;
+
+/** Landscape for one city: a city skyline first, then mountains, else the default hills. */
+export function landOf(population: number, dem: number | null, relief: number): Land {
+  if (population >= CITY_POPULATION) return "city";
+  if ((dem !== null && dem >= MOUNTAIN_DEM_M) || relief >= MOUNTAIN_RELIEF_M) return "mountains";
+  return "hills";
+}
+
+interface Spot {
+  lat: number;
+  lon: number;
+  /** GeoNames `dem` (SRTM3 or GTOPO30, metres); null when missing or -9999 (sea). */
+  dem: number | null;
+}
+
+/**
+ * Relief around each place: the highest `dem` of any cities1000 place within RELIEF_KM, minus its
+ * own. GeoNames gives no terrain grid, so the neighbouring towns stand in for the slopes around a place.
+ */
+export function reliefs(spots: Spot[]): number[] {
+  const cell = 0.25;
+  const grid = new Map<string, number[]>();
+  const keyOf = (la: number, lo: number) => `${Math.floor(la / cell)},${Math.floor(lo / cell)}`;
+  spots.forEach((s, i) => {
+    const k = keyOf(s.lat, s.lon);
+    const list = grid.get(k);
+    if (list) list.push(i);
+    else grid.set(k, [i]);
+  });
+  return spots.map((s) => {
+    if (s.dem === null) return 0;
+    let top = s.dem;
+    const cy = Math.floor(s.lat / cell);
+    const cos = Math.max(0.05, Math.cos((s.lat * Math.PI) / 180));
+    const gy = Math.ceil(RELIEF_KM / (111 * cell));
+    const gx = Math.min(720, Math.ceil(RELIEF_KM / (111 * cell * cos)));
+    const cx = Math.floor(s.lon / cell);
+    for (let dy = -gy; dy <= gy; dy++) {
+      for (let dx = -gx; dx <= gx; dx++) {
+        for (const j of grid.get(`${cy + dy},${cx + dx}`) ?? []) {
+          const o = spots[j] as Spot;
+          if (o.dem === null || o.dem <= top) continue;
+          if (Math.hypot((o.lat - s.lat) * 111, (o.lon - s.lon) * 111 * cos) <= RELIEF_KM) top = o.dem;
+        }
+      }
+    }
+    return top - s.dem;
+  });
+}
 export interface CityIndex {
   v: 1;
   generated_at: string;
@@ -103,9 +163,16 @@ export function buildIndex(citiesText: string, admin1Text: string, options: Buil
     return i;
   };
 
+  const lines = citiesText.split("\n").filter(Boolean);
+  const spots: Spot[] = lines.map((line) => {
+    const c = line.split("\t");
+    const dem = c[16] ? Number(c[16]) : NaN;
+    return { lat: Number(c[4]), lon: Number(c[5]), dem: Number.isFinite(dem) && dem > -9999 ? dem : null };
+  });
+  const relief = reliefs(spots);
+
   const cities: CityRow[] = [];
-  for (const line of citiesText.split("\n")) {
-    if (!line) continue;
+  for (const [n, line] of lines.entries()) {
     const c = line.split("\t");
     const [id, rawName, asciiname, alternatenames, lat, lon, , , country, , a1, , , , pop, , , tzName] = c;
     if (!id || !rawName || !country || !tzName) throw new Error(`malformed GeoNames row: ${line.slice(0, 80)}`);
@@ -125,6 +192,7 @@ export function buildIndex(citiesText: string, admin1Text: string, options: Buil
       Math.round(Number(lon) * 1e4) / 1e4,
       intern(tz, tzIndex, tzName),
       population,
+      LANDS.indexOf(landOf(population, (spots[n] as Spot).dem, relief[n] as number)),
     ]);
   }
   cities.sort((a, b) => b[8] - a[8] || a[0] - b[0]);

@@ -94,6 +94,14 @@ final class CitySearchTests: XCTestCase {
         }
     }
 
+    func testLandCodeMapsToALandscapeMissingOrUnknownIsHills() throws {
+        let json = #"{"v":1,"generated_at":"x","attribution":"x","tz":["UTC"],"admin1":[],"cities":["#
+            + #"[1,"Alpa","alpa","AA",null,0,0,0,30,1],[2,"Alpb","alpb","AA",null,0,0,0,20,4],"#
+            + #"[3,"Alpc","alpc","AA",null,0,0,0,10],[4,"Alpd","alpd","AA",null,0,0,0,5,9]]}"#
+        let search = try CitySearch(indexData: Data(json.utf8))
+        XCTAssertEqual(search.search("alp").map(\.land), [.mountains, .city, .hills, .hills])
+    }
+
     func testRejectsUnsupportedVersion() {
         let json = #"{"v":2,"generated_at":"x","attribution":"x","tz":[],"admin1":[],"cities":[]}"#
         XCTAssertThrowsError(try CitySearch(indexData: Data(json.utf8)))

@@ -14,9 +14,11 @@ public struct CityResult: Equatable {
     /// IANA time zone, so callers can show local time.
     public var tz: String
     public var population: Int
+    /// Landscape drawn under the sky.
+    public var land: SkyLand
 
     public init(id: Int, name: String, admin1: String?, country: String, lat: Double, lon: Double,
-                tz: String, population: Int) {
+                tz: String, population: Int, land: SkyLand = .hills) {
         self.id = id
         self.name = name
         self.admin1 = admin1
@@ -25,6 +27,7 @@ public struct CityResult: Equatable {
         self.lon = lon
         self.tz = tz
         self.population = population
+        self.land = land
     }
 }
 
@@ -35,7 +38,7 @@ public enum CitySearchError: Error, Equatable {
     case malformed(String)
 }
 
-/// Row layout: id, name, search key, country, admin1 idx, lat, lon, tz idx, population.
+/// Row layout: id, name, search key, country, admin1 idx, lat, lon, tz idx, population, land code.
 private struct CityRow: Decodable {
     let id: Int
     let name: String
@@ -46,6 +49,7 @@ private struct CityRow: Decodable {
     let lon: Double
     let tzIndex: Int
     let population: Int
+    let land: SkyLand
 
     init(from decoder: Decoder) throws {
         var c = try decoder.unkeyedContainer()
@@ -58,6 +62,7 @@ private struct CityRow: Decodable {
         lon = try c.decode(Double.self)
         tzIndex = try c.decode(Int.self)
         population = try c.decode(Int.self)
+        land = SkyLand(code: c.isAtEnd ? nil : try c.decode(Int.self))
     }
 }
 
@@ -141,7 +146,8 @@ public final class CitySearch {
             lat: row.lat,
             lon: row.lon,
             tz: row.tzIndex >= 0 && row.tzIndex < tz.count ? tz[row.tzIndex] : "UTC",
-            population: row.population
+            population: row.population,
+            land: row.land
         )
     }
 
