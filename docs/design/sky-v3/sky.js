@@ -44,8 +44,10 @@ const SKY_DEFAULTS = {
     bandH: 0.07, bandWidth: 0.75, bandOpacity: 0.92,
     windStretch: 1.7, windThin: 0.7,
   },
-  // Two lanes that never overlap in height, so clouds never overlap each other.
-  lanes: { top: 0.3, split: 0.56, bottom: 0.83, upScale: 0.88, upSpeed: 2.2, lowSpeed: 3.4, windSpeed: 22 },
+  // Two lanes that never overlap in height, so clouds never overlap each other. Clouds hug the line between the
+  // lanes: gap is the space left between an upper and a lower cloud; drift is how much of the rest of its lane
+  // a cloud may wander away from that line (0 = all on the line, 1 = anywhere in the lane).
+  lanes: { top: 0.3, split: 0.6, bottom: 0.84, gap: 0.03, drift: 0.2, upScale: 0.88, upSpeed: 2.2, lowSpeed: 3.4, windSpeed: 22 },
   bodies: { sun: "#FFE7A0", sunGolden: "#FFD08A", sunDawn: "#FFDDA8", sunHeat: "#FFF6DA", sunR: 0.12, halo: 1.6, haloOpacity: 0.25, moon: "#878788", moonR: 0.1, stars: 26, starOpacity: 0.85 },
   rain: { opacity: 0.5, width: 1, slant: 0.28, windSlant: 0.6, gapRatio: 1.6 },
   snow: { opacity: 0.85, small: 0.65 },
@@ -208,7 +210,8 @@ function sky(light, w, seed, land = "hills") {
     shapes.forEach((s, i) => {
       let xi = x + i * D / shapes.length;
       if (xi > W - s.w * 0.3) xi -= D;
-      const y = H * ln.y0 + r() * (lh - s.h);
+      const free = Math.max(0, lh - s.h - H * A.gap / 2), away = r() * A.drift * free;
+      const y = li ? H * (A.split + A.gap / 2) + away : H * (A.split - A.gap / 2) - s.h - away;
       // Light rain falls under its own cloud and travels with it.
       // The cloud is drawn twice, one loop apart, so one copy is always coming in while the other leaves.
       const body = id => (w.rain && w.under ? hatch(xi + s.w * 0.12, y + s.h - 3, xi + s.w * 0.88, H, w, `u${seed}${li}${i}${id}`) : "") + s.draw(xi, y);
