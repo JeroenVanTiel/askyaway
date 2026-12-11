@@ -24,6 +24,9 @@ final class Store {
     @ObservationIgnored private var updates: Task<Void, Never>?
     /// `AppStore.sync()` (may ask the user to sign in); replaced in tests.
     @ObservationIgnored private let sync: () async throws -> Void
+    /// The clock entitlements are judged against; tests move it past an expiration date instead of
+    /// waiting for StoreKitTest to deliver the expiry.
+    @ObservationIgnored var now: () -> Date = Date.init
 
     init(defaults: UserDefaults = AppSettings.shared.defaults, forcePremium: Bool = false,
          sync: @escaping () async throws -> Void = { try await AppStore.sync() }) {
@@ -88,8 +91,9 @@ final class Store {
                                             ownership: t.ownershipType == .familyShared ? .familyShared : .purchased,
                                             revocationDate: t.revocationDate, expirationDate: t.expirationDate))
         }
-        hasActiveSubscription = Entitlement.activeSubscription(entitlements, now: Date())
-        set(premium: Entitlement.grantsPremium(entitlements, now: Date()) || forcePremium)
+        let now = now()
+        hasActiveSubscription = Entitlement.activeSubscription(entitlements, now: now)
+        set(premium: Entitlement.grantsPremium(entitlements, now: now) || forcePremium)
     }
 
     /// Follows renewals, refunds and purchases made elsewhere while the app runs.

@@ -62,20 +62,38 @@ final class StoreTests: XCTestCase {
         XCTAssertTrue(store.isPremium)
     }
 
+    /// The monthly subscription's expiration date as StoreKit reports it right after the purchase.
+    private func monthlyExpiration() async throws -> Date {
+        for await result in Transaction.currentEntitlements {
+            if case .verified(let t) = result, t.productID == "askyaway.premium.monthly", let date = t.expirationDate {
+                return date
+            }
+        }
+        struct NoMonthlyEntitlement: Error {}
+        throw NoMonthlyEntitlement() // fails the test: buy() already saw the entitlement
+    }
+
+    /// Expiry is driven by the clock, not by waiting for StoreKitTest to deliver
+    /// `expireSubscription` (that propagation is what made this test flaky, also on CI): the store is
+    /// asked about the moment just after the real expiration date of the purchased subscription.
+    private func expireMonthly() async throws {
+        let expiration = try await monthlyExpiration()
+        XCTAssertGreaterThan(expiration, Date(), "a fresh purchase is still running")
+        store.now = { expiration.addingTimeInterval(1) }
+        await store.refreshEntitlements()
+    }
+
     func testExpiryDowngradesToFree() async throws {
         try await buy("askyaway.premium.monthly")
         XCTAssertTrue(store.isPremium)
-        // Stop the renewal first, or a long test run can renew the subscription before the expiry lands.
-        for transaction in session.allTransactions() where transaction.productIdentifier == "askyaway.premium.monthly" {
-            try session.disableAutoRenewForTransaction(identifier: transaction.identifier)
-        }
-        try session.expireSubscription(productIdentifier: "askyaway.premium.monthly")
-        for _ in 0..<100 where store.isPremium { // the expiry reaches currentEntitlements shortly after
-            try await Task.sleep(for: .milliseconds(100))
-            await store.refreshEntitlements()
-        }
+        try await expireMonthly()
         XCTAssertFalse(store.isPremium)
         XCTAssertFalse(AppGroupTierProvider(defaults: defaults).isPremium)
+        // Just before the end it was still premium: the boundary is the expiration date itself.
+        let expiration = try await monthlyExpiration()
+        store.now = { expiration.addingTimeInterval(-1) }
+        await store.refreshEntitlements()
+        XCTAssertTrue(store.isPremium)
     }
 
     func testRestoreFindsAPurchaseMadeElsewhere() async throws {
@@ -120,15 +138,7 @@ final class StoreTests: XCTestCase {
         XCTAssertFalse(store.hasActiveSubscription)
         try await buy("askyaway.premium.monthly")
         XCTAssertTrue(store.hasActiveSubscription)
-        // Stop the renewal and expire it, so nothing renews into the next test either.
-        for transaction in session.allTransactions() where transaction.productIdentifier == "askyaway.premium.monthly" {
-            try session.disableAutoRenewForTransaction(identifier: transaction.identifier)
-        }
-        try session.expireSubscription(productIdentifier: "askyaway.premium.monthly")
-        for _ in 0..<100 where store.hasActiveSubscription {
-            try await Task.sleep(for: .milliseconds(100))
-            await store.refreshEntitlements()
-        }
+        try await expireMonthly()
         XCTAssertFalse(store.hasActiveSubscription, "hidden again once the subscription ends")
     }
 
