@@ -19,8 +19,8 @@ export type CityRow = [number, string, string, string, number | null, number, nu
 /** Landscape codes of column 9 (sky art v3 grounds). */
 export const LANDS = ["hills", "mountains", "coast", "dunes", "city"] as const;
 export type Land = (typeof LANDS)[number];
-/** City skyline from this population (owner reading, 2026-12-11). */
-export const CITY_POPULATION = 500_000;
+/** City skyline from this population (owner decision, 2026-12-12). */
+export const CITY_POPULATION = 250_000;
 /** Mountains: terrain at least this high (m), or this much relief within RELIEF_KM. */
 export const MOUNTAIN_DEM_M = 1500;
 export const MOUNTAIN_RELIEF_M = 500;

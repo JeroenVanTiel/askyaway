@@ -39,10 +39,9 @@ cached file against it (`--refresh` re-downloads and re-records). The build also
 ## Land (column 9)
 
 The landscape drawn under the sky (sky art v3): 0 hills, 1 mountains, 2 coast, 3 dunes, 4 city.
-First match wins. Coast (5 km) and the dunes exclusions are owner decisions (2026-12-12); the city
-and mountain thresholds are readings made 2026-12-11, awaiting owner confirmation:
+First match wins. All thresholds are owner decisions (2026-12-12):
 
-1. City: population of 500,000 or more.
+1. City: population of 250,000 or more.
 2. Coast: within 5 km of the Natural Earth 1:10m coastline.
 3. Mountains: GeoNames `dem` of 1,500 m or more, or at least 500 m of relief, which is the highest
    `dem` of any cities1000 place within 20 km minus the place's own. GeoNames has no terrain grid,

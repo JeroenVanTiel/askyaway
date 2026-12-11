@@ -116,15 +116,15 @@ describe("buildIndex", () => {
 });
 
 describe("land (sky art v3 grounds)", () => {
-  it("city from 500,000 people, then mountains from 1,500 m or 500 m of relief, else hills", () => {
-    expect(landOf(500_000, 2000, 900)).toBe("city");
-    expect(landOf(499_999, 1500, 0)).toBe("mountains");
+  it("city from 250,000 people, then mountains from 1,500 m or 500 m of relief, else hills", () => {
+    expect(landOf(250_000, 2000, 900)).toBe("city");
+    expect(landOf(249_999, 1500, 0)).toBe("mountains");
     expect(landOf(1000, 200, 500)).toBe("mountains");
     expect(landOf(1000, 1499, 499)).toBe("hills");
     expect(landOf(1000, null, 0)).toBe("hills");
   });
   it("coast comes before mountains, dunes after them", () => {
-    expect(landOf(500_000, 0, 0, true, true)).toBe("city");
+    expect(landOf(250_000, 0, 0, true, true)).toBe("city");
     expect(landOf(1000, 2000, 0, true)).toBe("coast");
     expect(landOf(1000, 2000, 0, false, true)).toBe("mountains");
     expect(landOf(1000, 300, 0, false, true)).toBe("dunes");
@@ -143,6 +143,6 @@ describe("land (sky art v3 grounds)", () => {
   });
   it("takes coast and desert from the geography", () => {
     const built = buildIndex(cities, admin1, { now: NOW, geography: { coast: () => true, desert: () => false } });
-    expect(built.cities.filter((r) => r[8] < 500_000).every((r) => LANDS[r[9]] === "coast")).toBe(true);
+    expect(built.cities.filter((r) => r[8] < 250_000).every((r) => LANDS[r[9]] === "coast")).toBe(true);
   });
 });
