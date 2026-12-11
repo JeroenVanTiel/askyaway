@@ -104,6 +104,24 @@ the moon at `moon_x` instead of a fixed spot. The sky-fixture.v1 contract and al
 both fields. Where the sun and moon sit vertically on the curved hill is a rendering rule, in
 `assets/sky/horizon.v1.json` (`body_placement`).
 
+## Decision 9: wind and storm (added 2026-12-11, spec 0.2.5)
+
+Input `wind_gust_kmh` comes from `place_file.now` (hourly has no gusts in v1); missing means calm
+(0). Applied after fog, in this order:
+
+- `50 <= wind_gust_kmh < 90` adds `wind`.
+- `wind_gust_kmh >= 90` adds `storm` and `clouds_heavy`, and removes `clouds_light` (a storm sky
+  has heavy cloud only). Like heavy cloud (decision 7) it hides the sun and the moon, and also the
+  stars; `sun_x` and `moon_x` are `null`. Colours are not changed: the gradient still follows sun
+  altitude, cloud cover, rain and snow.
+- With a thunderstorm (`wmo_code` 95-99) the thunderstorm sky wins: gusts of 50 or more add only
+  `wind`, never `storm`, so only its rain slants.
+
+`wind` and `storm` never appear together; they come last in the overlay order. The storm threshold
+equals the storm moment (spec §6.3.1). The 50 km/h wind threshold is a proposal awaiting owner
+confirmation. Removing `clouds_light`, hiding the stars and leaving colours unchanged are readings
+of spec §8.3 made during implementation, also awaiting owner confirmation.
+
 ## Implementation notes (no decision changed)
 
 These pin down details the decisions leave open, so all ports behave the same.

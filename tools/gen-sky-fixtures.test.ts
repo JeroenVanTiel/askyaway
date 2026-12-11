@@ -1,4 +1,4 @@
-// Checks the 12 sky fixtures: all required names present, schema-valid, regenerated output
+// Checks the sky fixtures (the 12 of spec 8.4 plus the wind and storm cases): all names present, schema-valid, regenerated output
 // identical to the committed files, and each case genuinely exercises its named condition.
 // astronomy-engine (devDependency, independent of the model) supplies sunrise and full moon.
 import { readdirSync, readFileSync } from "node:fs";
@@ -27,14 +27,18 @@ const REQUIRED = [
   "lagos_heavy_rain_day",
   "quito_equator_noon",
 ];
+// Wind and storm cases (spec 0.2.5). Spec 8.4 asks for at least the 12 above.
+const WIND = ["amsterdam_windy_day", "wellington_storm_night", "darwin_thunderstorm_gusts"];
+const ALL = [...REQUIRED, ...WIND];
 
 interface Fixture {
   name: string;
-  inputs: { lat: number; lon: number; time_utc: string; cloud_cover: number; precip_mm: number; snowfall_cm: number; wmo_code: number };
+  inputs: { lat: number; lon: number; time_utc: string; cloud_cover: number; precip_mm: number; snowfall_cm: number; wmo_code: number; wind_gust_kmh?: number };
   expected: {
     sun_altitude_deg: number;
     moon_altitude_deg: number;
     moon_phase: number;
+    moon_x: number | null;
     overlays: string[];
     sun_x: number | null;
     sunrise_utc: string | null;
@@ -45,17 +49,17 @@ interface Fixture {
 const load = (name: string): Fixture => JSON.parse(readFileSync(join(dir, `${name}.json`), "utf8"));
 
 describe("sky fixtures", () => {
-  it("contains exactly the 12 required names (spec 8.4)", () => {
+  it("contains the 12 required names (spec 8.4) and the wind and storm cases, nothing else", () => {
     const files = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => f.replace(/\.json$/, "")).sort();
-    expect(files).toEqual([...REQUIRED].sort());
-    expect(CASES.map((c) => c.name).sort()).toEqual([...REQUIRED].sort());
+    expect(files).toEqual([...ALL].sort());
+    expect(CASES.map((c) => c.name).sort()).toEqual([...ALL].sort());
   });
 
   it("every file validates against sky-fixture.v1", () => {
     const ajv = new Ajv2020({ allErrors: true });
     addFormats(ajv);
     const validate = ajv.compile(JSON.parse(readFileSync(join(root, "schemas", "sky-fixture.v1.schema.json"), "utf8")));
-    for (const name of REQUIRED) {
+    for (const name of ALL) {
       expect(validate(load(name)), `${name}: ${JSON.stringify(validate.errors)}`).toBe(true);
     }
   });
@@ -147,6 +151,26 @@ describe("sky fixtures", () => {
       expect(f.expected.sun_altitude_deg).toBeGreaterThan(20);
       expect(f.inputs.precip_mm).toBeGreaterThanOrEqual(10);
       expect(f.expected.overlays).toEqual(["clouds_heavy", "rain"]); // decision 7: no sun under heavy cloud
+    });
+    it("amsterdam_windy_day: gusts 50-90 add wind, the sun stays", () => {
+      const f = load("amsterdam_windy_day");
+      expect(f.inputs.wind_gust_kmh).toBeGreaterThanOrEqual(50);
+      expect(f.inputs.wind_gust_kmh).toBeLessThan(90);
+      expect(f.expected.overlays).toEqual(["sun", "clouds_light", "wind"]);
+    });
+    it("wellington_storm_night: gusts >= 90 add storm and heavy cloud, no moon or stars", () => {
+      const f = load("wellington_storm_night");
+      expect(f.inputs.wind_gust_kmh).toBeGreaterThanOrEqual(90);
+      expect(f.expected.sun_altitude_deg).toBeLessThan(-6);
+      expect(f.expected.moon_altitude_deg).toBeGreaterThan(0); // the moon is up, but the storm hides it
+      expect(f.expected.overlays).toEqual(["clouds_heavy", "rain", "storm"]);
+      expect(f.expected.moon_x).toBeNull();
+    });
+    it("darwin_thunderstorm_gusts: storm gusts in a thunderstorm only add wind", () => {
+      const f = load("darwin_thunderstorm_gusts");
+      expect(f.inputs.wmo_code).toBeGreaterThanOrEqual(95);
+      expect(f.inputs.wind_gust_kmh).toBeGreaterThanOrEqual(90);
+      expect(f.expected.overlays).toEqual(["clouds_heavy", "rain", "wind"]);
     });
     it("quito_equator_noon: near the equator with the sun near the zenith", () => {
       const f = load("quito_equator_noon");

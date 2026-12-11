@@ -21,9 +21,11 @@ final class SkyFixtureTests: XCTestCase {
             let precipMm: Double
             let snowfallCm: Double
             let wmoCode: Int
+            let windGustKmh: Double?
             enum CodingKeys: String, CodingKey {
                 case lat, lon, timeUtc = "time_utc", cloudCover = "cloud_cover"
                 case precipMm = "precip_mm", snowfallCm = "snowfall_cm", wmoCode = "wmo_code"
+                case windGustKmh = "wind_gust_kmh"
             }
         }
         struct Expected: Decodable {
@@ -79,8 +81,13 @@ final class SkyFixtureTests: XCTestCase {
         }
     }
 
-    func testAllTwelveFixturesAreLoaded() throws {
-        XCTAssertEqual(try Self.loadFixtures().count, 12)
+    /// The 12 cases of spec 8.4 plus the wind and storm cases (spec 0.2.5).
+    func testAllFifteenFixturesAreLoaded() throws {
+        let names = try Self.loadFixtures().map(\.name)
+        XCTAssertEqual(names.count, 15)
+        for name in ["amsterdam_windy_day", "wellington_storm_night", "darwin_thunderstorm_gusts"] {
+            XCTAssertTrue(names.contains(name), name)
+        }
     }
 
     /// The port should be far tighter than the contract tolerances; this records the actual maxima.
@@ -90,7 +97,7 @@ final class SkyFixtureTests: XCTestCase {
             let i = fx.inputs
             let got = try computeSky(SkyInputs(
                 lat: i.lat, lon: i.lon, timeUtc: i.timeUtc, cloudCover: i.cloudCover,
-                precipMm: i.precipMm, snowfallCm: i.snowfallCm, wmoCode: i.wmoCode))
+                precipMm: i.precipMm, snowfallCm: i.snowfallCm, wmoCode: i.wmoCode, windGustKmh: i.windGustKmh))
             let w = fx.expected
             maxAngle = max(maxAngle, abs(got.sunAltitudeDeg - w.sunAltitudeDeg), abs(got.sunAzimuthDeg - w.sunAzimuthDeg),
                            abs(got.moonAltitudeDeg - w.moonAltitudeDeg))
@@ -117,7 +124,7 @@ final class SkyFixtureTests: XCTestCase {
             let i = fx.inputs
             let got = try computeSky(SkyInputs(
                 lat: i.lat, lon: i.lon, timeUtc: i.timeUtc, cloudCover: i.cloudCover,
-                precipMm: i.precipMm, snowfallCm: i.snowfallCm, wmoCode: i.wmoCode))
+                precipMm: i.precipMm, snowfallCm: i.snowfallCm, wmoCode: i.wmoCode, windGustKmh: i.windGustKmh))
             let want = fx.expected
             let t = fx.tolerance
             let n = fx.name

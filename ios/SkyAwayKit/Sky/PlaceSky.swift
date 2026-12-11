@@ -1,7 +1,7 @@
 import Foundation
 
 /// Sky-model inputs from a cached place file at any moment: weather from the nearest hourly entry,
-/// sun and moon from the clock, so the sky stays correct offline (NFR-006).
+/// gusts from `now` (hourly carries no gusts in v1, spec 8.1), sun and moon from the clock, so the sky stays correct offline (NFR-006).
 public enum PlaceSky {
     /// The hourly entry closest to `date`; nil when the file has no hourly data.
     public static func nearestHour(in place: PlaceFile, to date: Date) -> PlaceFile.Hour? {
@@ -16,12 +16,14 @@ public enum PlaceSky {
         if let hour = nearestHour(in: place, to: date) {
             return SkyInputs(lat: place.city.lat, lon: place.city.lon, timeUtc: time,
                              cloudCover: Double(hour.cloudCover), precipMm: hour.precipMm,
-                             snowfallCm: hour.snowfallCm ?? 0, wmoCode: hour.wmoCode)
+                             snowfallCm: hour.snowfallCm ?? 0, wmoCode: hour.wmoCode,
+                             windGustKmh: place.now.windGustKmh)
         }
         let now = place.now
         return SkyInputs(lat: place.city.lat, lon: place.city.lon, timeUtc: time,
                          cloudCover: Double(now.cloudCover), precipMm: now.precipMm ?? 0,
-                         snowfallCm: now.snowfallCm ?? 0, wmoCode: now.wmoCode)
+                         snowfallCm: now.snowfallCm ?? 0, wmoCode: now.wmoCode,
+                         windGustKmh: now.windGustKmh)
     }
 
     public static func sky(for place: PlaceFile, at date: Date) throws -> SkyExpected {

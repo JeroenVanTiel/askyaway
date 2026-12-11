@@ -15,6 +15,7 @@ export interface PlaceFile {
     cloud_cover: number;
     precip_mm?: number;
     snowfall_cm?: number;
+    wind_gust_kmh?: number;
     is_day: boolean;
     summary_key: string;
   };
@@ -60,6 +61,7 @@ export function skyForPlace(place: PlaceFile, date: Date): SkyExpected {
     precip_mm: place.now.precip_mm ?? 0,
     snowfall_cm: place.now.snowfall_cm ?? 0,
     wmo_code: place.now.wmo_code,
+    wind_gust_kmh: place.now.wind_gust_kmh,
   });
 }
 

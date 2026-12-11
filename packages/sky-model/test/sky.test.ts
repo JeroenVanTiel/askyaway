@@ -28,6 +28,7 @@ function state(over: Partial<SkyState> = {}): SkyState {
     precipMm: 0,
     snowfallCm: 0,
     wmoCode: 0,
+    windGustKmh: 0,
     ...over,
   };
 }
@@ -178,6 +179,46 @@ describe("weather modifiers (spec 8.3, decision 2)", () => {
       "fog",
     ]);
     expect(overlays({ cloudCover: 50, snowfallCm: 1, wmoCode: 48 })).toEqual(["sun", "clouds_light", "snow", "fog"]);
+  });
+});
+
+describe("wind and storm (spec 8.3, decision 9)", () => {
+  it("gusts below 50 km/h add nothing; 50 up to 90 add wind and change no colours", () => {
+    expect(overlays({ windGustKmh: 49.9 })).toEqual(["sun"]);
+    expect(overlays({ windGustKmh: 50 })).toEqual(["sun", "wind"]);
+    expect(overlays({ windGustKmh: 89.9, cloudCover: 50 })).toEqual(["sun", "clouds_light", "wind"]);
+    expect(colours({ windGustKmh: 60 })).toEqual(colours({}));
+  });
+  it("gusts of 90 km/h or more add storm and clouds_heavy, never wind", () => {
+    expect(overlays({ windGustKmh: 90 })).toEqual(["clouds_heavy", "storm"]);
+    expect(overlays({ windGustKmh: 130, precipMm: 4, cloudCover: 90 })).toEqual(["clouds_heavy", "rain", "storm"]);
+  });
+  it("storm clouds replace light clouds", () => {
+    expect(overlays({ windGustKmh: 95, cloudCover: 50 })).toEqual(["clouds_heavy", "storm"]);
+  });
+  it("storm hides the sun, the moon and the stars", () => {
+    expect(skyFromState(state({ windGustKmh: 90 })).sunX).toBeNull();
+    const night = { sunAltitude: -30, moonAltitude: 30, cloudCover: 0, windGustKmh: 100 };
+    expect(overlays(night)).toEqual(["clouds_heavy", "storm"]);
+    expect(skyFromState(state(night)).moonX).toBeNull();
+  });
+  it("storm changes overlays only: colours follow cloud cover and rain as before", () => {
+    expect(colours({ windGustKmh: 120 })).toEqual(colours({}));
+    expect(colours({ windGustKmh: 120, cloudCover: 90, precipMm: 1 })).toEqual(colours({ cloudCover: 90, precipMm: 1 }));
+  });
+  it("a thunderstorm (WMO 95-99) wins: storm gusts only add wind", () => {
+    for (const wmoCode of [95, 96, 99]) {
+      expect(overlays({ wmoCode, windGustKmh: 120, cloudCover: 90, precipMm: 5 })).toEqual(["clouds_heavy", "rain", "wind"]);
+    }
+    expect(overlays({ wmoCode: 95, windGustKmh: 60, cloudCover: 90 })).toEqual(["clouds_heavy", "wind"]);
+    expect(overlays({ wmoCode: 95, windGustKmh: 40, cloudCover: 90 })).toEqual(["clouds_heavy"]);
+    expect(overlays({ wmoCode: 94, windGustKmh: 120 })).toEqual(["clouds_heavy", "storm"]);
+  });
+  it("computeSky treats a missing wind_gust_kmh as calm", () => {
+    const base = { lat: 52.37, lon: 4.9, time_utc: "2026-10-15T11:30:00Z", cloud_cover: 10, precip_mm: 0, snowfall_cm: 0, wmo_code: 1 };
+    expect(computeSky(base)).toEqual(computeSky({ ...base, wind_gust_kmh: 0 }));
+    expect(computeSky({ ...base, wind_gust_kmh: 70 }).overlays).toEqual(["sun", "wind"]);
+    expect(computeSky({ ...base, wind_gust_kmh: 90 }).overlays).toEqual(["clouds_heavy", "storm"]);
   });
 });
 

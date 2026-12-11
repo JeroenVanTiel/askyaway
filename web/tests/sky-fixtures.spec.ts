@@ -1,5 +1,5 @@
-// Visual regression and structure checks for the sky renderer against the 12 shared sky fixtures
-// (REQ-SKY-001). Each fixture's `expected` block is rendered on /test/sky/<name>/ (test builds only).
+// Visual regression and structure checks for the sky renderer against the shared sky fixtures
+// (REQ-SKY-001): the 12 of spec 8.4 plus the wind and storm cases. Each fixture's `expected` block is rendered on /test/sky/<name>/ (test builds only).
 //
 // Screenshot baselines live in tests/__screenshots__/<platform>/. They were created on this
 // machine's OS and must be re-approved after the product owner signs off the T015 contact sheet.
@@ -25,12 +25,12 @@ const fixtures: Fixture[] = readdirSync(dir)
   .sort()
   .map((f) => JSON.parse(readFileSync(dir + f, "utf8")) as Fixture);
 
-// Layer order from the visual direction: sky, sun/moon, stars, back clouds, front clouds,
-// precipitation, fog, horizon.
-const LAYER_ORDER = ["sky", "sun", "moon", "stars", "clouds-back", "clouds-front", "rain", "snow", "fog", "horizon"];
+// Layer order from the visual direction: sky, sun/moon, stars, back clouds, front clouds, gusts
+// (wind, storm), precipitation, fog, horizon.
+const LAYER_ORDER = ["sky", "sun", "moon", "stars", "clouds-back", "clouds-front", "gusts", "rain", "snow", "fog", "horizon"];
 
-test("there are 12 fixtures", () => {
-  expect(fixtures).toHaveLength(12);
+test("there are 15 fixtures (12 from spec 8.4, 3 wind and storm)", () => {
+  expect(fixtures).toHaveLength(15);
 });
 
 test.describe("renders each fixture's expected output", () => {

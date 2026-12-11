@@ -1,4 +1,5 @@
-// Generates the 12 sky test vectors required by spec 8.4 into /fixtures/sky.
+// Generates the 12 sky test vectors required by spec 8.4, plus the wind and storm cases of spec 0.2.5,
+// into /fixtures/sky.
 // Inputs are fixed (chosen so each case exercises its named condition, see the description of
 // each case); `expected` always comes from the TypeScript reference in packages/sky-model.
 // Usage:
@@ -27,6 +28,8 @@ const place = {
   reykjavik: { lat: 64.1466, lon: -21.9426 },
   lagos: { lat: 6.5244, lon: 3.3792 },
   quito: { lat: -0.1807, lon: -78.4678 },
+  wellington: { lat: -41.2865, lon: 174.7762 },
+  darwin: { lat: -12.4634, lon: 130.8456 },
 };
 
 const clear = { cloud_cover: 0, precip_mm: 0, snowfall_cm: 0, wmo_code: 0 };
@@ -91,6 +94,22 @@ export const CASES: Case[] = [
     name: "quito_equator_noon",
     description: "Quito at local noon at the March equinox: sun near the zenith, southern-hemisphere sun_x branch.",
     inputs: { ...place.quito, time_utc: "2026-03-20T17:10:00Z", cloud_cover: 10, precip_mm: 0, snowfall_cm: 0, wmo_code: 1 },
+  },
+  // Wind and storm (spec 0.2.5, decision 9).
+  {
+    name: "amsterdam_windy_day",
+    description: "Amsterdam mid-day, partly cloudy and dry with 65 km/h gusts: wind, sun still out.",
+    inputs: { ...place.amsterdam, time_utc: "2026-10-15T11:30:00Z", cloud_cover: 40, precip_mm: 0, snowfall_cm: 0, wmo_code: 2, wind_gust_kmh: 65 },
+  },
+  {
+    name: "wellington_storm_night",
+    description: "Wellington at 22:00 local in winter, moon high, broken cloud and rain with 110 km/h gusts: the storm turns light cloud heavy and hides the moon.",
+    inputs: { ...place.wellington, time_utc: "2026-07-26T10:00:00Z", cloud_cover: 60, precip_mm: 3, snowfall_cm: 0, wmo_code: 63, wind_gust_kmh: 110 },
+  },
+  {
+    name: "darwin_thunderstorm_gusts",
+    description: "Darwin afternoon thunderstorm (WMO 95) with 100 km/h gusts: the thunderstorm wins, so wind, not storm.",
+    inputs: { ...place.darwin, time_utc: "2026-01-20T07:00:00Z", cloud_cover: 95, precip_mm: 8, snowfall_cm: 0, wmo_code: 95, wind_gust_kmh: 100 },
   },
 ];
 

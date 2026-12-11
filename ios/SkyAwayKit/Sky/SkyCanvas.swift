@@ -3,9 +3,12 @@
 // logic here, only screen positions and cosmetic shapes from /assets/sky.
 //
 // Visual direction ("atmospheric minimalism"): no outlines, soft gradients, few simple shapes.
-// Layer order: sky, sun/moon, stars, back clouds, front clouds, precipitation, fog, horizon.
+// Layer order: sky, sun/moon, stars, back clouds, front clouds, gusts, precipitation, fog, horizon.
 // Motion: slow seamless loops (clouds 16-22 s, snow 9 s, rain 1.6 s, sun halo 6 s), transform and
 // opacity only; none under reduced motion and none in widgets (static frame when `time` is nil).
+// Wind and storm follow the sky v3 rules (`SkyAir`): long thin clouds that move faster, rain slanted
+// further (storm: almost sideways), dark racing storm clouds and gust streaks. Under Reduce Motion
+// they keep their shapes and slant but stand still.
 import SwiftUI
 
 /// One sky frame. `time` is an animation clock in seconds; nil draws the static frame.
@@ -97,16 +100,18 @@ struct SkyPainter {
         let has = { (o: Overlay) in sky.overlays.contains(o) }
         let mid = sky.gradient.count > 1 ? sky.gradient[1] : sky.gradient.first ?? "#000000"
         let sunUp = sky.sunAltitudeDeg > 0
+        let air = SkyAir.of(sky.overlays)
 
         drawGradient(&context)
         if has(.sun), let x = sky.sunX { drawSun(&context, xFraction: x) }
         if has(.moon), let x = sky.moonX { drawMoon(&context, xFraction: x) }
         if has(.stars) { drawStars(&context, rng: &rng) }
         for kind in ["clouds_light", "clouds_heavy"] where sky.overlays.contains(where: { $0.rawValue == kind }) {
-            drawClouds(&context, kind: kind, back: true, mid: mid, sunUp: sunUp)
-            drawClouds(&context, kind: kind, back: false, mid: mid, sunUp: sunUp)
+            drawClouds(&context, kind: kind, back: true, mid: mid, sunUp: sunUp, air: air)
+            drawClouds(&context, kind: kind, back: false, mid: mid, sunUp: sunUp, air: air)
         }
-        if has(.rain) { drawRain(&context, rng: &rng) }
+        drawGusts(&context, air: air, rng: &rng)
+        if has(.rain) { drawRain(&context, air: air, rng: &rng) }
         if has(.snow) { drawSnow(&context, rng: &rng) }
         if has(.fog) { drawFog(&context, mid: mid, sunUp: sunUp) }
         drawHill(&context)
@@ -200,7 +205,7 @@ struct SkyPainter {
         }
     }
 
-    private func drawClouds(_ context: inout GraphicsContext, kind: String, back: Bool, mid: String, sunUp: Bool) {
+    private func drawClouds(_ context: inout GraphicsContext, kind: String, back: Bool, mid: String, sunUp: Bool, air: SkyAir) {
         let g = geometry
         let layouts = shape == .wide ? assets.clouds.layoutsWide : assets.clouds.layouts
         guard let layout = layouts[kind], !layout.isEmpty else { return }
@@ -211,42 +216,74 @@ struct SkyPainter {
             let item = layout[i]
             guard let cloud = assets.clouds.shapes[item.shape], let tone = assets.clouds.tones[item.tone] else { continue }
             let scale = item.w * g.w / cloud.boxW
-            let fill = SkyColor.towardsWhite(mid, sunUp ? tone.day : tone.night)
+            var fill = SkyColor.towardsWhite(mid, sunUp ? tone.day : tone.night)
+            if air == .storm { fill = SkyColor.mix(fill, SkyAir.stormGrey, SkyAir.stormDark) }
+            // Wind clouds are long and thin: stretched around their own centre, so they stay in place.
+            let (sx, sy) = air == .calm ? (scale, scale) : (scale * SkyAir.stretch, scale * SkyAir.thin)
+            let x = item.x * g.w - item.w * g.w * (sx / scale - 1) / 2
             // Drift (asset `motion`): up to 3% of the width, 16-22 s, alternating direction, back slower.
-            let duration = back ? 20 + Double(i % 2) * 2 : 16 + Double(i % 2) * 2
-            let dx = 0.03 * g.w
+            // Wind and storm drift further and faster.
+            let duration = (back ? 20 + Double(i % 2) * 2 : 16 + Double(i % 2) * 2) * air.drift.pace
+            let dx = air.drift.share * g.w
             let drift = alternate(duration, reverse: i % 2 == 1).map { -dx + 2 * dx * $0 } ?? 0
             var layer = context
             layer.opacity = item.opacity
-            layer.translateBy(x: item.x * g.w + drift, y: item.y * g.horizonY)
-            layer.scaleBy(x: scale, y: scale)
+            layer.translateBy(x: x + drift, y: item.y * g.horizonY)
+            layer.scaleBy(x: sx, y: sy)
             layer.fill(SVGPath.parse(cloud.d), with: .color(SkyColor.color(fill)))
         }
     }
 
-    /// A vertical tile of drops, repeated and slid by exactly one tile for a seamless loop.
-    private func drawFalling(_ context: inout GraphicsContext, tile: Double, duration: Double,
-                             draw: (inout GraphicsContext, Double) -> Void) {
+    /// A vertical tile of drops, repeated and slid by exactly one tile for a seamless loop. With
+    /// `slant` (dx per dy) the rows shift sideways too: each row sits where the row above it ends up
+    /// after one loop, drawn three times side by side so the whole width stays covered.
+    private func drawFalling(_ context: inout GraphicsContext, tile: Double, duration: Double, slant: Double = 0,
+                             draw: (inout GraphicsContext, Double, Double) -> Void) {
         let g = geometry
-        let offset = linearLoop(duration) * tile
+        let progress = linearLoop(duration)
         var y = -tile
         while y < g.horizonY + tile {
-            draw(&context, y + offset)
+            if slant == 0 {
+                draw(&context, 0, y + progress * tile)
+            } else {
+                let raw = (-slant * y).truncatingRemainder(dividingBy: g.w)
+                let ox = (raw + g.w).truncatingRemainder(dividingBy: g.w)
+                for x in [ox - g.w, ox, ox + g.w] { draw(&context, x - progress * slant * tile, y + progress * tile) }
+            }
             y += tile
         }
     }
 
-    private func drawRain(_ context: inout GraphicsContext, rng: inout SkyRandom) {
+    /// Thin streaks of air gliding right to left; drawn twice, one sky width apart, for a seamless loop.
+    private func drawGusts(_ context: inout GraphicsContext, air: SkyAir, rng: inout SkyRandom) {
+        guard let gusts = air.gusts else { return }
+        let g = geometry
+        let shift = -linearLoop(gusts.seconds) * g.w
+        let colour = SkyColor.color(gusts.colour, opacity: gusts.opacity)
+        for i in 0..<gusts.count {
+            let w = g.w * (0.22 + rng.next() * 0.16)
+            let y = g.horizonY * (0.18 + 0.6 * (Double(i) + rng.next() * 0.6) / Double(gusts.count))
+            let x = rng.next() * g.w
+            for ox in [0, g.w] {
+                let rect = CGRect(x: x + ox + shift, y: y, width: w, height: 3)
+                context.fill(Path(roundedRect: rect, cornerRadius: 1.5), with: .color(colour))
+            }
+        }
+    }
+
+    private func drawRain(_ context: inout GraphicsContext, air: SkyAir, rng: inout SkyRandom) {
         let g = geometry
         let tile = 120.0
         var drops: [(Double, Double)] = []
-        for _ in 0..<26 { drops.append((rng.next() * g.w, rng.next() * tile)) }
+        for _ in 0..<air.rainCount { drops.append((rng.next() * g.w, rng.next() * tile)) }
         let colour = SkyColor.color("#DCE6F2", opacity: 0.5)
-        drawFalling(&context, tile: tile, duration: 1.6) { ctx, dy in
+        let slant = air.rainSlant
+        // Calm rain keeps its streak slant and falls straight; wind and storm rain falls along its slant.
+        drawFalling(&context, tile: tile, duration: 1.6, slant: air == .calm ? 0 : slant) { ctx, dx, dy in
             var path = Path()
             for (x, y) in drops {
-                path.move(to: CGPoint(x: x, y: y + dy))
-                path.addLine(to: CGPoint(x: x - 3, y: y + dy + 16))
+                path.move(to: CGPoint(x: x + dx, y: y + dy))
+                path.addLine(to: CGPoint(x: x + dx - slant * 16, y: y + dy + 16))
             }
             ctx.stroke(path, with: .color(colour), style: StrokeStyle(lineWidth: 1.2, lineCap: .round))
         }
@@ -263,7 +300,7 @@ struct SkyPainter {
             let o = 0.6 + rng.next() * 0.35
             flakes.append((x, y, r, o))
         }
-        drawFalling(&context, tile: tile, duration: 9) { ctx, dy in
+        drawFalling(&context, tile: tile, duration: 9) { ctx, _, dy in
             for f in flakes {
                 ctx.fill(Path(ellipseIn: CGRect(x: f.x - f.r, y: f.y + dy - f.r, width: 2 * f.r, height: 2 * f.r)),
                          with: .color(.white.opacity(f.o)))

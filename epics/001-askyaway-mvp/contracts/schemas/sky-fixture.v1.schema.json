@@ -21,7 +21,8 @@
         "cloud_cover": { "type": "integer", "minimum": 0, "maximum": 100 },
         "precip_mm": { "type": "number", "minimum": 0 },
         "snowfall_cm": { "type": "number", "minimum": 0 },
-        "wmo_code": { "type": "integer" }
+        "wmo_code": { "type": "integer" },
+        "wind_gust_kmh": { "type": "number", "minimum": 0, "description": "Optional: current gusts from place_file.now; missing means calm (added 2026-12-11, spec 0.2.5)" }
       }
     },
     "expected": {
@@ -45,7 +46,7 @@
         "overlays": {
           "type": "array",
           "uniqueItems": true,
-          "items": { "enum": ["sun", "moon", "stars", "clouds_light", "clouds_heavy", "rain", "snow", "fog"] },
+          "items": { "enum": ["sun", "moon", "stars", "clouds_light", "clouds_heavy", "rain", "snow", "fog", "wind", "storm"] },
           "description": "Sorted in the enum order above so output compares byte for byte"
         },
         "sun_x": { "type": ["number", "null"], "minimum": 0, "maximum": 1, "description": "Azimuth-mapped horizontal position, null when sun not drawn" },
