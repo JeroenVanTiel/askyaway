@@ -1,14 +1,20 @@
 ---
 // Sky renderer. All sky decisions come from `computeSky` (packages/sky-model); this component only
 // draws its output. For skies computed in the browser, call `renderSkySvg` from lib/sky-svg.ts.
-import { renderSkySvg, type SkyView } from "../lib/sky-svg.ts";
+import { renderSkySvg, type Land, type SkyView } from "../lib/sky-svg.ts";
 
 interface Props {
   sky: SkyView;
   id?: string;
   label?: string;
+  land?: Land;
 }
-const { sky, id, label } = Astro.props;
+const { sky, id, label, land } = Astro.props;
 ---
 
-<Fragment set:html={renderSkySvg(sky, { id, label })} />
+<Fragment set:html={renderSkySvg(sky, { id, label, land })} />
+
+<script>
+  import { settleAllSkies } from "../lib/sky-svg.ts";
+  settleAllSkies();
+</script>

@@ -3,11 +3,12 @@
 import { computeSky, type SkyExpected } from "@askyaway/sky-model";
 import { placeFileUrl } from "./config.ts";
 import { format } from "./i18n.ts";
+import type { Land } from "./sky-svg.ts";
 
 /** The parts of place-file.v1 the web reads. */
 export interface PlaceFile {
   v: 1;
-  city: { id: string; name: string; country: string; admin1?: string; lat: number; lon: number; tz: string };
+  city: { id: string; name: string; country: string; admin1?: string; lat: number; lon: number; tz: string; land?: Land };
   generated_at: string;
   now: {
     temp_c: number;
@@ -76,6 +77,10 @@ export interface CardView {
   summary: string;
   label: string;
   sky: SkyExpected;
+  /** Landscape under the sky; hills when the place file has none. */
+  land: Land;
+  /** Seed for the sky's layout: the same city always draws the same sky. */
+  seed: number;
 }
 
 /** Everything a sky card shows, ready for the DOM. `strings` is the catalogue for `locale`. */
@@ -87,5 +92,8 @@ export function cardView(place: PlaceFile, date: Date, locale: string, strings: 
   const summary = strings[place.now.summary_key] ?? "";
   const region = [place.city.admin1, place.city.country].filter(Boolean).join(", ");
   const label = format(strings["web.card.label"] ?? "{city}, {time}, {temp}, {summary}", { city: place.city.name, time, temp, summary });
-  return { city: place.city.name, region, time, weekday, temp, summary, label, sky: skyForPlace(place, date) };
+  return {
+    city: place.city.name, region, time, weekday, temp, summary, label, sky: skyForPlace(place, date),
+    land: place.city.land ?? "hills", seed: Number(place.city.id) || 1,
+  };
 }

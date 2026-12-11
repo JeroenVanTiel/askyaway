@@ -46,7 +46,7 @@ const locale = DEFAULT_LOCALE;
 
 <script>
   import { catalogue, pickLocale } from "../../lib/i18n.ts";
-  import { renderSkySvg } from "../../lib/sky-svg.ts";
+  import { drawSky } from "../../lib/sky-svg.ts";
   import { cardView, loadPlace, parseCityId, type PlaceFile } from "../../lib/place.ts";
 
   const root = document.querySelector<HTMLElement>("[data-card]")!;
@@ -70,7 +70,7 @@ const locale = DEFAULT_LOCALE;
 
   function render(place: PlaceFile) {
     const view = cardView(place, new Date(), locale, strings);
-    skyBox.innerHTML = renderSkySvg(view.sky, { id: "card", label: view.label, shape: "wide", scrim: true });
+    drawSky(skyBox, view.sky, { id: "card", label: view.label, shape: "wide", scrim: true, land: view.land, seed: view.seed });
     $("card-city").textContent = view.city;
     $("card-region").textContent = view.region;
     $("card-time").textContent = view.time;

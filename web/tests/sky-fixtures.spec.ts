@@ -1,5 +1,5 @@
 // Visual regression and structure checks for the sky renderer against the shared sky fixtures
-// (REQ-SKY-001): the 12 of spec 8.4 plus the wind and storm cases. Each fixture's `expected` block is rendered on /test/sky/<name>/ (test builds only).
+// (REQ-SKY-001): the 12 of spec 8.4 plus the wind, storm and heat cases, drawn as sky art v3. Each fixture's `expected` block is rendered on /test/sky/<name>/ (test builds only).
 //
 // Screenshot baselines live in tests/__screenshots__/<platform>/. They were created on this
 // machine's OS and must be re-approved after the product owner signs off the T015 contact sheet.
@@ -15,6 +15,8 @@ interface Fixture {
     gradient: string[];
     horizon: string;
     overlays: string[];
+    weather: string;
+    light: string;
     sun_x: number | null;
   };
 }
@@ -25,12 +27,13 @@ const fixtures: Fixture[] = readdirSync(dir)
   .sort()
   .map((f) => JSON.parse(readFileSync(dir + f, "utf8")) as Fixture);
 
-// Layer order from the visual direction: sky, sun/moon, stars, back clouds, front clouds, gusts
-// (wind, storm), precipitation, fog, horizon.
-const LAYER_ORDER = ["sky", "sun", "moon", "stars", "clouds-back", "clouds-front", "gusts", "rain", "snow", "fog", "horizon"];
+// Layer order of the v3 renderer (src/lib/sky-svg.ts).
+const LAYER_ORDER = ["sky", "stars", "moon", "sun", "fog-back", "precipitation", "clouds", "flash", "ground", "clouds-front", "fog-front", "ground-detail", "bolt", "scrim"];
+// Weathers whose clouds or rain cover the sun and moon (assets/sky/sky.v3.json `hide_bodies`).
+const HIDE_BODIES = new Set(["overcast", "drizzle", "rain", "downpour", "thunder", "snow", "blizzard", "sleet", "freezing", "hail", "rainwind", "storm"]);
 
-test("there are 15 fixtures (12 from spec 8.4, 3 wind and storm)", () => {
-  expect(fixtures).toHaveLength(15);
+test("there are 16 fixtures (12 from spec 8.4, wind, storm and heat)", () => {
+  expect(fixtures).toHaveLength(16);
 });
 
 test.describe("renders each fixture's expected output", () => {
@@ -51,10 +54,8 @@ test.describe("renders each fixture's expected output", () => {
       }
       const horizon = await svg.locator("[data-horizon]").getAttribute("fill");
       expect(horizon?.toUpperCase()).toBe(expected.horizon.toUpperCase());
-
-      // Exactly the expected overlays are drawn, no more and no fewer.
-      const drawn = await svg.locator("[data-overlay]").evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute("data-overlay")))]);
-      expect(drawn.sort()).toEqual([...expected.overlays].sort());
+      await expect(svg).toHaveAttribute("data-weather", expected.weather);
+      await expect(svg).toHaveAttribute("data-light", expected.light);
 
       // Layers appear in the documented order.
       const layers = await svg.locator("[data-layer]").evaluateAll((els) => els.map((e) => e.getAttribute("data-layer")));
@@ -62,11 +63,10 @@ test.describe("renders each fixture's expected output", () => {
       expect(ranks.every((r) => r >= 0), `unknown layer in ${layers}`).toBe(true);
       expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
       expect(layers[0]).toBe("sky");
-      expect(layers.at(-1)).toBe("horizon");
 
-      // The sun sits at sun_x; it is absent when sun_x is null.
+      // The sun sits at sun_x; it is absent when sun_x is null or the weather covers it.
       const sun = svg.locator('[data-layer="sun"]');
-      if (expected.sun_x === null) {
+      if (expected.sun_x === null || HIDE_BODIES.has(expected.weather)) {
         await expect(sun).toHaveCount(0);
       } else {
         const x = Number(await sun.getAttribute("data-x"));
@@ -75,7 +75,7 @@ test.describe("renders each fixture's expected output", () => {
 
       // The moon carries the phase.
       const moon = svg.locator('[data-layer="moon"]');
-      if (expected.overlays.includes("moon")) {
+      if (expected.overlays.includes("moon") && !HIDE_BODIES.has(expected.weather)) {
         expect(Number(await moon.getAttribute("data-phase"))).toBeCloseTo(expected.moon_phase, 3);
         expect(Number(await moon.getAttribute("data-x"))).toBeCloseTo(expected.moon_x!, 3);
       } else {
@@ -90,31 +90,25 @@ test.describe("renders each fixture's expected output", () => {
 test.describe("motion", () => {
   const rainy = "lagos_heavy_rain_day";
 
-  test("reduced motion switches every animation off", async ({ browser }) => {
+  test("reduced motion holds the still frame", async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 400, height: 600 } });
     const page = await context.newPage();
     await page.goto(`/test/sky/${rainy}/`);
-    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+    const state = await page.locator("svg[data-sky]").evaluate((svg: SVGSVGElement) => ({ paused: svg.animationsPaused(), t: svg.getCurrentTime() }));
+    expect(state.paused).toBe(true);
+    expect(state.t).toBeCloseTo(2.6, 1);
     await context.close();
   });
 
-  test("animations run otherwise, and touch only transform and opacity", async ({ browser }) => {
+  test("animations run otherwise, and move only transform, opacity and hail height", async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: "no-preference", viewport: { width: 400, height: 600 } });
     const page = await context.newPage();
     await page.goto(`/test/sky/${rainy}/`);
-    const properties = await page.evaluate(() => {
-      const props = new Set<string>();
-      for (const a of document.getAnimations()) {
-        const effect = a.effect as KeyframeEffect | null;
-        for (const frame of effect?.getKeyframes() ?? []) {
-          for (const key of Object.keys(frame)) props.add(key);
-        }
-      }
-      return { count: document.getAnimations().length, props: [...props] };
-    });
-    expect(properties.count).toBeGreaterThan(0);
-    const allowed = new Set(["transform", "opacity", "offset", "easing", "composite", "computedOffset"]);
-    expect(properties.props.filter((p) => !allowed.has(p))).toEqual([]);
+    const svg = page.locator("svg[data-sky]");
+    expect(await svg.evaluate((s: SVGSVGElement) => s.animationsPaused())).toBe(false);
+    const attrs = await svg.evaluate((s) => [...new Set([...s.querySelectorAll("animate, animateTransform")].map((a) => a.getAttribute("attributeName")))]);
+    expect(attrs.length).toBeGreaterThan(0);
+    expect(attrs.filter((a) => !["transform", "opacity", "cy"].includes(a ?? ""))).toEqual([]);
     await context.close();
   });
 });

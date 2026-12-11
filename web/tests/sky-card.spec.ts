@@ -43,9 +43,11 @@ test.describe("known city, English", () => {
 
   test("the sky is the one computeSky gives for the current time (night: clouds, no sun)", async ({ page }) => {
     await open(page, CEBU);
-    const overlays = await page.locator("svg[data-sky] [data-overlay]").evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute("data-overlay")))]);
-    expect(overlays).toContain("clouds_light");
-    expect(overlays).not.toContain("sun");
+    const svg = page.locator("svg[data-sky]");
+    await expect(svg).toHaveAttribute("data-weather", "partly");
+    await expect(svg).toHaveAttribute("data-light", "night");
+    await expect(svg.locator('[data-layer="clouds"]')).toHaveCount(1);
+    await expect(svg.locator('[data-layer="sun"]')).toHaveCount(0);
   });
 
   test("the local time moves on while the page is open", async ({ page }) => {

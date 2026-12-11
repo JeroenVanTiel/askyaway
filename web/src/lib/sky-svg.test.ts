@@ -1,354 +1,139 @@
 import { describe, expect, it } from "vitest";
-import { computeSky } from "@askyaway/sky-model";
-import { CARD_TEXT_BANDS, TEXT_SCRIM, renderSkySvg, type SkyView } from "./sky-svg.ts";
+import { computeSky, skyFromState, type SkyState } from "@askyaway/sky-model";
+import { CARD_TEXT_BANDS, TEXT_SCRIM, renderSkySvg, rng, type SkyView } from "./sky-svg.ts";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import clouds from "../../../assets/sky/clouds.v1.json";
-import horizon from "../../../assets/sky/horizon.v1.json";
+import v3 from "../../../assets/sky/sky.v3.json";
 
-const base: SkyView = {
-  gradient: ["#4E7DB8", "#7FB0DD", "#B9DDF4"],
-  horizon: "#466B69",
-  overlays: [],
-  sun_x: null,
-  sun_altitude_deg: -30,
-  moon_altitude_deg: -10,
-  moon_x: null,
-  moon_phase: 0.25,
-};
-
+/** A SkyView from the real model at a given sun altitude. */
+function view(over: Partial<SkyState> = {}, alt = 40): SkyView {
+  const s = skyFromState({ lat: 50, sunAltitude: alt, sunAzimuth: 200, moonAltitude: 30, moonAzimuth: 160, cloudCover: 0, precipMm: 0, snowfallCm: 0, wmoCode: 0, windGustKmh: 0, ...over });
+  return {
+    gradient: s.gradient, horizon: s.horizon, overlays: s.overlays, weather: s.weather, light: s.light, cloud: s.cloud,
+    cloud_grey: s.cloudGrey, fog: s.fog, sun_x: s.sunX, moon_x: s.moonX, sun_altitude_deg: alt, moon_altitude_deg: 30, moon_phase: 0.3,
+  };
+}
 const attr = (svg: string, re: RegExp) => svg.match(re)?.[1];
+const layers = (svg: string) => [...svg.matchAll(/data-layer="([^"]+)"/g)].map((m) => m[1]);
 
-describe("renderSkySvg", () => {
-  it("draws the three gradient stops and the horizon from the sky output", () => {
-    const svg = renderSkySvg(base);
-    expect(attr(svg, /<stop data-stop="0"[^>]*stop-color="([^"]+)"/)).toBe("#4E7DB8");
-    expect(attr(svg, /<stop data-stop="1"[^>]*stop-color="([^"]+)"/)).toBe("#7FB0DD");
-    expect(attr(svg, /<stop data-stop="2"[^>]*stop-color="([^"]+)"/)).toBe("#B9DDF4");
-    expect(attr(svg, /data-horizon[^>]*fill="([^"]+)"/)).toBe("#466B69");
+describe("renderSkySvg (sky art v3)", () => {
+  it("draws the model's gradient and ground colour and names weather, light and land", () => {
+    const sky = view({ precipMm: 1, wmoCode: 63 });
+    const svg = renderSkySvg(sky, { land: "mountains" });
+    sky.gradient.forEach((c, i) => expect(attr(svg, new RegExp(`<stop data-stop="${i}"[^>]*stop-color="([^"]+)"`))).toBe(c));
+    expect(attr(svg, /data-horizon fill="([^"]+)"/)).toBe(sky.horizon);
+    expect(svg).toContain('data-weather="rain" data-light="day" data-land="mountains"');
   });
 
-  it("draws all 8 overlays in the visual-direction layer order", () => {
-    const all: SkyView = {
-      ...base,
-      sun_x: 0.4,
-      moon_x: 0.7,
-      sun_altitude_deg: 30,
-      overlays: ["sun", "moon", "stars", "clouds_light", "clouds_heavy", "rain", "snow", "fog"],
-    };
-    const svg = renderSkySvg(all);
-    const layers = [...svg.matchAll(/data-layer="([^"]+)"/g)].map((m) => m[1]);
-    expect(layers).toEqual(["sky", "sun", "moon", "stars", "clouds-back", "clouds-front", "clouds-back", "clouds-front", "rain", "snow", "fog", "horizon"]);
-    const overlays = new Set([...svg.matchAll(/data-overlay="([^"]+)"/g)].map((m) => m[1]));
-    expect([...overlays].sort()).toEqual([...all.overlays].sort());
+  it("is deterministic for a seed and changes with it", () => {
+    const sky = view({ cloudCover: 50 });
+    expect(renderSkySvg(sky, { seed: 7 })).toBe(renderSkySvg(sky, { seed: 7 }));
+    expect(renderSkySvg(sky, { seed: 7 })).not.toBe(renderSkySvg(sky, { seed: 8 }));
   });
 
-  it("draws nothing for overlays that are not listed", () => {
-    expect(renderSkySvg(base)).not.toMatch(/data-overlay/);
+  it("uses the mulberry32 generator of sky.js, so iOS can place everything the same way", () => {
+    const r = rng(1);
+    expect([r(), r(), r()].map((v) => v.toFixed(6))).toEqual(["0.627074", "0.002736", "0.527447"]);
   });
 
-  it("places the sun by sun_x and skips it when sun_x is null", () => {
-    const sunny: SkyView = { ...base, overlays: ["sun"], sun_x: 0.25, sun_altitude_deg: 40 };
-    expect(attr(renderSkySvg(sunny), /data-layer="sun"[^>]*data-x="([^"]+)"/)).toBe("0.25");
-    expect(renderSkySvg({ ...sunny, sun_x: null })).not.toMatch(/data-layer="sun"/);
-  });
-
-  it("higher sun altitude means a higher sun (smaller y)", () => {
-    const y = (alt: number) => Number(attr(renderSkySvg({ ...base, overlays: ["sun"], sun_x: 0.5, sun_altitude_deg: alt }), /data-layer="sun"[^>]*data-y="([^"]+)"/));
-    expect(y(60)).toBeLessThan(y(5));
-  });
-
-  it("gives the moon its phase and a different shape per phase", () => {
-    const moon = (p: number) => renderSkySvg({ ...base, overlays: ["moon"], moon_x: 0.5, moon_altitude_deg: 20, moon_phase: p });
-    expect(attr(moon(0.5), /data-layer="moon"[^>]*data-phase="([^"]+)"/)).toBe("0.5");
-    const lit = (p: number) => attr(moon(p), /data-moon-lit d="([^"]+)"/);
-    expect(new Set([lit(0.1), lit(0.4), lit(0.5), lit(0.6), lit(0.9)]).size).toBe(5);
-  });
-
-  it("is deterministic (stars, clouds and rain use a fixed seed)", () => {
-    const sky: SkyView = { ...base, overlays: ["stars", "clouds_heavy", "rain", "snow"] };
-    expect(renderSkySvg(sky)).toBe(renderSkySvg(sky));
-  });
-
-  it("animates only transform and opacity, and only when motion is allowed", () => {
-    const svg = renderSkySvg({ ...base, overlays: ["sun", "stars", "clouds_light", "clouds_heavy", "rain", "snow", "fog"], sun_x: 0.5, sun_altitude_deg: 20 });
-    const css = attr(svg, /<style>([\s\S]*?)<\/style>/)!;
-    const keyframes = [...css.matchAll(/@keyframes [\w-]+\s*\{([\s\S]*?)\}\s*\}/g)];
-    expect(keyframes.length).toBeGreaterThan(0);
-    for (const [, body] of keyframes) {
-      const props = [...body!.matchAll(/([a-z-]+)\s*:/g)].map((m) => m[1]);
-      expect(props.filter((p) => p !== "transform" && p !== "opacity")).toEqual([]);
+  it("draws the clouds the asset lists for the weather, in one ring for both lanes", () => {
+    for (const [weather, over] of [["partly", { cloudCover: 50 }], ["cloudy", { cloudCover: 80 }], ["overcast", { cloudCover: 95 }], ["downpour", { cloudCover: 100, precipMm: 8, wmoCode: 65 }]] as const) {
+      const svg = renderSkySvg(view(over));
+      const w = (v3.weather as Record<string, { up?: string[]; low?: string[] }>)[weather]!;
+      const glides = (svg.match(/data-glide="1"/g) ?? []).length;
+      expect(glides, weather).toBe((w.up?.length ?? 0) + (w.low?.length ?? 0));
     }
-    // Every animation rule sits inside the no-preference media query.
-    const outside = css.replace(/@media \(prefers-reduced-motion: no-preference\)\s*\{[\s\S]*\}\s*$/, "");
-    expect(outside).not.toMatch(/animation\s*:/);
-    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
+    expect(renderSkySvg(view())).not.toContain("data-glide");
   });
 
-  it("uses loop durations from the visual direction", () => {
-    const svg = renderSkySvg({ ...base, overlays: ["clouds_light", "rain", "snow"] });
-    const durations = [...svg.matchAll(/--dur:\s*([\d.]+)s/g)].map((m) => Number(m[1]));
-    const cloud = durations.filter((d) => d >= 12 && d <= 22);
-    expect(cloud.length).toBeGreaterThan(0);
-    expect(svg).toMatch(/data-layer="rain"[^>]*style="--dur: 1\.6s;/);
-    expect(svg).toMatch(/data-layer="snow"/);
-  });
-
-  it("namespaces ids so several skies can share a page", () => {
-    const a = renderSkySvg(base, { id: "a" });
-    const b = renderSkySvg(base, { id: "b" });
-    expect(a).toContain('id="a-sky-grad"');
-    expect(b).toContain('id="b-sky-grad"');
-    expect(a).toContain('url(#a-sky-grad)');
-  });
-
-  it("exposes an accessible name when given a label, otherwise hides the decoration", () => {
-    expect(renderSkySvg(base, { label: 'Cebu "now"' })).toMatch(/role="img" aria-label="Cebu &quot;now&quot;"/);
-    expect(renderSkySvg(base)).toMatch(/aria-hidden="true"/);
-  });
-
-  describe("sun and moon follow the hill (horizon asset body_placement)", () => {
-    const hillTop = 600 - horizon.height * 600;
-    // Independent evaluation of the path's cubic: x(t) = px * box_w, then y(t).
-    const surface = (px: number) => {
-      const [x0, y0, x1, y1, x2, y2, x3, y3] = horizon.d.match(/-?\d+(\.\d+)?/g)!.map(Number) as number[] as [number, number, number, number, number, number, number, number];
-      const b = (t: number, a: number, c: number, d: number, e: number) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * c + 3 * (1 - t) * t ** 2 * d + t ** 3 * e;
-      let lo = 0, hi = 1;
-      for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (b(m, x0, x1, x2, x3) < px * horizon.box_w) lo = m; else hi = m; }
-      return hillTop + (b(lo, y0, y1, y2, y3) / horizon.box_h) * horizon.height * 600;
-    };
-    const centre = (svg: string, layer: string) => ({
-      x: Number(svg.match(new RegExp(`data-layer="${layer}"[^>]*>.*?<circle[^>]*cx="([\\d.]+)"`))![1]),
-      y: Number(svg.match(new RegExp(`data-layer="${layer}"[^>]*data-y="([\\d.-]+)"`))![1]),
-    });
-
-    it("sits on the hill surface at 0 degrees: at the centre and at both edges", () => {
-      for (const sunX of [0, 0.5, 1]) {
-        const svg = renderSkySvg({ ...base, overlays: ["sun"], sun_x: sunX, sun_altitude_deg: 0 });
-        const c = centre(svg, "sun");
-        expect(c.x).toBeCloseTo(40 + sunX * 320, 1);
-        expect(c.y).toBeCloseTo(surface(c.x / 400), 1);
-      }
-      // The hill is lower at the sides than in the middle.
-      const y = (x: number) => centre(renderSkySvg({ ...base, overlays: ["sun"], sun_x: x, sun_altitude_deg: 0 }), "sun").y;
-      expect(y(0)).toBeGreaterThan(y(0.5));
-    });
-
-    it("rises above the hill with altitude and never below the surface for negative altitude", () => {
-      const y = (alt: number) => centre(renderSkySvg({ ...base, overlays: ["sun"], sun_x: 0.5, sun_altitude_deg: alt }), "sun").y;
-      expect(y(45)).toBeLessThan(y(0));
-      expect(y(-20)).toBeCloseTo(y(0), 1);
-    });
-
-    it("draws the moon at moon_x, on the hill at 0 degrees", () => {
-      const svg = renderSkySvg({ ...base, overlays: ["moon"], moon_x: 0.8, moon_altitude_deg: 0 });
-      const c = centre(svg, "moon");
-      expect(c.x).toBeCloseTo(40 + 0.8 * 320, 1);
-      expect(c.y).toBeCloseTo(surface(c.x / 400), 1);
-      expect(svg).toMatch(/data-layer="moon"[^>]*data-x="0.8"/);
-      const left = centre(renderSkySvg({ ...base, overlays: ["moon"], moon_x: 0.2, moon_altitude_deg: 30 }), "moon");
-      expect(left.x).toBeCloseTo(40 + 0.2 * 320, 1);
-    });
-
-    it("skips the moon when moon_x is null", () => {
-      expect(renderSkySvg({ ...base, overlays: ["moon"], moon_x: null })).not.toMatch(/data-layer="moon"/);
-    });
-  });
-
-  describe("horizon comes from the shared asset assets/sky/horizon.v1.json", () => {
-    it("draws the curved hill path stretched to the panel, filled with the horizon colour", () => {
-      const svg = renderSkySvg(base);
-      const m = svg.match(/<path data-horizon transform="translate\(0 ([\d.]+)\) scale\(([\d.]+) ([\d.]+)\)" d="([^"]+)" fill="([^"]+)"\/>/);
-      expect(m, "horizon path").not.toBeNull();
-      const hillH = horizon.height * 600;
-      expect(Number(m![1])).toBeCloseTo(600 - hillH, 1);
-      expect(Number(m![2])).toBeCloseTo(400 / horizon.box_w, 3);
-      expect(Number(m![3])).toBeCloseTo(hillH / horizon.box_h, 3);
-      expect(m![4]).toBe(horizon.d);
-      expect(m![5]).toBe(base.horizon);
-    });
-
-    it("draws no flat horizon band", () => {
-      const svg = renderSkySvg({ ...base, overlays: ["fog", "rain", "snow"] });
-      const horizonLayer = svg.match(/<g data-layer="horizon">([\s\S]*?)<\/g>/)![1]!;
-      expect(horizonLayer).not.toMatch(/<rect/);
-      expect(svg).not.toMatch(/horizon-fade/);
-    });
-
-    it("is the last layer, after fog, so a low sun sets behind the hill", () => {
-      const svg = renderSkySvg({ ...base, overlays: ["sun", "fog"], sun_x: 0.5, sun_altitude_deg: 2 });
-      expect(svg.lastIndexOf('data-layer="horizon"')).toBeGreaterThan(svg.indexOf('data-layer="fog"'));
-      expect(svg.indexOf('data-layer="sun"')).toBeLessThan(svg.indexOf('data-layer="horizon"'));
-    });
-  });
-
-  describe("clouds come from the shared asset assets/sky/clouds.v1.json", () => {
-    const SKY_AREA = 600 * (1 - horizon.height) + 0.6 * horizon.height * 600;
-    type Item = { shape: string; x: number; y: number; w: number; tone: string; opacity: number };
-    const layouts = clouds.layouts as unknown as Record<string, Item[]>;
-    const shapes = clouds.shapes as unknown as Record<string, { box_w: number; box_h: number; d: string }>;
-    const tones = clouds.tones as unknown as Record<string, { day: number; night: number }>;
-    const towardsWhite = (hex: string, t: number) =>
-      "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) + (255 - parseInt(hex.slice(i, i + 2), 16)) * t).toString(16).padStart(2, "0").toUpperCase()).join("");
-    const cloudPaths = (svg: string) =>
-      [...svg.matchAll(/<g data-layer="clouds-(?:back|front)"[^>]*>([\s\S]*?)<\/g><\/g>/g)].flatMap((m) =>
-        [...m[1]!.matchAll(/<path transform="translate\(([\d.-]+) ([\d.-]+)\) scale\(([\d.]+)\)" d="([^"]+)" fill="([^"]+)" opacity="([\d.]+)"\/>/g)].map((p) => ({
-          x: Number(p[1]), y: Number(p[2]), scale: Number(p[3]), d: p[4]!, fill: p[5]!, opacity: Number(p[6]),
-        })),
-      );
-
-    it("emits no <ellipse> anywhere, even with every overlay on", () => {
-      const all: SkyView = { ...base, sun_x: 0.4, moon_x: 0.7, sun_altitude_deg: 30, overlays: ["sun", "moon", "stars", "clouds_light", "clouds_heavy", "rain", "snow", "fog"] };
-      expect(renderSkySvg(all)).not.toMatch(/<ellipse/);
-      expect(renderSkySvg({ ...base, overlays: ["clouds_heavy"] })).not.toMatch(/<ellipse/);
-    });
-
-    for (const kind of ["clouds_light", "clouds_heavy"] as const) {
-      it(`${kind} draws each layout entry's shape in listed order, positioned by the layout`, () => {
-        const sky: SkyView = { ...base, overlays: [kind], sun_altitude_deg: 30 };
-        const drawn = cloudPaths(renderSkySvg(sky));
-        const layout = layouts[kind]!;
-        expect(drawn).toHaveLength(layout.length);
-        layout.forEach((item, i) => {
-          const shape = shapes[item.shape]!;
-          expect(drawn[i]!.d).toBe(shape.d);
-          expect(drawn[i]!.x).toBeCloseTo(item.x * 400, 1);
-          expect(drawn[i]!.y).toBeCloseTo(item.y * SKY_AREA, 1);
-          expect(drawn[i]!.scale).toBeCloseTo((item.w * 400) / shape.box_w, 3);
-          expect(drawn[i]!.opacity).toBe(item.opacity);
-        });
-      });
-
-      it(`${kind} is tinted from gradient[1] towards white, more by day than by night`, () => {
-        const day = cloudPaths(renderSkySvg({ ...base, overlays: [kind], sun_altitude_deg: 30 }));
-        const night = cloudPaths(renderSkySvg({ ...base, overlays: [kind], sun_altitude_deg: -30 }));
-        layouts[kind]!.forEach((item, i) => {
-          expect(day[i]!.fill).toBe(towardsWhite(base.gradient[1], tones[item.tone]!.day));
-          expect(night[i]!.fill).toBe(towardsWhite(base.gradient[1], tones[item.tone]!.night));
-        });
-        expect(day[0]!.fill).not.toBe(night[0]!.fill);
-      });
-
-      it(`${kind} splits back to front across the back and front layers`, () => {
-        const svg = renderSkySvg({ ...base, overlays: [kind] });
-        const counts = [...svg.matchAll(/<g data-layer="clouds-(back|front)"[^>]*>([\s\S]*?)<\/g><\/g>/g)].map((m) => [m[1], (m[2]!.match(/<path/g) ?? []).length]);
-        expect(counts.map(([l]) => l)).toEqual(["back", "front"]);
-        expect(counts.reduce((n, [, c]) => n + (c as number), 0)).toBe(layouts[kind]!.length);
-      });
+  it("every cloud shows its laid-out place at the still frame (2.6 s)", () => {
+    const svg = renderSkySvg(view({ cloudCover: 80 }));
+    for (const m of svg.matchAll(/data-glide="1"[^>]*dur="([\d.]+)s" begin="(-?[\d.]+)s"/g)) {
+      expect(Number(m[1]) + Number(m[2])).toBeCloseTo(v3.design.still_s, 1);
     }
-
-    it("drifts by at most 3% of the sky width with 16-22 s loops, only when motion is allowed", () => {
-      const svg = renderSkySvg({ ...base, overlays: ["clouds_heavy"] });
-      const dx = [...svg.matchAll(/--dx: ([\d.]+)px/g)].map((m) => Number(m[1]));
-      const dur = [...svg.matchAll(/--dur: ([\d.]+)s/g)].map((m) => Number(m[1]));
-      expect(dx.length).toBeGreaterThan(0);
-      expect(Math.max(...dx)).toBeLessThanOrEqual(0.03 * 400);
-      for (const d of dur) {
-        expect(d).toBeGreaterThanOrEqual(16);
-        expect(d).toBeLessThanOrEqual(22);
-      }
-    });
   });
 
-  describe("wind and storm (sky v3 rules, spec 8.3)", () => {
-    const rainy: SkyView = { ...base, overlays: ["clouds_heavy", "rain"] };
-    const rainLine = (svg: string) => svg.match(/<line x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)"/)!.slice(1).map(Number);
+  it("hides the sun and moon under rain clouds and the stars in fog", () => {
+    expect(layers(renderSkySvg(view()))).toContain("sun");
+    expect(layers(renderSkySvg(view({ cloudCover: 60, precipMm: 1, wmoCode: 63 })))).not.toContain("sun");
+    expect(layers(renderSkySvg(view({}, -30)))).toEqual(expect.arrayContaining(["stars", "moon"]));
+    expect(layers(renderSkySvg(view({ wmoCode: 45 }, -30)))).not.toContain("stars");
+  });
+
+  it("puts the sun at sun_x and higher as it climbs", () => {
+    const y = (alt: number) => Number(attr(renderSkySvg(view({}, alt)), /data-layer="sun"[^>]*data-y="([\d.]+)"/));
+    expect(y(10)).toBeGreaterThan(y(30));
+    expect(y(30)).toBeGreaterThan(y(60));
+    expect(y(60)).toBe(y(80));
+  });
+
+  it("draws rain, snow, hail, bolt and heat only for their weathers", () => {
+    expect(renderSkySvg(view({ precipMm: 1, wmoCode: 63 }))).toContain("<line ");
+    expect(renderSkySvg(view({ snowfallCm: 1, wmoCode: 73 }))).toMatch(/<circle[^>]*fill="#FFFFFF" opacity="0.88"/);
+    expect(renderSkySvg(view({ wmoCode: 96 }))).toContain('attributeName="cy"');
+    expect(layers(renderSkySvg(view({ wmoCode: 95, precipMm: 3 })))).toEqual(expect.arrayContaining(["flash", "bolt"]));
+    expect(renderSkySvg(view({ tempC: 40 }))).toContain("q 15 -3 30 0");
+    expect(renderSkySvg(view())).not.toMatch(/<line |attributeName="cy"|data-layer="bolt"/);
+  });
+
+  it("slants rain further in wind and almost sideways in a storm", () => {
     const slant = (svg: string) => {
-      const [x1, y1, x2, y2] = rainLine(svg);
-      return (x1! - x2!) / (y2! - y1!);
+      const m = svg.match(/<line x1="(-?[\d.]+)" y1="(-?[\d.]+)" x2="(-?[\d.]+)" y2="(-?[\d.]+)"/)!;
+      return (Number(m[1]) - Number(m[3])) / (Number(m[4]) - Number(m[2]));
     };
-
-    it("draws a gust layer after the clouds and before the rain, tagged with the overlay", () => {
-      for (const air of ["wind", "storm"] as const) {
-        const svg = renderSkySvg({ ...rainy, overlays: ["clouds_heavy", "rain", air] });
-        const layers = [...svg.matchAll(/data-layer="([^"]+)"/g)].map((m) => m[1]);
-        expect(layers).toEqual(["sky", "clouds-back", "clouds-front", "gusts", "rain", "horizon"]);
-        const overlays = new Set([...svg.matchAll(/data-overlay="([^"]+)"/g)].map((m) => m[1]));
-        expect([...overlays].sort()).toEqual(["clouds_heavy", "rain", air].sort());
-      }
-    });
-    it("shows wind on a clear sky too", () => {
-      expect(renderSkySvg({ ...base, overlays: ["wind"] })).toMatch(/data-layer="gusts" data-overlay="wind"/);
-    });
-    it("slants rain further in wind and almost sideways in a storm", () => {
-      expect(slant(renderSkySvg(rainy))).toBeCloseTo(3 / 16, 2);
-      expect(slant(renderSkySvg({ ...rainy, overlays: [...rainy.overlays, "wind"] }))).toBeCloseTo(0.55, 2);
-      expect(slant(renderSkySvg({ ...rainy, overlays: [...rainy.overlays, "storm"] }))).toBeCloseTo(1.1, 2);
-    });
-    it("calm rain draws exactly as before: straight fall, one tile per row", () => {
-      const svg = renderSkySvg(rainy);
-      expect(svg).not.toMatch(/--sx:/);
-      expect(svg).toMatch(/<use href="#sky-rain" y="-120"\/>/);
-    });
-    it("slanted rain falls along its slant and covers the width with shifted rows", () => {
-      const svg = renderSkySvg({ ...rainy, overlays: [...rainy.overlays, "storm"] });
-      expect(svg).toMatch(/data-layer="rain"[^>]*--sx: -132px/);
-      const rows = [...svg.matchAll(/<use href="#sky-rain" x="(-?[\d.]+)" y="(-?\d+)"/g)];
-      expect(rows.length % 3).toBe(0);
-      // Each row starts where the row above ends after one loop: shifted left by slant x tile, modulo the width.
-      const firstX = (y: number) => Number(rows.find((m) => Number(m[2]) === y)![1]);
-      expect((((firstX(-120) - firstX(0) - 132) % 400) + 400) % 400).toBeCloseTo(0, 1);
-    });
-    it("stretches wind clouds long and thin, and darkens storm clouds", () => {
-      const scales = (svg: string) => [...svg.matchAll(/class="mw-drift"[^>]*><path transform="translate\([^)]*\) scale\(([\d.]+)(?: ([\d.]+))?\)"/g)];
-      const calm = scales(renderSkySvg({ ...base, overlays: ["clouds_heavy"] }))[0]!;
-      const windy = scales(renderSkySvg({ ...base, overlays: ["clouds_heavy", "wind"] }))[0]!;
-      expect(calm[2]).toBeUndefined();
-      expect(Number(windy[1]) / Number(calm[1])).toBeCloseTo(1.7, 2);
-      expect(Number(windy[2]) / Number(calm[1])).toBeCloseTo(0.7, 2);
-      const fill = (svg: string) => attr(svg, /data-overlay="clouds_heavy"><g[^>]*><path[^>]*fill="([^"]+)"/)!;
-      const lum = (h: string) => [1, 3, 5].reduce((t, i) => t + parseInt(h.slice(i, i + 2), 16), 0);
-      expect(lum(fill(renderSkySvg({ ...base, overlays: ["clouds_heavy", "storm"] })))).toBeLessThan(lum(fill(renderSkySvg({ ...base, overlays: ["clouds_heavy"] }))));
-    });
-    it("moves clouds faster and further in wind, fastest in a storm; gusts animate transform only", () => {
-      const cloudDur = (o: SkyView["overlays"]) => Math.max(...[...renderSkySvg({ ...base, overlays: o }).matchAll(/class="mw-drift" style="--dur: ([\d.]+)s/g)].map((m) => Number(m[1])));
-      expect(cloudDur(["clouds_light", "wind"])).toBeLessThan(cloudDur(["clouds_light"]));
-      expect(cloudDur(["clouds_heavy", "storm"])).toBeLessThan(cloudDur(["clouds_heavy", "wind"]));
-      const css = attr(renderSkySvg({ ...base, overlays: ["storm"] }), /<style>([\s\S]*?)<\/style>/)!;
-      expect(css).toMatch(/@keyframes mw-gust\{from\{transform:translateX\(0\)\}to\{transform:translateX\(var\(--gx/);
-      expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)\{[^@]*\.mw-gust\{animation/);
-    });
-    it("renders the wind and storm fixtures from computeSky", () => {
-      const dir = fileURLToPath(new URL("../../../fixtures/sky/", import.meta.url));
-      for (const [name, air] of [["amsterdam_windy_day", "wind"], ["wellington_storm_night", "storm"], ["darwin_thunderstorm_gusts", "wind"]] as const) {
-        const f = JSON.parse(readFileSync(dir + name + ".json", "utf8"));
-        expect(renderSkySvg(computeSky(f.inputs)), name).toContain(`data-overlay="${air}"`);
-      }
-    });
+    expect(slant(renderSkySvg(view({ precipMm: 1, wmoCode: 63 })))).toBeCloseTo(0.12, 1);
+    expect(slant(renderSkySvg(view({ precipMm: 1, wmoCode: 63, windGustKmh: 60 })))).toBeCloseTo(0.55, 1);
+    expect(slant(renderSkySvg(view({ precipMm: 3, wmoCode: 63, windGustKmh: 110 })))).toBeCloseTo(1.1, 1);
+    // A thunderstorm with gusts keeps its sky; only its rain slants (decision 9).
+    expect(slant(renderSkySvg(view({ precipMm: 3, wmoCode: 95, windGustKmh: 100 })))).toBeCloseTo(0.55, 1);
   });
 
-  it("renders real computeSky output without duplicating sky logic", () => {
+  it("draws lower clouds in front of mountains and city, solid; behind hills", () => {
+    const rainy = view({ precipMm: 1, wmoCode: 63 });
+    for (const land of ["mountains", "city"] as const) {
+      const svg = renderSkySvg(rainy, { land });
+      const l = layers(svg);
+      expect(l.indexOf("clouds-front"), land).toBeGreaterThan(l.indexOf("ground"));
+      expect(svg.split('data-layer="clouds-front"')[1]!.split("data-layer")[0]).not.toContain("fill-opacity");
+    }
+    expect(layers(renderSkySvg(rainy))).not.toContain("clouds-front");
+  });
+
+  it("lights city windows at night and twilight only", () => {
+    const lights = (alt: number) => (renderSkySvg(view({}, alt), { land: "city" }).match(/fill="#FFD98A"/g) ?? []).length;
+    expect(lights(-30)).toBe(14);
+    expect(lights(0)).toBe(14);
+    expect(lights(40)).toBe(0);
+  });
+
+  it("keeps the hail and glaze on the ground to hills", () => {
+    const resting = (land: "hills" | "city") => (renderSkySvg(view({ wmoCode: 96 }), { land }).split('data-layer="ground-detail"')[1] ?? "").match(/<circle/g)?.length ?? 0;
+    expect(resting("hills")).toBe(8);
+    expect(resting("city")).toBe(0);
+  });
+
+  it("renders real computeSky output", () => {
     const e = computeSky({ lat: 69.6492, lon: 18.9553, time_utc: "2026-06-21T22:00:00Z", cloud_cover: 10, precip_mm: 0, snowfall_cm: 0, wmo_code: 1 });
     const svg = renderSkySvg(e);
     expect(svg).toContain(e.gradient[0]);
-    expect(svg).toContain('data-overlay="sun"');
+    expect(svg).toContain('data-layer="sun"');
   });
 });
 
 describe("wide card (time and temperature over the sky, like the UI examples)", () => {
-  const all: SkyView = { ...base, sun_x: 0.4, sun_altitude_deg: 30, overlays: ["sun", "clouds_light", "clouds_heavy"] };
-
-  it("draws a 5:3 sky when asked for the wide shape; the default stays tall", () => {
-    expect(renderSkySvg(base)).toContain('viewBox="0 0 400 600"');
-    expect(renderSkySvg(base, { shape: "wide" })).toContain('viewBox="0 0 600 360"');
-  });
-
-  it("uses the wide cloud layouts, all right of half the width", () => {
-    const svg = renderSkySvg(all, { shape: "wide" });
-    const xs = [...svg.matchAll(/<path transform="translate\(([\d.]+) [\d.]+\) scale/g)].map((m) => Number(m[1]));
-    expect(xs.length).toBe(4);
-    for (const x of xs) expect(x).toBeGreaterThanOrEqual(300);
+  it("draws a 5:3 sky when asked for the wide shape; the default stays tall (2:3)", () => {
+    expect(renderSkySvg(view())).toContain('viewBox="0 0 280 420.0"');
+    expect(renderSkySvg(view(), { shape: "wide" })).toContain('viewBox="0 0 280 168.0"');
   });
 
   it("adds the text scrim on top of everything only when asked", () => {
-    expect(renderSkySvg(all, { shape: "wide" })).not.toContain('data-layer="scrim"');
-    const layers = [...renderSkySvg(all, { shape: "wide", scrim: true }).matchAll(/data-layer="([^"]+)"/g)].map((m) => m[1]);
-    expect(layers.at(-1)).toBe("scrim");
+    expect(renderSkySvg(view(), { shape: "wide" })).not.toContain('data-layer="scrim"');
+    expect(layers(renderSkySvg(view(), { shape: "wide", scrim: true })).at(-1)).toBe("scrim");
   });
 
   // White text over every fixture sky, with the scrim, measured where each text line sits.
   // WCAG 2.2 AA: 4.5:1 for normal text, 3:1 for large text (the name and the time).
-  it("white card text passes WCAG AA contrast on all 12 fixture skies", () => {
+  it("white card text passes WCAG AA contrast on all fixture skies", () => {
     const dir = fileURLToPath(new URL("../../../fixtures/sky/", import.meta.url));
     const lin = (c: number) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
     const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -362,14 +147,11 @@ describe("wide card (time and temperature over the sky, like the UI examples)", 
       }
       return TEXT_SCRIM.at(-1)![1];
     };
-    const horizonY = 0.912; // wide sky: gradient ends where the hill meets the sides
     for (const file of readdirSync(dir).filter((f) => f.endsWith(".json"))) {
       const e = JSON.parse(readFileSync(dir + file, "utf8")).expected;
       const [t, m, l] = (e.gradient as string[]).map(rgb) as [number[], number[], number[]];
-      const sky = (y: number) => {
-        const g = Math.min(1, y / horizonY);
-        return g <= 0.5 ? mix(t, m, g / 0.5) : mix(m, l, (g - 0.5) / 0.5);
-      };
+      // v3 gradient: stops at 0, 0.55 and 1 of the card height.
+      const sky = (y: number) => (y <= 0.55 ? mix(t, m, y / 0.55) : mix(m, l, (y - 0.55) / 0.45));
       for (const [name, [from, to, need]] of Object.entries(CARD_TEXT_BANDS)) {
         for (let y = from; y <= to + 1e-9; y += 0.01) {
           const ratio = 1.05 / (lum(mix(sky(y), [0, 0, 0], alpha(y))) + 0.05);

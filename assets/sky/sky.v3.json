@@ -1,0 +1,54 @@
+{
+  "v": 3,
+  "source": "docs/design/sky-v3/sky.js (SKY_DEFAULTS), approved by the owner on 2026-12-11. Colours that change with the light come from the sky model (gradient, horizon = ground, cloud, cloud_grey, fog); this file holds shapes, motion and fixed colours. Lengths are in design units: the card is 280 wide, 140 is the size unit (the design height).",
+  "design": { "w": 280, "size": 140, "still_s": 2.6 },
+  "weather": {
+    "clear": {},
+    "partly": { "up": ["single"], "low": ["stacked"], "size": 1 },
+    "cloudy": { "up": ["stacked", "stacked"], "low": ["single"], "size": 1.05 },
+    "overcast": { "up": ["band", "band"], "low": ["band", "band"], "size": 1.8, "speed": 0.3, "hide_bodies": true },
+    "fog": { "fog": 2 },
+    "drizzle": { "up": ["single"], "low": ["stacked"], "size": 1, "rain": [40, 6, 1.8], "hide_bodies": true },
+    "rain": { "up": ["stair"], "low": ["single"], "size": 1.05, "rain": [55, 9, 0.9], "hide_bodies": true },
+    "downpour": { "up": ["stair"], "low": ["stair"], "size": 1.1, "rain": [120, 14, 0.5], "hide_bodies": true },
+    "thunder": { "up": ["stair"], "low": ["stair"], "size": 1.15, "rain": [65, 11, 0.6], "flash": true, "hide_bodies": true },
+    "snow": { "up": ["single"], "low": ["stacked"], "size": 1, "snow": [45, 6], "hide_bodies": true },
+    "blizzard": { "up": ["stair"], "low": ["stair"], "size": 1.15, "snow": [110, 3.5], "flake": 1, "snow_wind": true, "hide_bodies": true },
+    "sleet": { "up": ["stair"], "low": ["single"], "size": 1.05, "rain": [24, 8, 0.9], "snow": [24, 5], "flake": 1.6, "hide_bodies": true },
+    "freezing": { "up": ["stair"], "low": ["single"], "size": 1.05, "rain": [50, 9, 0.9], "glaze": true, "hide_bodies": true },
+    "hail": { "up": ["stair"], "low": ["stair"], "size": 1.1, "hail": true, "hide_bodies": true },
+    "windy": { "up": ["stacked"], "low": ["single", "single"], "size": 1, "wind": true },
+    "rainwind": { "up": ["stair"], "low": ["single"], "size": 1.05, "rain": [55, 9, 1.2], "wind": true, "hide_bodies": true },
+    "storm": { "up": ["stair"], "low": ["stair"], "size": 1.15, "rain": [90, 14, 0.55], "wind": true, "storm": true, "speed": 1.6, "hide_bodies": true },
+    "heat": { "heat": true }
+  },
+  "clouds": {
+    "single_h": 0.13, "single_ratio": 0.3, "single_opacity": 0.9,
+    "base_h": 0.13, "base_ratio": 0.26, "top_width": 0.47, "top_height": 1.08, "top_rise": 0.38, "top_inset": 0.23, "pill_opacity": 0.95,
+    "stair_h": 0.145, "stair_ratio": 0.25, "front_scale": 0.73, "front_x": 0.55, "front_y": 0.55, "back_shade": 0.14,
+    "band_h": 0.07, "band_width": 0.75, "band_opacity": 0.92,
+    "wind_stretch": 1.7, "wind_thin": 0.7
+  },
+  "lanes": { "top": 0.24, "split": 0.53, "bottom": 0.8, "gap": -0.14, "drift": 0.1, "up_scale": 0.88, "speed": 2.8, "swing": 0.8, "contrast": 0.6, "wind_speed": 22, "margin": 12, "edge": 8 },
+  "bodies": {
+    "sun": { "day": "#FFE7A0", "golden": "#FFD08A", "twilight": "#FFDDA8", "night": "#FFDDA8", "heat": "#FFF6DA" },
+    "sun_r": 0.12, "heat_scale": 1.25, "halo": 1.6, "halo_opacity": 0.25,
+    "moon": "#878788", "moon_r": 0.1, "moon_dark_opacity": 0.25,
+    "stars": 26, "star_opacity": 0.85, "star_rows": 22, "star_cols": 26, "star_top": 0.62
+  },
+  "rain": { "opacity": 0.55, "width": 1, "slant": 0.12, "wind_slant": 0.55, "storm_slant": 1.1 },
+  "snow": { "opacity": 0.88, "blow": 0.5 },
+  "fog": { "mist_opacity": 0.55, "fog_opacity": 0.75, "sun_dim": 0.55 },
+  "thunder": { "bolt": "#FFDD5C", "bolt_scale": 0.55, "flash": 0.4, "flash_colour": "#E6E2FF", "path": "M 6 0 L 22 0 L 13 19 L 26 19 L 1 58 L 7 31 L -5 31 Z" },
+  "hail": { "count": 16, "size": 1.8, "resting": 8, "colour": "#F4F7FF", "edge": "#A9BCD4" },
+  "heat": { "shimmer": 0.55, "y": 0.76 },
+  "glaze": "#CFE8FF",
+  "ground": {
+    "arc": [0.93, 0.78],
+    "far_mix": 0.45,
+    "sea": { "day": "#2D5C86", "night": "#1B2A4A", "mix": 0.4 },
+    "sand": { "day": "#C79A5B", "night": "#3B3446", "mix": 0.6, "far_mix": 0.45 },
+    "city": { "day": "#3C4658", "night": "#171A38", "mix": 0.75, "desat": 0.4, "base": 0.88, "lights": 14, "light": "#FFD98A",
+      "blocks": [[0.04, 0.2, 0.06], [0.42, 0.06, 0.2, "dome"], [0.53, 0.2, 0.08], [0.8, 0.03, 0.3], [0.86, 0.13, 0.11]] }
+  }
+}

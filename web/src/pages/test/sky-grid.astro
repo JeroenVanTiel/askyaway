@@ -1,0 +1,75 @@
+---
+// Test-only page: every sky art v3 weather type in the four lights, as wide cards, drawn by the app's
+// renderer from the app's sky model. For comparing with docs/design/sky-v3/sheet.html.
+// `?land=mountains` (hills, mountains, coast, dunes, city) is applied by the script below.
+import { skyFromState, type SkyState } from "@askyaway/sky-model";
+import { renderSkySvg, type SkyView } from "../../lib/sky-svg.ts";
+
+export function getStaticPaths() {
+  return import.meta.env.PUBLIC_TEST_PAGES === "1" ? [{}] : [];
+}
+
+const lights: Array<[string, number]> = [["day", 40], ["golden", 8], ["twilight", 0], ["night", -30]];
+const weathers: Array<[string, Partial<SkyState>]> = [
+  ["clear", {}],
+  ["partly", { cloudCover: 50 }],
+  ["cloudy", { cloudCover: 80 }],
+  ["overcast", { cloudCover: 95, wmoCode: 3 }],
+  ["fog", { cloudCover: 100, wmoCode: 45 }],
+  ["drizzle", { cloudCover: 90, precipMm: 0.3, wmoCode: 53 }],
+  ["rain", { cloudCover: 90, precipMm: 1.5, wmoCode: 63 }],
+  ["downpour", { cloudCover: 100, precipMm: 8, wmoCode: 65 }],
+  ["thunder", { cloudCover: 100, precipMm: 6, wmoCode: 95 }],
+  ["snow", { cloudCover: 90, snowfallCm: 1, wmoCode: 73 }],
+  ["blizzard", { cloudCover: 100, snowfallCm: 4, wmoCode: 75 }],
+  ["sleet", { cloudCover: 90, precipMm: 1, snowfallCm: 0.5, wmoCode: 61 }],
+  ["freezing", { cloudCover: 90, precipMm: 1, wmoCode: 66 }],
+  ["hail", { cloudCover: 100, precipMm: 3, wmoCode: 96 }],
+  ["windy", { cloudCover: 40, windGustKmh: 65 }],
+  ["rainwind", { cloudCover: 90, precipMm: 1.5, wmoCode: 63, windGustKmh: 65 }],
+  ["storm", { cloudCover: 90, precipMm: 3, wmoCode: 63, windGustKmh: 110 }],
+  ["heat", { tempC: 40 }],
+];
+const view = (alt: number, over: Partial<SkyState>): SkyView => {
+  const s = skyFromState({ lat: 50, sunAltitude: alt, sunAzimuth: 200, moonAltitude: 30, moonAzimuth: 160, cloudCover: 0, precipMm: 0, snowfallCm: 0, wmoCode: 0, windGustKmh: 0, ...over });
+  return {
+    gradient: s.gradient, horizon: s.horizon, overlays: s.overlays, weather: s.weather, light: s.light, cloud: s.cloud,
+    cloud_grey: s.cloudGrey, fog: s.fog, sun_x: s.sunX, moon_x: s.moonX, sun_altitude_deg: alt, moon_altitude_deg: 30, moon_phase: 0.3,
+  };
+};
+const cells = weathers.map(([name, over]) => ({ name, skies: lights.map(([, alt]) => view(alt, over)) }));
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Sky grid</title>
+    <style>
+      body { margin: 16px; background: #1b1d22; color: #ddd; font: 13px system-ui; }
+      table { border-spacing: 8px; }
+      td { inline-size: 280px; block-size: 168px; padding: 0; border-radius: 14px; overflow: hidden; }
+      th { text-align: start; font-weight: 500; }
+    </style>
+  </head>
+  <body>
+    <table data-grid data-cells={JSON.stringify(cells)}>
+      <tr><th></th>{lights.map(([l]) => <th>{l}</th>)}</tr>
+      {cells.map((c) => (
+        <tr><th>{c.name}</th>{c.skies.map((s, i) => <td set:html={renderSkySvg(s, { id: `${c.name}-${i}`, shape: "wide", seed: i + 1 })} />)}</tr>
+      ))}
+    </table>
+    <script>
+      import { renderSkySvg, type Land } from "../../lib/sky-svg.ts";
+      const land = new URLSearchParams(location.search).get("land") as Land | null;
+      const table = document.querySelector<HTMLElement>("[data-grid]")!;
+      if (land) {
+        const cells = JSON.parse(table.dataset.cells!) as Array<{ name: string; skies: Parameters<typeof renderSkySvg>[0][] }>;
+        const rows = table.querySelectorAll("tr");
+        cells.forEach((c, r) => c.skies.forEach((s, i) => {
+          rows[r + 1]!.querySelectorAll("td")[i]!.innerHTML = renderSkySvg(s, { id: `${c.name}-${i}`, shape: "wide", seed: i + 1, land });
+        }));
+      }
+    </script>
+  </body>
+</html>

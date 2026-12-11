@@ -42,7 +42,7 @@ const locale = Astro.params.locale as Locale;
   import { createCitySearch, type CityResult } from "@askyaway/city-search";
   import { catalogue, isLocale } from "../../lib/i18n.ts";
   import { loadCityIndex } from "../../lib/city-index.ts";
-  import { renderSkySvg } from "../../lib/sky-svg.ts";
+  import { drawSky } from "../../lib/sky-svg.ts";
   import { cardView, formatLocalTime, loadPlace, type PlaceFile } from "../../lib/place.ts";
 
   const lang = document.documentElement.lang;
@@ -112,7 +112,7 @@ const locale = Astro.params.locale as Locale;
     }
     const draw = (place: PlaceFile) => {
       const view = cardView(place, new Date(), locale, strings);
-      tid("card-sky").innerHTML = renderSkySvg(view.sky, { id: "place", label: view.label, shape: "wide", scrim: true });
+      drawSky(tid("card-sky"), view.sky, { id: "place", label: view.label, shape: "wide", scrim: true, land: view.land, seed: view.seed });
       tid("card-city").textContent = view.city;
       tid("card-region").textContent = view.region;
       tid("card-time").textContent = view.time;

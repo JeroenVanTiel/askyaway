@@ -1,5 +1,16 @@
 # Sky assets
 
+**Current: `sky.v3.json`** (sky art v3, owner approval 2026-12-11; design in `docs/design/sky-v3/`).
+It holds the shapes and motion of every weather type: which clouds sit in the upper and lower lane,
+the shared cloud loop, rain, snow, hail, thunder, heat, fog, the sun and moon, and the five
+landscapes (hills, mountains, coast, dunes, city). Colours that follow the light come from the sky
+model (`gradient`, `horizon` as the ground, `cloud`, `cloud_grey`, `fog`). The web
+(`web/src/lib/sky-svg.ts`) and iOS renderers read this one file. Lengths are design units: the
+card is 280 wide and 140 is the size unit. Widgets and reduced motion show the frame at
+`design.still_s` seconds.
+
+The rest of this file describes the v1 assets, which only the contact-sheet tool still uses.
+
 `clouds.v1.json` holds the cloud silhouettes and layouts for the `clouds_light` and
 `clouds_heavy` overlays. The web, iOS and Android renderers all draw from this one file, so
 clouds look the same everywhere. Owner decisions (2026-12-06): clouds are never ellipses, they
