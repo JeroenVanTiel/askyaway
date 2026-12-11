@@ -1,6 +1,6 @@
 version: "1.0"
 created: 2026-12-10T12:00:00Z
-last_updated: 2026-12-10T12:00:00Z
+last_updated: 2026-12-10T16:30:00Z
 goal:
   original_prompt: "Sprint S17 ios-manage-and-polish of epic 001-meanwhile-mvp"
   expanded_description: "Manage places (rename, reorder, delete with confirmation), the place photo shown as a round window on the hill in their sky, restore and manage subscription in Settings, Terms of Use and privacy links on the paywall, a notifications-off state, and send feedback."
@@ -14,13 +14,23 @@ goal:
     - "Owner reviews simulator screenshots before the push; ask before pushing; one push for all of S17"
     - "Placeholders: Apple standard EULA for the Terms of Use, AppConfig.supportEmail"
 features:
-  - {id: T111, name: "Manage places tests", status: pending, priority: 1, dependencies: [], domain: ios}
-  - {id: T112, name: "Place list with rename, reorder and delete", status: pending, priority: 2, dependencies: [T111], domain: ios}
-  - {id: T113, name: "Place photo, shown in their sky", status: pending, priority: 3, dependencies: [T112], domain: ios}
-  - {id: T114, name: "Restore and manage subscription in Settings", status: pending, priority: 4, dependencies: [], domain: ios}
-  - {id: T115, name: "Terms of Use and privacy links on the paywall", status: pending, priority: 5, dependencies: [], domain: ios}
-  - {id: T116, name: "Notifications-off state", status: pending, priority: 6, dependencies: [], domain: ios}
-  - {id: T117, name: "Send feedback", status: pending, priority: 7, dependencies: [], domain: ios}
-log: []
+  - {id: T111, name: "Manage places tests", status: passing, priority: 1, dependencies: [], domain: ios}
+  - {id: T112, name: "Place list with rename, reorder and delete", status: passing, priority: 2, dependencies: [T111], domain: ios}
+  - {id: T113, name: "Place photo, shown in their sky", status: passing, priority: 3, dependencies: [T112], domain: ios}
+  - {id: T114, name: "Restore and manage subscription in Settings", status: passing, priority: 4, dependencies: [], domain: ios}
+  - {id: T115, name: "Terms of Use and privacy links on the paywall", status: passing, priority: 5, dependencies: [], domain: ios}
+  - {id: T116, name: "Notifications-off state", status: passing, priority: 6, dependencies: [], domain: ios}
+  - {id: T117, name: "Send feedback", status: passing, priority: 7, dependencies: [], domain: ios}
+# T118 added by the merge of 60da0f1 (REQ-MOM-006)
+log:
+  - {at: 2026-12-10T13:00:00Z, feature: T111, result: passing, note: "requestDeletion/confirmDeletion/cancelDeletion on AppModel; delete clears reminders and moment history; WidgetPlaces falls back"}
+  - {at: 2026-12-10T14:00:00Z, feature: T112, result: passing, note: "People section, PlaceSettingsScreen, one confirmation dialog on the Settings stack; swipe action is non-destructive so cancel keeps the row"}
+  - {at: 2026-12-10T14:30:00Z, feature: T113, result: passing, note: "PlacePhoto (ImageIO thumbnail, 512 px JPEG, no metadata), SkyPhotoLayer on the hill; WidgetPlace.photo only when resolving; no-photo snapshots unchanged"}
+  - {at: 2026-12-10T15:30:00Z, feature: T114, result: passing, note: "Store.restore() -> RestoreOutcome; hasActiveSubscription; StoreKit tests flaky only on a long-used simulator"}
+  - {at: 2026-12-10T15:35:00Z, feature: T115, result: passing, note: "Terms of Use (Apple EULA placeholder) and privacy links; UI test"}
+  - {at: 2026-12-10T15:40:00Z, feature: T116, result: passing, note: "PermissionCoordinator.status() without prompting; re-read on foreground and Settings"}
+  - {at: 2026-12-10T16:40:00Z, feature: T113, result: passing, note: "owner tweaks: no photo in StandBy night, small widget photo 80%"}
+  - {at: 2026-12-10T17:00:00Z, feature: T118, result: passing, note: "WarningsNote in toggles footer and About; SkyCardModel.warningNote for MomentText.warningTypes; never in notification text"}
+  - {at: 2026-12-10T15:45:00Z, feature: T117, result: passing, note: "FeedbackMail mailto; Config/Meanwhile-Info.plist adds LSApplicationQueriesSchemes mailto"}
 tried: {}
-current: {feature_id: T111, started_at: 2026-12-10T12:00:00Z, status: in_progress}
+current: {feature_id: null, started_at: null, status: idle}
