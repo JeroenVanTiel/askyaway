@@ -74,15 +74,18 @@ final class AppModel {
 
     // MARK: Tier (REQ-PLC-003)
 
-    /// Free allows one place; premium is unlimited.
-    var canAddPlace: Bool { isPremium || places.isEmpty }
+    /// Free allows two places; premium is unlimited.
+    static let freePlaceLimit = 2
+    var canAddPlace: Bool { isPremium || places.count < Self.freePlaceLimit }
 
-    /// The place that stays live on free: the first one created (not the first in the list).
-    var firstCreatedPlaceID: UUID? { places.min { $0.createdAt < $1.createdAt }?.id }
+    /// The places that stay live on free: the first ones created (not the first in the list).
+    var liveOnFreePlaceIDs: Set<UUID> {
+        Set(places.sorted { ($0.createdAt, $0.order) < ($1.createdAt, $1.order) }.prefix(Self.freePlaceLimit).map(\.id))
+    }
 
-    /// On free, every place but the first-created shows a lock state; nothing is deleted.
+    /// On free, every place after the first two created shows a lock state; nothing is deleted.
     func isLocked(_ place: Place) -> Bool {
-        !isPremium && place.id != firstCreatedPlaceID
+        !isPremium && !liveOnFreePlaceIDs.contains(place.id)
     }
 
     func file(for place: Place) -> PlaceFile? { files[place.cityId] }

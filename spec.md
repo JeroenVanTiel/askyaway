@@ -1,6 +1,6 @@
 ---
 spec: askyaway
-spec_version: 0.2.3
+spec_version: 0.2.4
 status: draft
 updated: 2026-12-11
 owner: product owner (solo founder)
@@ -142,7 +142,7 @@ data_sources:
     what: Hourly forecast (temperature, weather code, cloud cover, precipitation, snowfall, wind)
     source: Open-Meteo forecast API, commercial plan
     licence: CC BY 4.0 data; free API is non-commercial only
-    status: pricing to confirm before launch (OQ-03)
+    status: API Standard, €29/month for 1M calls (open-meteo.com/en/pricing, checked 2026-12-11)
   - id: DS-WX2
     what: Fallback forecast
     source: MET Norway Locationforecast 2.0
@@ -190,10 +190,10 @@ attribution:
 
 - id: REQ-PLC-003
   title: Place limits by tier
-  must: Free tier allows 1 place. Premium allows unlimited places.
+  must: Free tier allows 2 places. Premium allows unlimited places.
   acceptance:
-    - Adding a second place on free tier shows the paywall and does not create the place.
-    - Downgrading keeps all places stored but shows only the first-created place as live; others show a lock state.
+    - Adding a third place on free tier shows the paywall and does not create the place.
+    - Downgrading keeps all places stored but shows only the two first-created places as live; others show a lock state.
 
 - id: REQ-PLC-004
   title: Local storage only
@@ -411,24 +411,40 @@ dedupe: Same type for the same city within 7 days is one moment (except earthqua
 ```yaml
 pricing:
   currency: EUR
+  # Prices for band A, VAT included. Low on purpose: wide adoption over margin. Under OurSky and
+  # Sky for Two (~$40/year) and Widgetable (~$20/year); see docs/project/pricing.md for the reasoning.
   products:
     - id: askyaway.premium.monthly
-      price: 2.99
+      price: 1.49
       period: P1M
     - id: askyaway.premium.yearly
-      price: 19.99
+      price: 9.99
       period: P1Y
       display: shown first, as default
+      introductory_offer: 7-day free trial (new subscribers only); switched on once the paywall shows the trial terms (new copy, owner approval)
     - id: askyaway.premium.lifetime
-      price: 49.99
+      price: 24.99
       type: non-consumable
+      launch_price: 19.99 for the first 2 months after launch ("founders price", said as such)
+  regional_bands:
+    # Set by hand per storefront in App Store Connect and Play Console; the stores' automatic
+    # conversions only follow exchange rates. Never below the store's minimum price.
+    A: { share: 1.0,  examples: [EU, EEA, UK, CH, US, CA, AU, JP, Gulf states] }
+    B: { share: 0.6,  examples: [PL, TR, BR, MX, ZA, MY, TH] }
+    C: { share: 0.35, examples: [PH, IN, ID, VN, PK, BD, NG, EG, SR] }
+    note: Bands B and C apply once the app is sold outside the customer scope (OQ-09).
+  costs:
+    # Running costs at launch scale, per year: Apple Developer €99, domains ~€35, Open-Meteo
+    # Standard €348, Cloudflare Workers ~€60. About €550 a year; NFR-003 caps growth costs.
+    break_even: about 115 paying users at a 50/25/25 mix over bands A/B/C, after VAT and a 15 % store fee
+  store_programmes: Apple App Store Small Business Program and Google Play's 15 % rate (owner enrols)
   assumption: true
   billing: StoreKit 2 (iOS), Google Play Billing (Android). No own payment processing.
   receipt_validation: on device (StoreKit 2 Transaction verification; Play Billing purchase token checked locally). No server.
 
 tiers:
   free:
-    places: 1
+    places: 2
     widgets: [home_small, home_medium]
     their_day: true
     important_day_reminders: true
@@ -436,6 +452,7 @@ tiers:
     offset_change_notices: true    # REQ-DAY-007
     severe_moments: true
     normal_moments_per_month: 1
+    sky_cards: unlimited             # sending is how people find the app; never gated
   premium:
     places: unlimited
     widgets: [home_small, home_medium, lock_rect, lock_circular]
@@ -445,6 +462,8 @@ tiers:
     offset_change_notices: true
     severe_moments: true
     normal_moments_per_month: unlimited   # still subject to 72h per-place limit
+    sky_cards: unlimited
+    later: [time scrub, own photo on a sky card, alternate app icons]   # candidates, each needs its own requirement
 
 - id: REQ-PAY-001
   title: Paywall
@@ -914,8 +933,8 @@ open_questions:
     default: iOS
   - id: OQ-03
     q: Current Open-Meteo commercial pricing and call limits.
-    blocking: true
-    blocks: M5
+    blocking: false
+    resolved: API Standard, €29/month, 1M calls/month, commercial use (checked 2026-12-11)
   - id: OQ-04
     q: GDACS reuse terms for commercial apps.
     blocking: false
@@ -934,7 +953,11 @@ open_questions:
   - id: OQ-08
     q: One free place or two? Test in M3.
     blocking: false
-    default: 1
+    resolved: 2 (owner, 2026-12-11)
+  - id: OQ-09
+    q: Sell outside the EU, EEA, UK and CH (customer scope), so pricing bands B and C apply?
+    blocking: false
+    note: Owner wants low prices in lower-income markets. Needs privacy-law and store-availability checks per country.
 ```
 
 ## 14. Definition of done (v1)

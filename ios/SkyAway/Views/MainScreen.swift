@@ -59,7 +59,7 @@ struct MainScreen: View {
                     }
                     .buttonStyle(.plain)
                 }
-                // A second place on free opens the paywall and creates nothing (REQ-PLC-003).
+                // A third place on free opens the paywall and creates nothing (REQ-PLC-003).
                 AddSomeoneButton { if model.canAddPlace { showAddPlace = true } else { showPaywall = true } }
                 #if DEBUG || PERF_SEED
                 LaunchProbe(ready: model.places.first.map { model.file(for: $0) != nil } ?? false)

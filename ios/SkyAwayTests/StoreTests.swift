@@ -35,7 +35,7 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(store.products.map(\.id),
                        ["askyaway.premium.yearly", "askyaway.premium.monthly", "askyaway.premium.lifetime"])
         guard store.products.count == 3 else { return } // already failed above; don't crash on [1]
-        XCTAssertEqual(store.products.map(\.price), [Decimal(string: "19.99")!, Decimal(string: "2.99")!, Decimal(string: "49.99")!])
+        XCTAssertEqual(store.products.map(\.price), [Decimal(string: "9.99")!, Decimal(string: "1.49")!, Decimal(string: "24.99")!])
         XCTAssertEqual(store.products.map(\.type), [.autoRenewable, .autoRenewable, .nonConsumable])
         XCTAssertEqual(store.products[0].subscription?.subscriptionPeriod.unit, .year)
         XCTAssertEqual(store.products[1].subscription?.subscriptionPeriod.unit, .month)
@@ -187,7 +187,7 @@ final class StoreTests: XCTestCase {
     }
 }
 
-/// REQ-PLC-003: one place on free; a downgrade keeps every place but only the first-created is live.
+/// REQ-PLC-003: two places on free; a downgrade keeps every place but only the two first-created are live.
 @MainActor
 final class PlaceLimitTests: XCTestCase {
     private var container: ModelContainerHolder!
@@ -204,15 +204,18 @@ final class PlaceLimitTests: XCTestCase {
                          http: nil)
     }
 
-    func testSecondPlaceOnFreeShowsThePaywallAndCreatesNothing() throws {
+    func testThirdPlaceOnFreeShowsThePaywallAndCreatesNothing() throws {
         model.isPremium = false
         _ = try model.addPlace(name: "Mama", city: cebu)
+        XCTAssertTrue(model.canAddPlace, "two places are free")
+        _ = try model.addPlace(name: "Lena", city: krakow)
         XCTAssertFalse(model.canAddPlace)
-        XCTAssertThrowsError(try model.addPlace(name: "Lena", city: krakow)) {
+        XCTAssertThrowsError(try model.addPlace(name: "Opa", city: tromso)) {
             XCTAssertEqual($0 as? PlaceLimit, .premiumRequired)
         }
-        XCTAssertEqual(model.places.map(\.name), ["Mama"])
-        XCTAssertEqual(try model.store.places().count, 1)
+        XCTAssertEqual(model.places.map(\.name), ["Mama", "Lena"])
+        XCTAssertEqual(try model.store.places().count, 2)
+        XCTAssertTrue(model.places.allSatisfy { !model.isLocked($0) })
     }
 
     func testPremiumHasNoLimit() throws {
@@ -222,7 +225,7 @@ final class PlaceLimitTests: XCTestCase {
         XCTAssertTrue(model.places.allSatisfy { !model.isLocked($0) })
     }
 
-    func testDowngradeKeepsPlacesAndLocksAllButTheFirstCreated() throws {
+    func testDowngradeKeepsPlacesAndLocksAllButTheTwoFirstCreated() throws {
         model.isPremium = true
         _ = try model.addPlace(name: "Mama", city: cebu)
         _ = try model.addPlace(name: "Lena", city: krakow)
@@ -231,7 +234,8 @@ final class PlaceLimitTests: XCTestCase {
         model.isPremium = false
         XCTAssertEqual(model.places.count, 3, "nothing is deleted")
         let live = model.places.filter { !model.isLocked($0) }
-        XCTAssertEqual(live.map(\.name), ["Mama"])
+        XCTAssertEqual(Set(live.map(\.name)), ["Mama", "Lena"])
+        XCTAssertTrue(model.isLocked(try XCTUnwrap(model.places.first { $0.name == "Opa" })))
         model.isPremium = true
         XCTAssertTrue(model.places.allSatisfy { !model.isLocked($0) })
     }
@@ -330,7 +334,7 @@ final class FamilySharingTests: XCTestCase {
         XCTAssertFalse(store.isPremium)
         XCTAssertFalse(model.isPremium)
         XCTAssertEqual(model.places.count, 3, "nothing is deleted")
-        XCTAssertEqual(model.places.filter { !model.isLocked($0) }.map(\.name), ["Mama"])
+        XCTAssertEqual(Set(model.places.filter { !model.isLocked($0) }.map(\.name)), ["Mama", "Lena"])
         await model.settle()
     }
 }

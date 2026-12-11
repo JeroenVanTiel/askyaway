@@ -103,17 +103,20 @@ final class ManagePlacesTests: XCTestCase {
         let mama = try await add("Mama", "cebu")
         let lena = try await add("Lena", "krakow")
         let ole = try await add("Ole", "tromso-polar-night")
+        let tom = try await add("Tom", "cebu")
         model.isPremium = false
         XCTAssertFalse(model.isLocked(mama))
-        XCTAssertTrue(model.isLocked(lena))
+        XCTAssertFalse(model.isLocked(lena))
         XCTAssertTrue(model.isLocked(ole))
+        XCTAssertTrue(model.isLocked(tom))
 
         model.requestDeletion(of: mama)
         try model.confirmDeletion()
 
-        XCTAssertFalse(model.isLocked(lena), "Lena is now the oldest place")
-        XCTAssertTrue(model.isLocked(ole))
-        XCTAssertEqual(try model.store.places().count, 2, "locked places are kept")
+        XCTAssertFalse(model.isLocked(lena))
+        XCTAssertFalse(model.isLocked(ole), "Ole is now one of the two oldest places")
+        XCTAssertTrue(model.isLocked(tom))
+        XCTAssertEqual(try model.store.places().count, 3, "locked places are kept")
     }
 
     func testDeletingTheOnlyPlaceReturnsToOnboarding() async throws {
