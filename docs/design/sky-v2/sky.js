@@ -205,8 +205,9 @@ function sky(light, w, seed, land = "hills") {
           + `<path d="${path}" fill="${T.glow}" filter="url(#bg${seed})" opacity="0.8"/>`
           + `<path d="${path}" fill="${T.bolt}" stroke="${T.bolt}" stroke-width="2" stroke-linejoin="round"/></g>`;
       }
-      shape += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${(h / 2).toFixed(1)}" fill="${c}"${stacked ? ` fill-opacity="${C.baseOpacity}"` : ""}/>`;
+      // The top pill sits behind the base pill.
       if (stacked) shape += `<rect x="${(x + bw * tOff).toFixed(1)}" y="${(y - rise).toFixed(1)}" width="${(bw * tW).toFixed(1)}" height="${th.toFixed(1)}" rx="${(th / 2).toFixed(1)}" fill="${c}"/>`;
+      shape += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${(h / 2).toFixed(1)}" fill="${c}"${stacked ? ` fill-opacity="${C.baseOpacity}"` : ""}/>`;
       if (d === 1) near = { x, y, bw, h };
       // Glide: left until fully out, jump to just past the right edge, glide back to the laid-out spot.
       const m = 10, left = x + bw + m, D = W + bw + 2 * m, t1 = (left / D).toFixed(4);
