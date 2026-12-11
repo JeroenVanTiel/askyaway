@@ -118,9 +118,9 @@ Input `wind_gust_kmh` comes from `place_file.now` (hourly has no gusts in v1); m
   `wind`, never `storm`, so only its rain slants.
 
 `wind` and `storm` never appear together; they come last in the overlay order. The storm threshold
-equals the storm moment (spec §6.3.1). The 50 km/h wind threshold is a proposal awaiting owner
-confirmation. Removing `clouds_light`, hiding the stars and leaving colours unchanged are readings
-of spec §8.3 made during implementation, also awaiting owner confirmation.
+equals the storm moment (spec §6.3.1). The wind threshold of 50 km/h is an owner decision
+(2026-12-11). Removing `clouds_light`, hiding the stars and leaving colours unchanged are readings
+of spec §8.3 made during implementation, awaiting owner confirmation.
 
 ## Implementation notes (no decision changed)
 
