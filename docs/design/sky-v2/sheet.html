@@ -79,7 +79,7 @@ function sky(light, w, seed, land = "hills") {
 
   // Stars
   if (night && !w.hideBodies && (w.pills || 0) <= 2 && !w.fog) for (let i = 0; i < 24; i++)
-    out.push(`<circle cx="${(r() * W).toFixed(1)}" cy="${(r() * H * 0.7).toFixed(1)}" r="${(0.5 + r() * 0.9).toFixed(2)}" fill="#fff" opacity="${(0.35 + r() * 0.5).toFixed(2)}"/>`);
+    out.push(`<circle cx="${(r() * W).toFixed(1)}" cy="${(r() * H * 0.7).toFixed(1)}" r="${(0.5 + r() * 0.9).toFixed(2)}" fill="#fff" opacity="0.6"><animate attributeName="opacity" values="${(0.25 + r() * 0.2).toFixed(2)};${(0.75 + r() * 0.25).toFixed(2)};${(0.25 + r() * 0.2).toFixed(2)}" dur="${(2.5 + r() * 3.5).toFixed(1)}s" begin="-${(r() * 6).toFixed(1)}s" repeatCount="indefinite"/></circle>`);
   // Sun / moon
   const bx = W * (light === "day" ? 0.56 : light === "golden" ? 0.72 : light === "twilight" ? 0.3 : 0.62);
   const by = H * (light === "day" ? 0.36 : light === "golden" ? 0.62 : light === "twilight" ? 0.74 : 0.34);
@@ -93,32 +93,10 @@ function sky(light, w, seed, land = "hills") {
     }
   }
 
-  // Cloud pills: plain rounded bars, far ones smaller, lower and fainter. They drift slowly back and forth
-  // (wind: faster and further). Never in the time (top left) or temperature (top right) zone: y >= 0.36 H.
-  if (w.pills) {
-    let c = mix(L.white, night ? "#20263D" : "#6E7684", TONE[w.tone]);
-    if (w.desat) c = desat(c, w.desat * 0.5);
-    const n = w.pills, slots = [0.06, 0.56, 0.32].slice(0, n).sort(() => r() - 0.5), k = w.size || 1;
-    for (let i = 0; i < n; i++) {
-      const d = n === 1 ? 1 : i / (n - 1);                 // 0 = far, 1 = near
-      const h = H * (w.wind ? 0.06 + d * 0.03 : 0.085 + d * 0.05) * Math.sqrt(k);
-      let bw = W * (0.2 + d * 0.14 + r() * 0.06) * k;
-      if (w.wide) bw = W * (0.48 + r() * 0.14) * k;
-      if (w.wind) bw *= 1.4;
-      const y = H * (0.62 - d * 0.24) + (r() - 0.5) * H * 0.03;
-      const x = w.wide ? W * (i % 2 ? 0.38 : -0.08) + (r() - 0.5) * W * 0.1 : W * slots[i] + (r() - 0.5) * W * 0.06;
-      const drift = (w.wind ? 26 : 8 + r() * 6) * (0.5 + d * 0.5), dur = (w.wind ? 5 : 24) + r() * (w.wind ? 2 : 10);
-      out.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${(h / 2).toFixed(1)}" fill="${c}" opacity="${(0.62 + d * 0.38).toFixed(2)}">`
-        + `<animateTransform attributeName="transform" type="translate" values="0 0;${drift.toFixed(1)} 0;0 0" dur="${dur.toFixed(1)}s" repeatCount="indefinite"/></rect>`);
-    }
-  }
-
-  // Thunder: the whole sky brightens briefly every few seconds; no drawn bolt.
-  if (w.flash) out.push(`<rect width="${W}" height="${H}" fill="#E6E2FF" opacity="0"><animate attributeName="opacity" values="0;0;0.55;0.12;0.4;0;0" keyTimes="0;0.4;0.42;0.45;0.47;0.55;1" dur="6s" repeatCount="indefinite"/></rect>`);
-
-  // Precipitation: falls continuously; speed and density come from the weather; wind slants it.
+  // Precipitation: falls from the top, behind the clouds and the text (softened near the top); speed and
+  // density come from the weather; wind slants it.
   const slant = w.wind ? 0.55 : 0.12;
-  out.push(`<defs><clipPath id="p${seed}"><rect y="${(H * 0.4).toFixed(1)}" width="${W}" height="${H}"/></clipPath></defs><g clip-path="url(#p${seed})">`);
+  out.push(`<defs><linearGradient id="pf${seed}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.35"/><stop offset="0.38" stop-color="#fff" stop-opacity="1"/></linearGradient><mask id="p${seed}"><rect width="${W}" height="${H}" fill="url(#pf${seed})"/></mask></defs><g mask="url(#p${seed})">`);
   if (w.rain) {
     const [count, len, secs] = w.rain;
     for (let i = 0; i < count; i++) {
@@ -138,10 +116,34 @@ function sky(light, w, seed, land = "hills") {
   if (w.hail) for (let i = 0; i < 22; i++) {
     const x = r() * W, rr = 1.8 + r() * 1.2, secs = 0.7 + r() * 0.3;
     out.push(`<circle cx="${x.toFixed(1)}" cy="0" r="${rr.toFixed(2)}" fill="#F4F7FF">`
-      + `<animate attributeName="cy" values="${(H * 0.4).toFixed(1)};${(H * 0.86).toFixed(1)};${(H * 0.8).toFixed(1)};${(H * 0.86).toFixed(1)}" keyTimes="0;0.7;0.85;1" dur="${secs.toFixed(2)}s" begin="-${(r() * secs).toFixed(2)}s" repeatCount="indefinite"/></circle>`);
+      + `<animate attributeName="cy" values="0;${(H * 0.86).toFixed(1)};${(H * 0.8).toFixed(1)};${(H * 0.86).toFixed(1)}" keyTimes="0;0.7;0.85;1" dur="${secs.toFixed(2)}s" begin="-${(r() * secs).toFixed(2)}s" repeatCount="indefinite"/></circle>`);
   }
 
   out.push(`</g>`);
+
+  // Cloud pills: plain rounded bars, far ones smaller, lower and fainter. They drift slowly back and forth
+  // (wind: faster and further). Never in the time or temperature zone, and well above the hills: 0.34–0.5 H.
+  if (w.pills) {
+    let c = mix(L.white, night ? "#20263D" : "#6E7684", TONE[w.tone]);
+    if (w.desat) c = desat(c, w.desat * 0.5);
+    const n = w.pills, slots = [0.06, 0.56, 0.32].slice(0, n).sort(() => r() - 0.5), k = w.size || 1;
+    for (let i = 0; i < n; i++) {
+      const d = n === 1 ? 1 : i / (n - 1);                 // 0 = far, 1 = near
+      const h = H * (w.wind ? 0.06 + d * 0.03 : 0.085 + d * 0.05) * Math.sqrt(k);
+      let bw = W * (0.2 + d * 0.14 + r() * 0.06) * k;
+      if (w.wide) bw = W * (0.48 + r() * 0.14) * k;
+      if (w.wind) bw *= 1.4;
+      const y = H * (0.5 - d * 0.16) + (r() - 0.5) * H * 0.03;
+      const x = w.wide ? W * (i % 2 ? 0.38 : -0.08) + (r() - 0.5) * W * 0.1 : W * slots[i] + (r() - 0.5) * W * 0.06;
+      const drift = (w.wind ? 26 : 8 + r() * 6) * (0.5 + d * 0.5), dur = (w.wind ? 5 : 24) + r() * (w.wind ? 2 : 10);
+      out.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${(h / 2).toFixed(1)}" fill="${c}" opacity="${(0.62 + d * 0.38).toFixed(2)}">`
+        + `<animateTransform attributeName="transform" type="translate" values="0 0;${drift.toFixed(1)} 0;0 0" dur="${dur.toFixed(1)}s" repeatCount="indefinite"/></rect>`);
+    }
+  }
+
+  // Thunder: the whole sky brightens briefly every few seconds; no drawn bolt.
+  if (w.flash) out.push(`<rect width="${W}" height="${H}" fill="#E6E2FF" opacity="0"><animate attributeName="opacity" values="0;0;0.55;0.12;0.4;0;0" keyTimes="0;0.4;0.42;0.45;0.47;0.55;1" dur="6s" repeatCount="indefinite"/></rect>`);
+
 
   // Fog and mist (Daan): long soft bands. One crosses the lower sky (over the sun), one lies in front of the land.
   const fogC = night ? "#59607E" : mix("#F4F2F2", L.white, 0.4);
