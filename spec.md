@@ -762,7 +762,7 @@ modifiers:
     note: >-
       The same threshold as the storm moment (§6.3.1), so the sky and the notification always
       agree. With wmo_code 95–99 the thunderstorm sky wins and only its rain slants. The wind threshold of
-      50 km/h is a proposal (2026-12-11), to be confirmed by the owner.
+      50 km/h is an owner decision (2026-12-11).
   - when: sun_altitude_deg < -6 and cloud_cover < 40
     do: add stars
   - when: sun_altitude_deg > 0 and cloud_cover < 70
