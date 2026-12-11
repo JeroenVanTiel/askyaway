@@ -306,12 +306,18 @@ function ground(land, g, far, light, r) {
       const base = H * 0.88;
       let s = `<rect y="${f(base)}" width="${W}" height="${f(H - base)}" fill="${g}"/>`;
       const blocks = [[0.04, 0.2, 0.06], [0.42, 0.06, 0.2, "dome"], [0.53, 0.2, 0.08], [0.8, 0.03, 0.3], [0.86, 0.13, 0.11]];
+      const lit = [];   // blocks wide enough for a lit window
       for (const [x, bw, bh, kind] of blocks) {
         const X = W * (x + (r() - 0.5) * 0.02), Bw = W * bw, Bh = H * bh;
+        if (Bw >= 12) lit.push([X, Bw, Bh]);
         s += `<rect x="${f(X)}" y="${f(base - Bh)}" width="${f(Bw)}" height="${f(Bh + 1)}" fill="${g}"/>`;
         if (kind === "dome") s += `<path d="M ${f(X - 2)} ${f(base - Bh)} a ${f(Bw / 2 + 2)} ${f(Bw / 2 + 2)} 0 0 1 ${f(Bw + 4)} 0 Z" fill="${g}"/>`;
       }
-      if (night || light === "twilight") for (let k = 0; k < 6; k++) s += `<rect x="${f(W * (0.55 + r() * 0.4))}" y="${f(base - H * (0.02 + r() * 0.05))}" width="2" height="2" fill="#FFD98A" opacity="0.8"/>`;
+      // Lit windows, each inside a building: 3 px clear of its edges and of the street line.
+      if (night || light === "twilight") for (let k = 0; k < 6; k++) {
+        const [X, Bw, Bh] = lit[Math.floor(r() * lit.length)];
+        s += `<rect x="${f(X + 3 + r() * (Bw - 8))}" y="${f(base - 5 - r() * Math.max(0, Bh - 8))}" width="2" height="2" fill="#FFD98A" opacity="0.8"/>`;
+      }
       return s;
     }
     default:

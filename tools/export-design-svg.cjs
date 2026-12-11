@@ -54,6 +54,21 @@ const FRAMES = [
         if (el.tagName === "rect") el.remove();
         else { el.setAttribute("opacity", "1"); label(el, "lightning"); }
       });
+      // Rain, snow and hail start above the card and are moved in by their animation: freeze each one where it
+      // is at the still moment the sheet shows (2.6 s).
+      const at = (a, t) => {
+        const vals = a.getAttribute("values").split(";").map((v) => v.trim().split(/[ ,]+/).map(Number));
+        const keys = a.getAttribute("keyTimes")?.split(";").map(Number) ?? vals.map((_, k) => k / (vals.length - 1));
+        const dur = parseFloat(a.getAttribute("dur")), begin = parseFloat(a.getAttribute("begin") || "0");
+        const u = ((((t - begin) % dur) + dur) % dur) / dur;
+        let k = keys.findIndex((x, j) => j > 0 && u <= x); if (k < 1) k = keys.length - 1;
+        const s = (u - keys[k - 1]) / (keys[k] - keys[k - 1] || 1);
+        return vals[k].map((v, j) => +(vals[k - 1][j] + (v - vals[k - 1][j]) * s).toFixed(1));
+      };
+      doc.querySelectorAll("line > animateTransform, circle > animateTransform").forEach((a) => {
+        a.parentElement.setAttribute("transform", `translate(${at(a, 2.6).join(" ")})`);
+      });
+      doc.querySelectorAll("circle > animate[attributeName='cy']").forEach((a) => a.parentElement.setAttribute("cy", at(a, 2.6)[0]));
       doc.querySelectorAll("animate, animateTransform").forEach((a) => a.remove());
       label(doc.querySelector("rect[fill^='url(#g']"), "sky");
       label(doc.querySelector("g[mask]"), "rain or snow");
