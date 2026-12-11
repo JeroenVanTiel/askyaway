@@ -49,7 +49,7 @@ enum DebugLaunch {
         guard seedFixtures else { return }
         // Lands as data/city-index.v1.json.gz has them for these cities.
         let seeds: [(name: String, file: String, land: SkyLand)] = [
-            ("Mama", "cebu", .city), ("Lena", "krakow", .city), ("Opa", "tromso-polar-night", .hills),
+            ("Mama", "cebu", .city), ("Lena", "krakow", .city), ("Opa", "tromso-polar-night", .coast),
         ]
         for seed in seeds {
             guard var file = FixtureFiles.placeFile(seed.file) else { continue }

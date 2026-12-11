@@ -123,6 +123,12 @@ describe("land (sky art v3 grounds)", () => {
     expect(landOf(1000, 1499, 499)).toBe("hills");
     expect(landOf(1000, null, 0)).toBe("hills");
   });
+  it("coast comes before mountains, dunes after them", () => {
+    expect(landOf(500_000, 0, 0, true, true)).toBe("city");
+    expect(landOf(1000, 2000, 0, true)).toBe("coast");
+    expect(landOf(1000, 2000, 0, false, true)).toBe("mountains");
+    expect(landOf(1000, 300, 0, false, true)).toBe("dunes");
+  });
   it("relief is the highest neighbour within 20 km minus the place itself; sea and missing terrain count as none", () => {
     const at = (lat: number, lon: number, dem: number | null) => ({ lat, lon, dem });
     // 0.15 degrees of latitude is about 17 km, 0.2 about 22 km.
@@ -134,5 +140,9 @@ describe("land (sky art v3 grounds)", () => {
     for (const row of built.cities) expect(LANDS[row[9]]).toBeDefined();
     const vancouver = built.cities.find((r) => r[0] === 6173331)!;
     expect(LANDS[vancouver[9]]).toBe("city");
+  });
+  it("takes coast and desert from the geography", () => {
+    const built = buildIndex(cities, admin1, { now: NOW, geography: { coast: () => true, desert: () => false } });
+    expect(built.cities.filter((r) => r[8] < 500_000).every((r) => LANDS[r[9]] === "coast")).toBe(true);
   });
 });

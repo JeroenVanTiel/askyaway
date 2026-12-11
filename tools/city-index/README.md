@@ -39,13 +39,21 @@ cached file against it (`--refresh` re-downloads and re-records). The build also
 ## Land (column 9)
 
 The landscape drawn under the sky (sky art v3): 0 hills, 1 mountains, 2 coast, 3 dunes, 4 city.
-First match wins (readings made 2026-12-11, awaiting owner confirmation):
+First match wins (readings made 2026-12-11 and 2026-12-12, awaiting owner confirmation):
 
 1. City: population of 500,000 or more.
-2. Mountains: GeoNames `dem` of 1,500 m or more, or at least 500 m of relief, which is the highest
+2. Coast: within 5 km of the Natural Earth 1:10m coastline.
+3. Mountains: GeoNames `dem` of 1,500 m or more, or at least 500 m of relief, which is the highest
    `dem` of any cities1000 place within 20 km minus the place's own. GeoNames has no terrain grid,
    so neighbouring towns stand in for the slopes. A `dem` of -9999 (sea) counts as missing.
-3. Otherwise hills. Coast and dunes need data GeoNames does not have and are not assigned yet.
+4. Dunes: inside a Natural Earth 1:10m geography region of class "Desert", except PUNJAB (a farmed
+   plain) and CAATINGAS (dry forest).
+5. Otherwise hills.
+
+Coast and deserts come from Natural Earth (public domain, no attribution required):
+`ne_10m_coastline.zip` and `ne_10m_geography_regions_polys.zip` from
+https://naciscdn.org/naturalearth/10m/physical/, cached in `.cache/naturalearth/` with their SHA-256
+like the GeoNames files (`natural-earth.ts` reads the zipped shapefiles).
 
 ## Junk filter
 

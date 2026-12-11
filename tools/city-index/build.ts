@@ -7,6 +7,7 @@ import { gzipSync, inflateRawSync } from "node:zlib";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import { fold } from "../../packages/city-search/src/fold.ts";
+import { NE_COASTLINE, NE_REGIONS, NE_URL, coastDistance, insideAny, readDbf, readShapes, unzipEntry } from "./natural-earth.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "..", "..");
@@ -24,12 +25,40 @@ export const CITY_POPULATION = 500_000;
 export const MOUNTAIN_DEM_M = 1500;
 export const MOUNTAIN_RELIEF_M = 500;
 export const RELIEF_KM = 20;
+/** Coast: within this distance (km) of the Natural Earth 1:10m coastline. */
+export const COAST_KM = 5;
+/**
+ * Natural Earth "Desert" regions that are not sand or bare desert on the ground (a farmed plain and a
+ * dry forest), left out of the dunes landscape.
+ */
+export const NOT_DESERT = ["PUNJAB", "CAATINGAS"];
 
-/** Landscape for one city: a city skyline first, then mountains, else the default hills. */
-export function landOf(population: number, dem: number | null, relief: number): Land {
+/** Where a place lies: on the coast, in a desert. */
+export interface Geography {
+  coast: (lat: number, lon: number) => boolean;
+  desert: (lat: number, lon: number) => boolean;
+}
+
+/**
+ * Landscape for one city, first match wins: a city skyline, the coast, mountains, desert dunes, else
+ * the default hills.
+ */
+export function landOf(population: number, dem: number | null, relief: number, coast = false, desert = false): Land {
   if (population >= CITY_POPULATION) return "city";
+  if (coast) return "coast";
   if ((dem !== null && dem >= MOUNTAIN_DEM_M) || relief >= MOUNTAIN_RELIEF_M) return "mountains";
+  if (desert) return "dunes";
   return "hills";
+}
+
+/** Coast and desert tests from the two Natural Earth archives (zipped shapefiles). */
+export function geographyFrom(coastlineZip: Buffer, regionsZip: Buffer): Geography {
+  const near = coastDistance(readShapes(unzipEntry(coastlineZip, ".shp")).flat(), COAST_KM);
+  const records = readDbf(unzipEntry(regionsZip, ".dbf"));
+  const shapes = readShapes(unzipEntry(regionsZip, ".shp"));
+  const deserts = shapes.filter((_, i) => records[i]?.FEATURECLA === "Desert" && !NOT_DESERT.includes(records[i]?.NAME ?? ""));
+  const inside = insideAny(deserts);
+  return { coast: (lat, lon) => near(lat, lon) < Infinity, desert: inside };
 }
 
 interface Spot {
@@ -138,6 +167,8 @@ export interface BuildOptions {
   alternates?: boolean;
   /** drop cities with a smaller population (default 0 keeps all of cities1000) */
   minPopulation?: number;
+  /** coast and desert tests; without them no city is coast or dunes */
+  geography?: Geography;
 }
 
 export function buildIndex(citiesText: string, admin1Text: string, options: BuildOptions = {}): CityIndex {
@@ -192,7 +223,8 @@ export function buildIndex(citiesText: string, admin1Text: string, options: Buil
       Math.round(Number(lon) * 1e4) / 1e4,
       intern(tz, tzIndex, tzName),
       population,
-      LANDS.indexOf(landOf(population, (spots[n] as Spot).dem, relief[n] as number)),
+      LANDS.indexOf(landOf(population, (spots[n] as Spot).dem, relief[n] as number,
+        options.geography?.coast(Number(lat), Number(lon)), options.geography?.desert(Number(lat), Number(lon)))),
     ]);
   }
   cities.sort((a, b) => b[8] - a[8] || a[0] - b[0]);
@@ -237,7 +269,7 @@ export function unzipFirst(zip: Buffer): Buffer {
 const sha256 = (buf: Buffer) => createHash("sha256").update(buf).digest("hex");
 
 /** Download into the cache once; later runs reuse the file and verify it against the recorded SHA-256. */
-async function cachedDownload(cacheDir: string, file: string, refresh: boolean): Promise<Buffer> {
+async function cachedDownload(cacheDir: string, file: string, refresh: boolean, baseUrl = BASE_URL): Promise<Buffer> {
   mkdirSync(cacheDir, { recursive: true });
   const sumsPath = join(cacheDir, "checksums.json");
   const sums: Record<string, string> = existsSync(sumsPath) ? JSON.parse(readFileSync(sumsPath, "utf8")) : {};
@@ -251,8 +283,8 @@ async function cachedDownload(cacheDir: string, file: string, refresh: boolean):
     }
     return buf;
   }
-  console.log(`downloading ${BASE_URL}${file}`);
-  const res = await fetch(BASE_URL + file);
+  console.log(`downloading ${baseUrl}${file}`);
+  const res = await fetch(baseUrl + file);
   if (!res.ok) throw new Error(`download ${file} failed: HTTP ${res.status}`);
   const buf = Buffer.from(await res.arrayBuffer());
   writeFileSync(path, buf);
@@ -273,11 +305,15 @@ async function main(): Promise<void> {
   const sums = JSON.parse(readFileSync(join(cacheDir, "checksums.json"), "utf8"));
   console.log(`sha256 cities1000.zip ${sums["cities1000.zip"]}`);
   console.log(`sha256 admin1CodesASCII.txt ${sums["admin1CodesASCII.txt"]}`);
+  const neDir = join(cacheDir, "naturalearth");
+  const geography = geographyFrom(await cachedDownload(neDir, NE_COASTLINE, flag("--refresh"), NE_URL),
+    await cachedDownload(neDir, NE_REGIONS, flag("--refresh"), NE_URL));
 
   const minIdx = args.indexOf("--min-population");
   const index = buildIndex(unzipFirst(zip).toString("utf8"), admin1.toString("utf8"), {
     alternates: !flag("--no-alternates"),
     minPopulation: minIdx >= 0 ? Number(args[minIdx + 1]) : 0,
+    geography,
   });
   const validate = loadIndexValidator();
   if (!validate(index)) {
@@ -291,6 +327,7 @@ async function main(): Promise<void> {
   writeFileSync(out, json);
   writeFileSync(out + ".gz", gz);
   console.log(`rows: ${index.cities.length}`);
+  console.log(`lands: ${LANDS.map((l, i) => `${l} ${index.cities.filter((c) => c[9] === i).length}`).join(", ")}`);
   console.log(`raw: ${statSync(out).size} bytes`);
   console.log(`gz: ${gz.length} bytes (${(gz.length / 1048576).toFixed(2)} MiB) -> ${out}.gz`);
 }
