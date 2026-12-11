@@ -9,6 +9,8 @@ const { chromium } = require("playwright");
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("file:///" + path.join(root, "docs/design/sky-v2/sheet.html").replace(/\\/g, "/"));
+  // Freeze the SVG animations at a moment where rain is mid-fall and a thunder flash is visible.
+  await page.evaluate(() => document.querySelectorAll("svg").forEach((s) => { s.pauseAnimations(); s.setCurrentTime(2.6); }));
   await page.screenshot({ path: path.join(root, "docs/design/sky-v2/sheet.png"), fullPage: true });
   const tables = await page.$$("table");
   await tables[0].screenshot({ path: path.join(root, "docs/design/sky-v2/weather.png") });
