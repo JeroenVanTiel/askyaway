@@ -10,10 +10,16 @@ public struct SkyCanvas: View {
     let tree: SkyPaintTree
     public var time: TimeInterval?
 
-    public init(sky: SkyExpected, shape: SkyShape = .tall, ground: SkyGround = .default, scrim: Bool = false,
+    public init(sky: SkyExpected, shape: SkyShape = .tall, ground: SkyGround = .default, scrim: SkyScrim = .none,
                 time: TimeInterval? = nil) {
         tree = SkyPaintTree(sky: sky, shape: shape, ground: ground, scrim: scrim)
         self.time = time
+    }
+
+    /// `scrim: true` is the full card shade (text from top to bottom).
+    public init(sky: SkyExpected, shape: SkyShape = .tall, ground: SkyGround = .default, scrim: Bool,
+                time: TimeInterval? = nil) {
+        self.init(sky: sky, shape: shape, ground: ground, scrim: scrim ? .card : .none, time: time)
     }
 
     init(tree: SkyPaintTree, time: TimeInterval?) {
@@ -36,15 +42,20 @@ public struct AnimatedSky: View {
     public var sky: SkyExpected
     public var shape: SkyShape
     public var ground: SkyGround
-    public var scrim: Bool
+    public var scrim: SkyScrim
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var start = Date()
 
-    public init(sky: SkyExpected, shape: SkyShape = .tall, ground: SkyGround = .default, scrim: Bool = false) {
+    public init(sky: SkyExpected, shape: SkyShape = .tall, ground: SkyGround = .default, scrim: SkyScrim = .none) {
         self.sky = sky
         self.shape = shape
         self.ground = ground
         self.scrim = scrim
+    }
+
+    /// `scrim: true` is the full card shade (text from top to bottom).
+    public init(sky: SkyExpected, shape: SkyShape = .tall, ground: SkyGround = .default, scrim: Bool) {
+        self.init(sky: sky, shape: shape, ground: ground, scrim: scrim ? .card : .none)
     }
 
     public var body: some View {
@@ -71,7 +82,7 @@ struct SkyPaintTree {
     let height: Double
     let root: Node
 
-    init(sky: SkyExpected, shape: SkyShape, ground: SkyGround, scrim: Bool) {
+    init(sky: SkyExpected, shape: SkyShape, ground: SkyGround, scrim: SkyScrim) {
         let scene = SkyScene.build(SkyView(sky), art: .shared, shape: shape, land: ground.land, seed: ground.seed, scrim: scrim)
         let drawing = SkyDrawing(scene)
         width = drawing.width

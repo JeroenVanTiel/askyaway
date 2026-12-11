@@ -52,6 +52,11 @@ export function buildScenes(): string {
   add("freezing_hills", { ...night, weather: "freezing" }, 0, "hills", 7);
   add("thunder_city_night", { ...night, weather: "thunder" }, 1, "city", 1850147);
   add("storm_mountains", { ...night, weather: "storm" }, 0, "mountains", 3);
+  // The top-only text shade (main panel, widgets).
+  const golden = view(fixtures.find((f) => f.name === "dubai_golden_hour")!.expected);
+  scenes.push({ name: "golden_city_top_scrim", view: golden,
+    options: { shape: "wide", land: "city", seed: 292223, scrim: "top" },
+    svg: renderSkySvg(golden, { shape: "wide", land: "city", seed: 292223, scrim: "top" }) });
   return JSON.stringify({ v: 1, source: "tools/gen-sky-scenes.ts", scenes }, null, 1) + "\n";
 }
 

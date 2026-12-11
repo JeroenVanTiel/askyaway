@@ -22,7 +22,22 @@ final class SkySceneTests: XCTestCase {
             var moon_altitude_deg: Double
             var moon_phase: Double
         }
-        struct Options: Decodable { var shape: String; var land: String; var seed: Int; var scrim: Bool }
+        struct Options: Decodable {
+            var shape: String
+            var land: String
+            var seed: Int
+            /// true, false or "top" (web `scrim`).
+            var scrim: SkyScrim
+            enum CodingKeys: String, CodingKey { case shape, land, seed, scrim }
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                shape = try c.decode(String.self, forKey: .shape)
+                land = try c.decode(String.self, forKey: .land)
+                seed = try c.decode(Int.self, forKey: .seed)
+                if let flag = try? c.decode(Bool.self, forKey: .scrim) { scrim = flag ? .card : .none }
+                else { scrim = try c.decode(String.self, forKey: .scrim) == "top" ? .top : .none }
+            }
+        }
         var name: String
         var view: View
         var options: Options
@@ -46,7 +61,8 @@ final class SkySceneTests: XCTestCase {
 
     func testScenesMatchTheWebRenderer() throws {
         let scenes = try Self.scenes()
-        XCTAssertGreaterThanOrEqual(scenes.count, 39)
+        XCTAssertGreaterThanOrEqual(scenes.count, 40)
+        XCTAssertTrue(scenes.contains { $0.options.scrim == .top })
         for s in scenes {
             let web = try XCTUnwrap(MiniSVG.parse(s.svg), s.name)
             var problems: [String] = []

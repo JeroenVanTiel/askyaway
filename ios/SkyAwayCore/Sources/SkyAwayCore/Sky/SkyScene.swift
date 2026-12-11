@@ -86,6 +86,18 @@ public enum SkyShape: Sendable {
 
 /// Text scrim for wide cards: [y fraction, black alpha] (web TEXT_SCRIM), keeps white text at AA.
 public let skyTextScrim: [(Double, Double)] = [(0, 0.24), (0.3, 0.24), (0.62, 0.2), (0.8, 0.55), (1, 0.6)]
+/// Text scrim for cards with text only along the top (web TEXT_SCRIM_TOP).
+public let skyTextScrimTop: [(Double, Double)] = [(0, 0.24), (0.3, 0.24), (0.45, 0.22), (0.65, 0)]
+
+/// Where the sky is darkened for white text (web `scrim` option).
+public enum SkyScrim: Sendable, Equatable {
+    /// No shade.
+    case none
+    /// Text only in the top 45% (main panel, onboarding preview): the horizon keeps its colour.
+    case top
+    /// Text from top to bottom (share card, Their day header, widgets).
+    case card
+}
 
 /// Mulberry32, the same deterministic generator as the web renderer (`rng`).
 public struct SkyRandom: Sendable {
@@ -143,7 +155,7 @@ public enum SkyScene {
 
     /// The scene for one sky; the root is the `svg` element.
     public static func build(_ sky: SkyView, art: SkyArt, shape: SkyShape = .tall, land: SkyLand = .hills,
-                             seed: Int = 1, scrim: Bool = false, id: String = "sky", label: String? = nil) -> SkyElement {
+                             seed: Int = 1, scrim: SkyScrim = .none, id: String = "sky", label: String? = nil) -> SkyElement {
         var b = Builder(sky: sky, art: art, H: shape.height, land: land, seed: seed)
         return b.render(scrim: scrim, id: id, label: label)
     }
@@ -375,7 +387,7 @@ private struct Builder {
         return "M\(f(cx)) \(f(cy - r))A\(f(r)) \(f(r)) 0 0 \(outer) \(f(cx)) \(f(cy + r))A\(f(rx)) \(f(r)) 0 0 \(inner) \(f(cx)) \(f(cy - r))Z"
     }
 
-    mutating func render(scrim: Bool, id: String, label: String?) -> SkyElement {
+    mutating func render(scrim: SkyScrim, id: String, label: String?) -> SkyElement {
         let H = g.H, D = g.D
         let A = art.lanes, B = art.bodies, F = art.fog
         let overlays = sky.overlays
@@ -566,8 +578,8 @@ private struct Builder {
         if !detail.isEmpty { out.append(E("g", [("data-layer", "ground-detail")], detail)) }
         if let boltOut { out.append(boltOut) }
 
-        if scrim {
-            let stops = skyTextScrim.map { y, a in E("stop", [("offset", js(y)), ("stop-color", "#000000"), ("stop-opacity", js(a))]) }
+        if scrim != .none {
+            let stops = (scrim == .top ? skyTextScrimTop : skyTextScrim).map { y, a in E("stop", [("offset", js(y)), ("stop-color", "#000000"), ("stop-opacity", js(a))]) }
             out.append(E("defs", [], [E("linearGradient", [("id", "\(id)-scrim"), ("x1", "0"), ("y1", "0"), ("x2", "0"), ("y2", "1")], stops)]))
             out.append(E("g", [("data-layer", "scrim")], [E("rect", [("width", js(W)), ("height", f(H)), ("fill", "url(#\(id)-scrim)")])]))
         }

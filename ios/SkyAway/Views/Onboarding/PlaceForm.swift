@@ -199,7 +199,7 @@ struct PlacePreview: View {
             .padding(.top, 16)
             .padding(.bottom, 24)
         }
-        .background { AnimatedSky(sky: sky, shape: .wide, ground: city.skyGround, scrim: true) }
+        .background { AnimatedSky(sky: sky, shape: .wide, ground: city.skyGround, scrim: .top) }
         .clipShape(RoundedRectangle(cornerRadius: Theme.panelCorner, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: [caption, time, temperature].compactMap { $0 }.joined(separator: ", ")))

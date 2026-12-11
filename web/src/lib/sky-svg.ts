@@ -26,8 +26,12 @@ export interface SkyOptions {
   label?: string;
   /** "tall" (2:3, default) or "wide" (5:3 card with text over the sky, as in the UI examples). */
   shape?: "tall" | "wide";
-  /** Darken the sky where card text sits (TEXT_SCRIM), so white text keeps WCAG AA contrast. */
-  scrim?: boolean;
+  /**
+   * Darken the sky where text sits, so white text keeps WCAG AA contrast: true for the share card
+   * (TEXT_SCRIM, text top to bottom), "top" for cards with text only along the top (TEXT_SCRIM_TOP),
+   * which leaves the horizon, a low sun and the land at full colour.
+   */
+  scrim?: boolean | "top";
   /** Default hills. */
   land?: Land;
   /** Seed for star, cloud and rain placement; the same seed always draws the same sky. */
@@ -45,6 +49,18 @@ export const TEXT_SCRIM: ReadonlyArray<readonly [number, number]> = [
   [0.62, 0.2],
   [0.8, 0.55],
   [1, 0.6],
+];
+
+/**
+ * Text scrim for cards with text only in the top 45% (the app's main panel: time, temperature): the
+ * same shade as TEXT_SCRIM down to 0.45, then fading out, so the horizon, a low sun and the land keep
+ * their colour.
+ */
+export const TEXT_SCRIM_TOP: ReadonlyArray<readonly [number, number]> = [
+  [0, 0.24],
+  [0.3, 0.24],
+  [0.45, 0.22],
+  [0.65, 0],
 ];
 
 /**
@@ -443,7 +459,7 @@ export function renderSkySvg(sky: SkyView, options: SkyOptions = {}): string {
   if (boltOut) out.push(boltOut);
 
   if (options.scrim) {
-    const stops = TEXT_SCRIM.map(([y, a]) => `<stop offset="${y}" stop-color="#000000" stop-opacity="${a}"/>`).join("");
+    const stops = (options.scrim === "top" ? TEXT_SCRIM_TOP : TEXT_SCRIM).map(([y, a]) => `<stop offset="${y}" stop-color="#000000" stop-opacity="${a}"/>`).join("");
     out.push(`<defs><linearGradient id="${id}-scrim" x1="0" y1="0" x2="0" y2="1">${stops}</linearGradient></defs><g data-layer="scrim"><rect width="${W}" height="${f(H)}" fill="url(#${id}-scrim)"/></g>`);
   }
 

@@ -87,9 +87,9 @@ struct SkyPanel: View {
         .frame(maxWidth: .infinity)
         .background {
             if animated {
-                AnimatedSky(sky: model.sky, shape: .wide, ground: model.ground, scrim: true)
+                AnimatedSky(sky: model.sky, shape: .wide, ground: model.ground, scrim: .top)
             } else {
-                SkyCanvas(sky: model.sky, shape: .wide, ground: model.ground, scrim: true)
+                SkyCanvas(sky: model.sky, shape: .wide, ground: model.ground, scrim: .top)
             }
             SkyPhotoLayer(photo: model.photo)
         }

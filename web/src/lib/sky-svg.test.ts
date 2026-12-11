@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { computeSky, skyFromState, type SkyState } from "@askyaway/sky-model";
-import { CARD_TEXT_BANDS, TEXT_SCRIM, renderSkySvg, rng, type SkyView } from "./sky-svg.ts";
+import { CARD_TEXT_BANDS, TEXT_SCRIM, TEXT_SCRIM_TOP, renderSkySvg, rng, type SkyView } from "./sky-svg.ts";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import v3 from "../../../assets/sky/sky.v3.json";
@@ -129,6 +129,19 @@ describe("wide card (time and temperature over the sky, like the UI examples)", 
   it("adds the text scrim on top of everything only when asked", () => {
     expect(renderSkySvg(view(), { shape: "wide" })).not.toContain('data-layer="scrim"');
     expect(layers(renderSkySvg(view(), { shape: "wide", scrim: true })).at(-1)).toBe("scrim");
+    const top = renderSkySvg(view(), { shape: "wide", scrim: "top" });
+    expect(layers(top).at(-1)).toBe("scrim");
+    expect(top.match(/<stop offset="[^"]*" stop-color="#000000"/g)).toHaveLength(TEXT_SCRIM_TOP.length);
+    // At least the full scrim's shade where the time sits (top 45%), none from 65% down.
+    const alphaAt = (stops: ReadonlyArray<readonly [number, number]>, y: number) => {
+      for (let i = 1; i < stops.length; i++) {
+        const [y0, a0] = stops[i - 1]!, [y1, a1] = stops[i]!;
+        if (y <= y1) return a0 + ((a1 - a0) * (y - y0)) / (y1 - y0);
+      }
+      return stops.at(-1)![1];
+    };
+    for (let y = 0; y <= 0.45; y += 0.05) expect(alphaAt(TEXT_SCRIM_TOP, y)).toBeGreaterThanOrEqual(alphaAt(TEXT_SCRIM, y) - 0.002);
+    expect(TEXT_SCRIM_TOP.at(-1)).toEqual([0.65, 0]);
   });
 
   // White text over every fixture sky, with the scrim, measured where each text line sits.
