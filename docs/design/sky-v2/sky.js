@@ -16,45 +16,50 @@ const SKY_DEFAULTS = {
   // rain: [count, length, seconds per fall]; snow: [count, seconds per fall]; flake: smallest flake radius.
   weather: {
     clear:    { label: "Clear",         note: "sun or moon, stars" },
-    partly:   { label: "Partly cloudy", note: "2 small white pills", pills: 2, tone: "white", size: 0.85 },
-    cloudy:   { label: "Cloudy",        note: "3 white pills; sun half behind one", pills: 3, tone: "white", size: 1.1, desat: 0.15, tuck: true },
-    overcast: { label: "Overcast",      note: "3 wide light-grey pills", pills: 3, tone: "light", wide: true, size: 1.2, desat: 0.45, hideBodies: true },
+    partly:   { label: "Partly cloudy", note: "2 small white clouds", pills: 2, tone: "white", size: 1 },
+    cloudy:   { label: "Cloudy",        note: "3 white clouds; sun half behind one", pills: 3, tone: "white", size: 1.1, desat: 0.15, tuck: true },
+    overcast: { label: "Overcast",      note: "2 wide light-grey bands", pills: 2, tone: "light", wide: true, size: 1.75, desat: 0.45, hideBodies: true },
     mist:     { label: "Mist",          note: "soft bands; sun stays clear", fog: 1, desat: 0.15 },
     fog:      { label: "Fog",           note: "hazy sky, thick bands, pale sun", fog: 2, desat: 0.35 },
-    drizzle:  { label: "Drizzle",       note: "3 light-grey pills; sparse, slow", pills: 3, tone: "light", size: 1, desat: 0.35, rain: [42, 6, 1.6], hideBodies: true },
-    rain:     { label: "Rain",          note: "3 grey pills; steady", pills: 3, tone: "medium", size: 1.15, desat: 0.4, darken: 0.1, rain: [55, 9, 0.9], hideBodies: true },
-    downpour: { label: "Downpour",      note: "3 large grey pills; dense, fast", pills: 3, tone: "medium", size: 1.35, desat: 0.45, darken: 0.2, rain: [120, 14, 0.5], hideBodies: true },
-    thunder:  { label: "Thunderstorm",  note: "3 large dark pills; bolt and flash", pills: 3, tone: "dark", size: 1.35, desat: 0.45, darken: 0.3, rain: [65, 11, 0.6], flash: true, hideBodies: true },
-    snow:     { label: "Snow",          note: "3 light-grey pills; slow flakes", pills: 3, tone: "light", size: 1.05, desat: 0.3, snow: [45, 6], snowGround: true, hideBodies: true },
-    blizzard: { label: "Heavy snow",    note: "3 large grey pills; dense", pills: 3, tone: "medium", size: 1.35, desat: 0.5, snow: [110, 3.5], snowGround: true, hideBodies: true },
-    sleet:    { label: "Sleet",         note: "3 grey pills; rain and wet flakes", pills: 3, tone: "medium", size: 1.1, desat: 0.45, rain: [24, 8, 0.9], snow: [24, 5], flake: 1.6, hideBodies: true },
-    freezing: { label: "Freezing rain", note: "3 grey pills; icy hill edge", pills: 3, tone: "medium", size: 1.1, desat: 0.5, rain: [50, 9, 0.9], glaze: true, hideBodies: true },
-    hail:     { label: "Hail",          note: "3 dark pills; icy pellets, some on the ground", pills: 3, tone: "dark", size: 1.2, desat: 0.4, darken: 0.15, hail: true, hideBodies: true },
-    windy:    { label: "Windy",         note: "modifier: fast drift, slant", pills: 2, tone: "white", size: 0.85, wind: true },
-    rainwind: { label: "Rain + wind",   note: "the modifier on rain", pills: 3, tone: "medium", size: 1.15, desat: 0.4, darken: 0.1, rain: [55, 9, 0.7], wind: true, hideBodies: true },
+    drizzle:  { label: "Drizzle",       note: "3 light-grey clouds; sparse, slow", pills: 3, tone: "light", size: 1.2, desat: 0.35, rain: [21, 5, 2], hideBodies: true },
+    rain:     { label: "Rain",          note: "3 grey clouds; steady", pills: 3, tone: "medium", size: 1.25, desat: 0.4, darken: 0.1, rain: [55, 9, 0.9], hideBodies: true },
+    downpour: { label: "Downpour",      note: "3 large grey clouds; dense, fast", pills: 3, tone: "medium", size: 1.35, desat: 0.45, darken: 0.2, rain: [120, 14, 0.5], hideBodies: true },
+    thunder:  { label: "Thunderstorm",  note: "3 large dark clouds; bolt and flash", pills: 3, tone: "dark", size: 1.35, desat: 0.45, darken: 0.3, rain: [65, 11, 0.6], flash: true, hideBodies: true },
+    snow:     { label: "Snow",          note: "3 light-grey clouds; slow flakes", pills: 3, tone: "light", size: 1.2, desat: 0.3, snow: [45, 6], snowGround: true, hideBodies: true },
+    blizzard: { label: "Heavy snow",    note: "3 large grey clouds; dense", pills: 3, tone: "medium", size: 1.4, desat: 0.5, snow: [110, 3.5], flake: 1, snowGround: true, hideBodies: true },
+    sleet:    { label: "Sleet",         note: "3 grey clouds; rain and wet flakes", pills: 3, tone: "medium", size: 1.2, desat: 0.45, rain: [24, 8, 0.9], snow: [24, 5], flake: 1.6, hideBodies: true },
+    freezing: { label: "Freezing rain", note: "3 grey clouds; icy hill edge", pills: 3, tone: "medium", size: 1.2, desat: 0.5, rain: [50, 9, 0.9], glaze: true, hideBodies: true },
+    hail:     { label: "Hail",          note: "3 dark clouds; icy pellets, some on the ground", pills: 3, tone: "dark", size: 1.35, desat: 0.4, darken: 0.15, hail: true, hideBodies: true },
+    windy:    { label: "Windy",         note: "modifier: fast clouds, slanted rain", pills: 2, tone: "white", size: 1, wind: true },
+    rainwind: { label: "Rain + wind",   note: "the modifier on rain", pills: 3, tone: "medium", size: 1.15, desat: 0.4, darken: 0.1, rain: [55, 9, 1.2], wind: true, hideBodies: true },
     heat:     { label: "Heat",          note: "≥ 35 °C; big sun, shimmer", heat: true },
   },
   clouds: {
-    height: 0.085,      // far pill height (share of H)
-    heightNear: 0.05,   // extra height for the nearest pill
-    width: 0.2,         // far pill width (share of W)
-    widthNear: 0.14,    // extra width for the nearest pill
+    // A cloud is the stacked pair from the first widget mockup: a base pill with a smaller pill on top.
+    ratio: 0.27,        // base pill height ÷ width (the mockup's cloud is about 3.8 : 1)
+    topWidth: 0.5,      // top pill width, share of the base pill
+    topHeight: 1.05,    // top pill height, share of the base pill height
+    topRise: 0.45,      // how far the top pill rises above the base pill, share of its height
+    width: 0.2,         // far cloud width (share of W)
+    widthNear: 0.12,    // extra width for the nearest cloud
+    height: 0.085,      // overcast: far band height (share of H)
+    heightNear: 0.05,   // overcast: extra height for the nearest band
     y: 0.5,             // where the far pills sit (share of H)
     depth: 0.16,        // how much higher the near pill sits
     minY: 0.37,         // never above this line, so pills stay below the time
     farOpacity: 0.62,   // opacity of the farthest pill (nearest is 1)
-    drift: 8,           // drift distance in px (wind: 26)
-    driftSeconds: 24,   // seconds per drift cycle (wind: 5)
+    speed: 5,           // px per second, right to left; far clouds move slower
+    windSpeed: 40,      // px per second in wind
     sunGap: 30,         // clearance between a pill and the sun or moon
     tuck: 0.42,         // cloudy: how far the near pill reaches left of the sun (share of its width)
     nightGrey: "#2A3150",
     dayGrey: "#6E7684",
   },
   bodies: { sun: "#FFE68F", sunGolden: "#FFD08A", sunHeat: "#FFF7E0", sunR: 12, glow: 0.18, moon: "#E9ECF5", stars: 24, starBright: 0.75 },
-  precip: { rainOpacity: 0.55, rainWidth: 1, snowOpacity: 0.88, slant: 0.12, windSlant: 0.55, quiet: 0.25 },
-  fog: { mistHaze: 0.18, fogHaze: 0.4, mistBand: 0.55, fogBand: 0.75, fogFront: 0.85, blur: 3, sunDim: 0.5, dayColour: "#F4F2F2", nightColour: "#5A6282" },
-  thunder: { bolt: "#FFDD5C", glow: "#FFD54A", boltScale: 1, flash: 0.4 },
-  hail: { count: 16, size: 2.4, resting: 10, edge: "#A9BCD4" },
+  precip: { rainOpacity: 0.55, rainWidth: 1, snowOpacity: 0.88, slant: 0.12, windSlant: 0.55, quiet: 0.1 },
+  fog: { mistHaze: 0.18, fogHaze: 0.4, mistBand: 0.55, fogBand: 0.75, fogFront: 0.8, blur: 3.5, sunDim: 0.5, dayColour: "#F4F2F2", nightColour: "#5A6282" },
+  thunder: { bolt: "#FFDD5C", glow: "#FFD54A", boltScale: 0.85, flash: 0.4 },
+  hail: { count: 16, size: 2.4, resting: 8, edge: "#A9BCD4" },
   heat: { shimmer: 0.55, haze: 0.3 },
   snowGround: { day: "#DCE4EC", night: "#7D86A0" },
   glaze: "#CFE8FF",
@@ -147,11 +152,14 @@ function sky(light, w, seed, land = "hills") {
 
   out.push(`</g>`);
 
-  // Cloud pills: plain rounded bars, far ones smaller, lower and fainter. They drift slowly back and forth
-  // (wind: faster and further). They stay below the time (clouds.minY) and above the hills. A pill never
-  // grazes the sun or moon: it keeps clear of it, or (cloudy) the near pill covers its lower half on purpose.
+  // Clouds: the stacked pair from the first widget mockup (overcast: long bands; wind: long thin streaks).
+  // Far clouds are smaller, lower and fainter. They stay below the time (clouds.minY) and above the hills, and
+  // never graze the sun or moon: they keep clear of it, or (cloudy) the near cloud covers its lower half on purpose.
+  // Motion: every cloud glides from right to left without stopping, leaves on the left and comes back in on the
+  // right; far clouds move slower. The still frame (widgets, the sheet PNG at 2.6 s) shows the laid-out position.
+  const STILL = 2.6;
   const bodyShown = !w.hideBodies && (night || light !== "twilight" || w.heat);
-  const pillOut = []; let near = null;
+  const pillOut = []; let near = null, boltOut = "";
   if (w.pills) {
     let c = mix(L.white, night ? C.nightGrey : C.dayGrey, P.tone[w.tone]);
     if (w.desat) c = desat(c, w.desat * 0.5);
@@ -159,34 +167,41 @@ function sky(light, w, seed, land = "hills") {
     const slots = [0.06, 0.56, 0.32].slice(0, n).sort(() => r() - 0.5), k = w.size || 1, gap = C.sunGap;
     for (let i = 0; i < n; i++) {
       const d = n === 1 ? 1 : i / (n - 1);                 // 0 = far, 1 = near
-      const h = H * (w.wind ? 0.06 + d * 0.03 : C.height + d * C.heightNear) * Math.sqrt(k);
-      let bw = W * (C.width + d * C.widthNear + r() * 0.06) * k;
-      if (w.wide) bw = W * (0.48 + r() * 0.14) * k;
-      if (w.wind) bw *= 1.4;
-      let y = Math.max(H * (C.y - d * C.depth) + (r() - 0.5) * H * 0.03, H * C.minY);
+      const stacked = !w.wide && !w.wind;
+      let bw, h;
+      if (w.wide) { bw = W * (0.48 + r() * 0.14) * k; h = H * (C.height + d * C.heightNear) * Math.sqrt(k); }
+      else if (w.wind) { bw = W * (C.width + d * C.widthNear + r() * 0.06) * k * 1.5; h = H * (0.06 + d * 0.03) * Math.sqrt(k); }
+      else { bw = W * (C.width + d * C.widthNear + r() * 0.06) * k; h = bw * C.ratio; }
+      let tOff = 0.15 + r() * 0.15, tW = C.topWidth + (r() - 0.5) * 0.1;
+      const rise = stacked ? h * C.topRise : 0;
+      let y = Math.max(H * (C.y - d * C.depth) + (r() - 0.5) * H * 0.03, H * C.minY + rise);
       let x = w.wide ? W * (i % 2 ? 0.38 : -0.08) + (r() - 0.5) * W * 0.1 : W * slots[i] + (r() - 0.5) * W * 0.06;
       if (bodyShown) {
-        if (w.tuck && d === 1) { x = bx - bw * C.tuck; y = by - h * 0.1; }
-        else if (x < bx + gap && x + bw > bx - gap && y < by + gap - 4 && y + h > by - gap + 4) x = x + bw / 2 < bx ? bx - gap - 2 - bw - (w.wind ? 26 : C.drift + 6) : bx + gap + 2;  // drift only moves right
+        if (w.tuck && d === 1) { x = bx - bw * C.tuck; y = Math.max(by - h * 0.1, H * C.minY + rise); tOff = 0.04; tW = Math.max(0.2, (bx - 16 - x) / bw - tOff); }
+        else if (x < bx + gap && x + bw > bx - gap && y - rise < by + gap - 4 && y + h > by - gap + 4) x = x + bw / 2 < bx ? bx - gap - 2 - bw : bx + gap + 2;
       }
+      let shape = "";
+      // Thunder: one simple bolt with softened corners, in front of the nearest cloud and the land, travelling with the cloud.
+      let bolt = "";
+      if (w.flash && d === 1) {
+        const T = P.thunder, path = `M 6 0 L 22 0 L 13 19 L 26 19 L 1 58 L 7 31 L -5 31 Z`;
+        bolt = `<defs><filter id="bg${seed}" x="-100%" y="-50%" width="300%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs>`
+          + `<g transform="translate(${(x + bw * 0.58).toFixed(1)} ${(y + h * 0.55).toFixed(1)}) scale(${T.boltScale})" opacity="0"><animate attributeName="opacity" values="0;0;1;0.3;1;0;0" keyTimes="0;0.4;0.42;0.45;0.47;0.55;1" dur="6s" repeatCount="indefinite"/>`
+          + `<path d="${path}" fill="${T.glow}" filter="url(#bg${seed})" opacity="0.8"/>`
+          + `<path d="${path}" fill="${T.bolt}" stroke="${T.bolt}" stroke-width="2" stroke-linejoin="round"/></g>`;
+      }
+      shape += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${(h / 2).toFixed(1)}" fill="${c}"/>`;
+      if (stacked) { const th = h * C.topHeight; shape += `<rect x="${(x + bw * tOff).toFixed(1)}" y="${(y - rise).toFixed(1)}" width="${(bw * tW).toFixed(1)}" height="${th.toFixed(1)}" rx="${(th / 2).toFixed(1)}" fill="${c}"/>`; }
       if (d === 1) near = { x, y, bw, h };
-      const drift = (w.wind ? 26 : C.drift + r() * 6) * (0.5 + d * 0.5), dur = (w.wind ? 5 : C.driftSeconds) + r() * (w.wind ? 2 : 10);
-      pillOut.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${(h / 2).toFixed(1)}" fill="${c}" opacity="${(C.farOpacity + d * (1 - C.farOpacity)).toFixed(2)}">`
-        + `<animateTransform attributeName="transform" type="translate" values="0 0;${drift.toFixed(1)} 0;0 0" dur="${dur.toFixed(1)}s" repeatCount="indefinite"/></rect>`);
+      // Glide: left until fully out, jump to just past the right edge, glide back to the laid-out spot.
+      const m = 10, left = x + bw + m, D = W + bw + 2 * m, t1 = (left / D).toFixed(4);
+      const speed = (w.wind ? C.windSpeed : C.speed) * (0.55 + 0.45 * d), dur = D / Math.max(0.1, speed);
+      const glide = `<animateTransform attributeName="transform" type="translate" values="0 0;${(-left).toFixed(1)} 0;${(W + m - x).toFixed(1)} 0;0 0" keyTimes="0;${t1};${t1};1" dur="${dur.toFixed(1)}s" begin="${(STILL - dur).toFixed(2)}s" repeatCount="indefinite"/>`;
+      pillOut.push(`<g opacity="${(C.farOpacity + d * (1 - C.farOpacity)).toFixed(2)}">${shape}${glide}</g>`);
+      if (bolt) boltOut = `<g>${bolt}${glide}</g>`;
     }
   }
-
-  // Thunder: one simple bolt with softened corners drops from behind the nearest cloud, together with a
-  // brief brightening of the sky. Widgets show the frame with the bolt.
   const T = P.thunder;
-  if (w.flash && near) {
-    const bx0 = near.x + near.bw * 0.58, by0 = near.y + near.h * 0.45;
-    const bolt = `M 6 0 L 22 0 L 13 19 L 26 19 L 1 58 L 7 31 L -5 31 Z`;
-    out.push(`<defs><filter id="bg${seed}" x="-100%" y="-50%" width="300%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs>`
-      + `<g transform="translate(${bx0.toFixed(1)} ${by0.toFixed(1)}) scale(${T.boltScale})" opacity="0"><animate attributeName="opacity" values="0;0;1;0.3;1;0;0" keyTimes="0;0.4;0.42;0.45;0.47;0.55;1" dur="6s" repeatCount="indefinite"/>`
-      + `<path d="${bolt}" fill="${T.glow}" filter="url(#bg${seed})" opacity="0.8"/>`
-      + `<path d="${bolt}" fill="${T.bolt}" stroke="${T.bolt}" stroke-width="2" stroke-linejoin="round"/></g>`);
-  }
   out.push(pillOut.join(""));
   if (w.flash) out.push(`<rect width="${W}" height="${H}" fill="#E6E2FF" opacity="0"><animate attributeName="opacity" values="0;0;${T.flash};${(T.flash / 4).toFixed(2)};${(T.flash * 0.75).toFixed(2)};0;0" keyTimes="0;0.4;0.42;0.45;0.47;0.55;1" dur="6s" repeatCount="indefinite"/></rect>`);
 
@@ -209,6 +224,8 @@ function sky(light, w, seed, land = "hills") {
   if (w.hail) for (let i = 0; i < P.hail.resting; i++) { const t = 0.04 + i * (1 / P.hail.resting) + (r() - 0.5) * 0.04; out.push(`<circle cx="${(W * t).toFixed(1)}" cy="${(H * (0.86 - 0.285 * t * (1 - t)) + 2.5).toFixed(1)}" r="${(1.6 + r() * 0.8).toFixed(2)}" fill="#F4F7FF" stroke="${P.hail.edge}" stroke-width="0.6"/>`); }
   // Heat: three clear shimmer lines over the land.
   if (w.heat) for (let i = 0; i < 3; i++) { const y = H * (0.69 + i * 0.035); out.push(`<path d="M 10 ${y} q 15 -3 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" fill="none" opacity="${Math.max(0, P.heat.shimmer - i * 0.13).toFixed(2)}"><animateTransform attributeName="transform" type="translate" values="0 0;-15 0;0 0" dur="4s" repeatCount="indefinite"/></path>`); }
+
+  out.push(boltOut);
 
   // Time and temperature, to check legibility
   out.push(`<text x="16" y="38" font-size="28" font-weight="300" fill="#fff" style="paint-order:stroke" stroke="rgba(0,0,0,.12)" stroke-width="2">${LIGHT_META[light].time}</text>`);
