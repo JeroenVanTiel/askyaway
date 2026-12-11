@@ -11,7 +11,7 @@ import { chromium } from "playwright";
 interface Reserve { keys?: string[]; literals?: string[]; size: number; weight: number; extra: number }
 interface Slot {
   id: string; where: string; keys?: string[]; exclude?: string[]; literals?: Record<string, string[]>;
-  join?: boolean; upper?: boolean; size: number; weight: number; width: number; reserve?: Reserve;
+  join?: boolean; upper?: boolean; size: number; weight: number; width: number; reserve?: Reserve; scale?: number;
 }
 interface Manifest { args: Record<string, Record<string, string>>; slots: Slot[] }
 
@@ -28,7 +28,7 @@ export function expandKeys(patterns: string[], exclude: string[], all: string[])
 
 const fill = (text: string, args: Record<string, string>) => text.replace(/\{(\w+)\}/g, (m, k: string) => args[k] ?? m);
 
-interface Row { slot: string; locale: string; key: string; text: string; width: number; room: number }
+interface Row { slot: string; locale: string; key: string; text: string; width: number; room: number; scale: number }
 
 async function main() {
   const browser = await chromium.launch();
@@ -55,17 +55,20 @@ async function main() {
         room -= Math.max(...(await measure(texts.map((t) => [t, r.size, r.weight])))) + r.extra;
       }
       const widths = await measure(items.map(([, t]) => [t, slot.size, slot.weight]));
-      items.forEach(([key, text], i) => rows.push({ slot: slot.id, locale, key, text, width: widths[i]!, room }));
+      items.forEach(([key, text], i) => rows.push({ slot: slot.id, locale, key, text, width: widths[i]!, room, scale: slot.scale ?? 1 }));
     }
   }
   await browser.close();
 
-  const over = rows.filter((r) => r.width > r.room);
+  const over = rows.filter((r) => r.width > r.room / r.scale);
+  const shrinks = rows.filter((r) => r.width > r.room && r.width <= r.room / r.scale);
   const tight = rows.filter((r) => r.width <= r.room && r.width > r.room * 0.93);
-  const line = (r: Row) => `  ${r.slot.padEnd(28)} ${r.locale}  ${Math.round(r.width).toString().padStart(4)} / ${Math.round(r.room).toString().padEnd(4)} ${r.key.padEnd(30)} "${r.text}"`;
+  const line = (r: Row) => `  ${r.slot.padEnd(28)} ${r.locale}  ${Math.round(r.width).toString().padStart(4)} / ${Math.round(r.room).toString().padEnd(4)} ${r.width > r.room ? `${Math.round((r.room / r.width) * 100)}%`.padEnd(5) : "     "}${r.key.padEnd(30)} "${r.text}"`;
   console.log(`Checked ${rows.length} texts in ${manifest.slots.length} slots (${LOCALES.join(", ")}), Inter estimate.`);
-  console.log(`\nOVER (wraps or truncates): ${over.length}`);
+  console.log(`\nOVER (wraps or truncates, even shrunk): ${over.length}`);
   over.forEach((r) => console.log(line(r)));
+  console.log(`\nSHRINKS (fits on one line, shrunk to the % shown): ${shrinks.length}`);
+  shrinks.forEach((r) => console.log(line(r)));
   console.log(`\nTIGHT (93-100% of the room, check on device): ${tight.length}`);
   tight.forEach((r) => console.log(line(r)));
   if (process.argv.includes("--strict") && over.length) process.exit(1);

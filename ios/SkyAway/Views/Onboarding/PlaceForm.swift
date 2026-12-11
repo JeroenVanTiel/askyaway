@@ -180,7 +180,8 @@ struct PlacePreview: View {
         MinimumAspectLayout(ratio: 2) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: caption).font(.headline)
+                    Text(verbatim: caption).font(.subheadline.weight(.semibold))
+                        .singleLine()
                     Text(verbatim: time)
                         .font(.system(size: timeSize, weight: .regular))
                         .monospacedDigit()
@@ -195,7 +196,7 @@ struct PlacePreview: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .foregroundStyle(Theme.onSky)
             .shadow(color: Theme.skyTextShadow, radius: 6)
-            .padding(.horizontal, 24)
+            .padding(.horizontal, 20) // room for the caption beside the temperature
             .padding(.top, 16)
             .padding(.bottom, 24)
         }

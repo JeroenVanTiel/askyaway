@@ -32,7 +32,8 @@ struct TheirDayModel {
     enum CallLine: Equatable {
         /// One sentence from the catalogue.
         case sentence(String)
-        /// Catalogue sentence missing: the badge title and the day and range as two lines.
+        /// Two lines: the badge title over the day and range (catalogue sentence missing), or no
+        /// shared hours today over the next shared hours.
         case titled(title: String, detail: String)
         case none
     }
@@ -110,8 +111,12 @@ struct TheirDayModel {
                 Copy.optional(Copy.Keys.nextOverlap, ["day": Formatting.relativeDay(n.start, now: now, homeTimeZone, locale: locale),
                                                          "range": Formatting.range(n, homeTimeZone)])
             }
-            let parts = [none, nextText].compactMap { $0 }
-            callLine = parts.isEmpty ? .none : .sentence(parts.joined(separator: " "))
+            // Two sentences: each on its own line, so both fit on one line.
+            if let none, let nextText {
+                callLine = .titled(title: none, detail: nextText)
+            } else {
+                callLine = (none ?? nextText).map { .sentence($0) } ?? .none
+            }
         }
 
         let offsetLine = OffsetChangePlanner.upcoming(home: homeTimeZone, place: tz, now: now)

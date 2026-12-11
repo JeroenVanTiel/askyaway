@@ -131,16 +131,16 @@ struct DaylightCard: View {
                 .frame(height: 36)
             sunLine
             if let caption = day.theirTimeCaption {
-                Text(verbatim: caption).font(.subheadline).foregroundStyle(Theme.inkSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: caption).font(.footnote).foregroundStyle(Theme.inkSecondary)
+                    .singleLine()
             }
             CallWindowBar(span: day.callWindowSpan)
                 .frame(height: 36)
                 .padding(.top, 8)
             TickLabels(ticks: day.ticks, label: \.homeLabel)
             if let caption = day.yourTimeCaption {
-                Text(verbatim: caption).font(.subheadline).foregroundStyle(Theme.inkSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: caption).font(.footnote).foregroundStyle(Theme.inkSecondary)
+                    .singleLine()
             }
             callLine
             if let offset = day.offsetLine {
@@ -149,7 +149,8 @@ struct DaylightCard: View {
                     .accessibilityIdentifier("theirday.offset")
             }
         }
-        .padding(20)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 20)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous).strokeBorder(Theme.hairline)
@@ -179,15 +180,16 @@ struct DaylightCard: View {
     @ViewBuilder private var callLine: some View {
         switch day.callLine {
         case .sentence(let text):
-            Text(verbatim: text).font(.headline).foregroundStyle(Theme.ink)
-                .fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: text).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+                .singleLine()
                 .accessibilityIdentifier("theirday.callwindow")
         case .titled(let title, let detail):
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: title).font(.headline)
-                Text(verbatim: detail).font(.headline).monospacedDigit()
+                Text(verbatim: title).font(.subheadline.weight(.semibold))
+                Text(verbatim: detail).font(.subheadline.weight(.semibold)).monospacedDigit()
             }
             .foregroundStyle(Theme.ink)
+            .singleLine()
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("theirday.callwindow")
         case .none:
@@ -332,10 +334,12 @@ struct SuppressedMomentsSlot: View {
                         if index > 0 { Divider().overlay(Theme.hairline) }
                         Button { onOpen(moment.momentId) } label: {
                             HStack(spacing: 12) {
-                                Text(verbatim: moment.line).font(.headline).foregroundStyle(Theme.ink)
-                                    .fixedSize(horizontal: false, vertical: true)
+                                Text(verbatim: moment.line).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+                                    .singleLine()
+                                    .layoutPriority(1)
                                 Spacer(minLength: 8)
-                                Text(verbatim: moment.time).font(.body).monospacedDigit().foregroundStyle(Theme.inkSecondary)
+                                Text(verbatim: moment.time).font(.subheadline).monospacedDigit().foregroundStyle(Theme.inkSecondary)
+                                    .fixedSize()
                                 Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Theme.inkSecondary)
                             }
                             .padding(.vertical, 14)
@@ -369,20 +373,24 @@ struct ComingUpList: View {
                         : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
                     layout {
                         Text(verbatim: row.dayLabel)
-                            .font(.body)
+                            .font(.subheadline)
                             .foregroundStyle(Theme.inkSecondary)
-                            .frame(width: typeSize.isAccessibilitySize ? nil : 96, alignment: .leading)
+                            .fixedSize()
+                            // Names line up in most rows; a longer date widens only its own row.
+                            .frame(minWidth: typeSize.isAccessibilitySize ? nil : 92, alignment: .leading)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: row.name).font(.headline).foregroundStyle(Theme.ink)
+                            // Holiday names are not cut off: the few that do not fit wrap.
+                            Text(verbatim: row.name).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
                                 .fixedSize(horizontal: false, vertical: true)
                             if let kind = row.kind {
-                                Text(verbatim: kind).font(.subheadline).foregroundStyle(Theme.inkSecondary)
+                                Text(verbatim: kind).font(.footnote).foregroundStyle(Theme.inkSecondary)
+                                    .singleLine()
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, 16)
                     .padding(.vertical, 16)
                     .accessibilityElement(children: .combine)
                 }

@@ -103,6 +103,7 @@ struct PlaceSettingsScreen: View {
                                      set: { try? model.setAwakeReminder($0, for: place) })) {
                     Text(verbatim: Copy.optional(Copy.Keys.awakeToggle, ["name": place.name])
                          ?? "\(place.name): \(Copy.text("badge.good_time"))")
+                        .singleLine()
                 }
                 .accessibilityIdentifier("set.awake.place")
             } header: {

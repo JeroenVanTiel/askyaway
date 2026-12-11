@@ -62,8 +62,14 @@ final class TheirDayTests: XCTestCase {
         // 07:00–08:00 Cebu is 00:00–01:00 Amsterdam, when home is asleep: never an overlap.
         let m = try Self.model(placeHours: WakingHours(start: 7 * 60, end: 8 * 60))
         XCTAssertNil(m.callWindowSpan)
-        guard case .sentence(let text) = m.callLine else { return XCTFail("\(m.callLine)") }
-        XCTAssertTrue(text.hasPrefix("No shared waking hours today"), text)
+        switch m.callLine {
+        case .sentence(let text): XCTAssertEqual(text, "No shared waking hours today")
+        case .titled(let title, let detail):
+            // The next shared hours go on their own line, so each sentence fits on one line.
+            XCTAssertEqual(title, "No shared waking hours today")
+            XCTAssertTrue(detail.hasPrefix("Next shared hours:"), detail)
+        case .none: XCTFail("no call line")
+        }
     }
 
     func testFourTilesAtSixHourSteps() throws {

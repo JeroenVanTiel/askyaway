@@ -138,7 +138,8 @@ struct WakingWindowRow: View {
     var body: some View {
         HStack(spacing: 8) {
             if let title {
-                Text(verbatim: title).frame(maxWidth: .infinity, alignment: .leading)
+                Text(verbatim: title).font(.subheadline).singleLine()
+                    .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 Spacer(minLength: 0)
             }
@@ -201,6 +202,7 @@ struct NotificationTogglesSection: View {
                     Toggle(isOn: Binding(get: { model.notifications.isEnabled(type) },
                                          set: { model.notifications.set(type, $0) })) {
                         Text(verbatim: label)
+                            .singleLine()
                             // Shown as not delivering while permission is off; the choice is kept.
                             .foregroundStyle(model.notificationsDenied ? Theme.inkSecondary : Theme.ink)
                     }

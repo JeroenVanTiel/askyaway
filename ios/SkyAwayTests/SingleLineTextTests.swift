@@ -5,13 +5,14 @@ import UIKit
 /// default text size, in every locale, and reports what does not fit on one line on a 375 pt
 /// iPhone. tools/check-single-line.ts gives the same report on Windows, estimated with Inter.
 ///
-/// It reports only: fixing the overflows needs copy or layout decisions (owner). Set
+/// It reports only: what is left wraps on purpose (long holiday names, the widget tip title). Set
 /// SINGLE_LINE_STRICT=1 in the scheme's environment to make any overflow fail the test.
 final class SingleLineTextTests: XCTestCase {
     struct Reserve: Decodable { var keys: [String]?; var literals: [String]?; var size: CGFloat; var weight: Int; var extra: CGFloat }
     struct Slot: Decodable {
         var id: String; var keys: [String]?; var exclude: [String]?; var literals: [String: [String]]?
         var join: Bool?; var upper: Bool?; var size: CGFloat; var weight: Int; var width: CGFloat; var reserve: Reserve?
+        var scale: CGFloat?
     }
     struct Manifest: Decodable { var args: [String: [String: String]]; var slots: [Slot] }
 
@@ -48,7 +49,7 @@ final class SingleLineTextTests: XCTestCase {
 
     func testAppTextFitsOnOneLine() throws {
         let manifest = try JSONDecoder().decode(Manifest.self, from: TestRepo.data("docs/qa/single-line.v1.json"))
-        var over: [String] = [], tight: [String] = [], checked = 0
+        var over: [String] = [], shrinks: [String] = [], tight: [String] = [], checked = 0
         for locale in manifest.args.keys.sorted() {
             let data = try TestRepo.data("docs/strings/\(locale).json")
             let catalogue = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: String])
@@ -69,11 +70,15 @@ final class SingleLineTextTests: XCTestCase {
                     checked += 1
                     let w = width(text, slot.size, slot.weight)
                     let line = "\(slot.id) \(locale) \(Int(w))/\(Int(room)) \(key) \"\(text)\""
-                    if w > room { over.append(line) } else if w > room * 0.93 { tight.append(line) }
+                    // A `.singleLine()` text shrinks to `scale` before it would wrap or truncate.
+                    if w > room / (slot.scale ?? 1) { over.append(line) }
+                    else if w > room { shrinks.append(line) }
+                    else if w > room * 0.93 { tight.append(line) }
                 }
             }
         }
-        let report = (["Checked \(checked) texts (SF Pro).", "OVER: \(over.count)"] + over + ["TIGHT: \(tight.count)"] + tight)
+        let report = (["Checked \(checked) texts (SF Pro).", "OVER: \(over.count)"] + over + ["SHRINKS: \(shrinks.count)"] + shrinks
+                      + ["TIGHT: \(tight.count)"] + tight)
             .joined(separator: "\n")
         print(report)
         add(XCTAttachment(string: report))

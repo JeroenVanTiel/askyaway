@@ -26,11 +26,32 @@ enum Theme {
     static let cardCorner: CGFloat = 24
     static let gutter: CGFloat = 20
 
+    /// The smallest a single-line text may shrink to before it is cut off (docs/qa/single-line.v1.json).
+    static let singleLineScale: CGFloat = 0.8
+
     private static func dynamic(light: UInt32, dark: UInt32) -> Color {
         Color(UIColor { trait in
             let v = trait.userInterfaceStyle == .dark ? dark : light
             return UIColor(red: CGFloat(v >> 16 & 0xFF) / 255, green: CGFloat(v >> 8 & 0xFF) / 255,
                            blue: CGFloat(v & 0xFF) / 255, alpha: 1)
         })
+    }
+}
+
+extension View {
+    /// Keeps a text on one line: it shrinks a little (to `Theme.singleLineScale`) rather than wrap.
+    /// At accessibility text sizes it wraps again, so large text is never shrunk away.
+    func singleLine() -> some View { modifier(SingleLine()) }
+}
+
+private struct SingleLine: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        content
+            .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+            .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : Theme.singleLineScale)
+            .allowsTightening(true)
+            .fixedSize(horizontal: false, vertical: typeSize.isAccessibilitySize)
     }
 }
