@@ -100,16 +100,16 @@ describe("fetchWeather", () => {
     const w = await fetchWeather(fetcher, MUNICH);
     expect(w.source).toBe("met-norway");
     expect(calls.map((c) => c.url.hostname)).toEqual(["api.open-meteo.com", "api.met.no"]);
-    expect(calls[1]?.headers.get("user-agent")).toBe("Meanwhile/0.1 (+https://example.invalid/contact)");
-    expect(DEFAULT_MET_USER_AGENT).toBe("Meanwhile/0.1 (+https://example.invalid/contact)");
+    expect(calls[1]?.headers.get("user-agent")).toBe("ASkyAway/0.1 (+https://example.invalid/contact)");
+    expect(DEFAULT_MET_USER_AGENT).toBe("ASkyAway/0.1 (+https://example.invalid/contact)");
     expect(calls[1]?.url.searchParams.get("lat")).toBe("48.1374");
     expect(calls[1]?.url.searchParams.get("lon")).toBe("11.5755");
   });
 
   it("uses the User-Agent from configuration", async () => {
     const { fetcher, calls } = fakeFetch((url) => (url.hostname === "api.met.no" ? json(metRecording) : json({}, 500)));
-    await fetchWeather(fetcher, MUNICH, { metUserAgent: "Meanwhile/9 (+https://example.invalid/other)" });
-    expect(calls[1]?.headers.get("user-agent")).toBe("Meanwhile/9 (+https://example.invalid/other)");
+    await fetchWeather(fetcher, MUNICH, { metUserAgent: "ASkyAway/9 (+https://example.invalid/other)" });
+    expect(calls[1]?.headers.get("user-agent")).toBe("ASkyAway/9 (+https://example.invalid/other)");
   });
 
   it("falls back on a timeout", async () => {

@@ -6,7 +6,7 @@
 // Layer order: sky, sun/moon, stars, back clouds, front clouds, precipitation, fog, horizon.
 // Motion: slow seamless loops (clouds 12-22 s, snow 7-12 s, rain about 1.6 s, sun halo about 6 s),
 // transform and opacity only, and none at all when the OS asks for reduced motion.
-import type { SkyExpected } from "@meanwhile/sky-model";
+import type { SkyExpected } from "@askyaway/sky-model";
 import cloudAsset from "../../../assets/sky/clouds.v1.json";
 import hillAsset from "../../../assets/sky/horizon.v1.json";
 

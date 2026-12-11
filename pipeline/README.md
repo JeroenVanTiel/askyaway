@@ -36,7 +36,7 @@ Secrets are referenced by name only and set with `wrangler secret put`: `OPEN_ME
 the free endpoint is used when absent) and `FCM_SERVICE_ACCOUNT` (S06). CI runs gitleaks.
 
 **Before production the owner must set a real contact in `MET_USER_AGENT`** (`wrangler.toml`
-`[vars]` or an environment override). The default `Meanwhile/0.1 (+https://example.invalid/contact)`
+`[vars]` or an environment override). The default `ASkyAway/0.1 (+https://example.invalid/contact)`
 is a placeholder, and MET Norway may block clients without a working contact. Open-Meteo's free
 endpoint is non-commercial only (OQ-03): set `OPEN_METEO_KEY` for a commercial plan.
 

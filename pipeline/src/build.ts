@@ -1,6 +1,6 @@
 import type { KVNamespace, R2Bucket } from "@cloudflare/workers-types";
-import { sunEvents } from "@meanwhile/sky-model";
-import type { ImportantDaysTable } from "@meanwhile/important-days";
+import { sunEvents } from "@askyaway/sky-model";
+import type { ImportantDaysTable } from "@askyaway/important-days";
 import { validate } from "./generated/validate-place-file.js";
 import { addDays, buildDays, localDate, type PlaceDay } from "./days.ts";
 import type { Moment } from "./moments/types.ts";

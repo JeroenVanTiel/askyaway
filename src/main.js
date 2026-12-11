@@ -1,4 +1,4 @@
-// Main application entry point for Meanwhile app
+// Main application entry point for A Sky Away app
 import { App } from './components/App.js';
 
 // Initialize the application

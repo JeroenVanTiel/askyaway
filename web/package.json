@@ -1,5 +1,5 @@
 {
-  "name": "@meanwhile/web",
+  "name": "@askyaway/web",
   "private": true,
   "type": "module",
   "version": "0.0.0",
@@ -13,8 +13,8 @@
     "lighthouse": "lhci autorun --config=lighthouserc.json"
   },
   "dependencies": {
-    "@meanwhile/city-search": "*",
-    "@meanwhile/sky-model": "*",
+    "@askyaway/city-search": "*",
+    "@askyaway/sky-model": "*",
     "astro": "^7.4.14"
   },
   "devDependencies": {

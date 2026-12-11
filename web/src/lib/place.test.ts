@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { computeSky } from "@meanwhile/sky-model";
+import { computeSky } from "@askyaway/sky-model";
 import { cardView, formatLocalTime, loadPlace, parseCityId, skyForPlace, type PlaceFile } from "./place.ts";
 import { pickLocale } from "./i18n.ts";
 import { placeFileUrl } from "./config.ts";

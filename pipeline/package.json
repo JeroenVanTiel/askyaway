@@ -1,5 +1,5 @@
 {
-  "name": "@meanwhile/pipeline",
+  "name": "@askyaway/pipeline",
   "private": true,
   "type": "module",
   "version": "0.0.0",
@@ -9,8 +9,8 @@
     "bundle:dry-run": "npm run gen:city-lookup && wrangler deploy --dry-run --outdir dist"
   },
   "dependencies": {
-    "@meanwhile/important-days": "*",
-    "@meanwhile/sky-model": "*"
+    "@askyaway/important-days": "*",
+    "@askyaway/sky-model": "*"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261203.1",

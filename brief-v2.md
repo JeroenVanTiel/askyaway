@@ -1,3 +1,5 @@
+> **Name note (2026-12-11):** "Meanwhile" was the working title of the concept in this document. The app is now called **A Sky Away**; the text below is kept as it was written.
+
 # THE NEXT BIG APP — PRODUCT INNOVATION CHALLENGE (brief v2, 13 November 2026)
 
 This replaces the first brief. Changes from v1 are listed at the end.

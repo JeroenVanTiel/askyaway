@@ -40,8 +40,8 @@ let account: string | undefined;
 export function testServiceAccount(): string {
   account ??= JSON.stringify({
     type: "service_account",
-    project_id: "meanwhile-test",
-    client_email: "push@meanwhile-test.iam.gserviceaccount.com",
+    project_id: "askyaway-test",
+    client_email: "push@askyaway-test.iam.gserviceaccount.com",
     private_key: generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey.export({ type: "pkcs8", format: "pem" }),
     token_uri: "https://oauth2.googleapis.com/token",
   });
@@ -94,7 +94,7 @@ export function upstreams(nowMs: number, o: UpstreamOptions = {}) {
         const status = o.fcmStatus?.() ?? 200;
         if (status !== 200) return new Response("{}", { status });
         pushes.push(JSON.parse(String(init?.body)));
-        return json({ name: "projects/meanwhile-test/messages/1" });
+        return json({ name: "projects/askyaway-test/messages/1" });
       }
       default:
         throw new Error(`unmocked upstream ${url.hostname}`);

@@ -1,4 +1,4 @@
-// Notification system for the Meanwhile app
+// Notification system for the A Sky Away app
 export class NotificationSystem {
   constructor() {
     this.notifications = [];

@@ -1,10 +1,10 @@
 openapi: 3.1.0
 info:
-  title: Meanwhile pipeline API
+  title: A Sky Away pipeline API
   version: 1.0.0
   description: |
     Public, unauthenticated, read-only API served by the Cloudflare Worker (spec §7.2).
-    LOCKED for epic 001-meanwhile-mvp. Changes require a new version path (/v2) and a
+    LOCKED for epic 001-askyaway-mvp. Changes require a new version path (/v2) and a
     contract-change note in sprint-plan.md.
 
     Privacy invariants (REQ-PLC-004, §9):

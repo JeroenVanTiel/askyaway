@@ -46,7 +46,7 @@ Manual checks on a physical iPhone; not possible on the simulator build host.
 
 - [ ] StandBy (REQ-SKY-005, T105): small and medium widgets on an iPhone on its side while charging
   show the sky full-bleed with readable text; in StandBy night mode (dark room) the sky is dim and
-  the text is clearly readable in red. Snapshot references: `ios/MeanwhileWidgetTests/__Snapshots__/widget-standby-*.png`.
+  the text is clearly readable in red. Snapshot references: `ios/SkyAwayWidgetTests/__Snapshots__/widget-standby-*.png`.
 - [ ] Siri in English and Dutch (REQ-SYS-001, T107): "What time is it at Mama in {app}", "Is it a good
   time to call Mama in {app}", "Show Mama's sky in {app}"; answers offline (airplane mode).
 - [ ] Control (REQ-SYS-002, T108): on iOS 18, add the control in Control Center and on the Lock Screen,

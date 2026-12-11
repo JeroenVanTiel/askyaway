@@ -1,0 +1,40 @@
+sprint:
+  id: S10
+  name: ios-widgets
+  status: completed   # in_progress | completed | failed | blocked
+  started_at: 2026-12-07T16:00:00Z
+  completed_at: 2026-12-07T18:10:00Z
+  build_host: macOS 26.6.2, Xcode 27.2, iOS 27.2 simulator (iPhone 18 Pro)
+tasks:
+  total: 5
+  completed: 4
+  blocked: 1
+tests:
+  xcodebuild: {passed: 63, failed: 0, breakdown: {SkyAwayTests: 37, SkyAwayWidgetTests: 25, SkyAwayUITests: 1}}
+  swift_core: {passed: 38, failed: 0}
+  string_catalog_check: "swift tools/gen-xcstrings.swift --check: OK"
+contract_violations: 0
+deviations:
+  - "Testable widget code lives in ios/SkyAwayKit/Widget/ (WidgetTimeline, WidgetTimelineSource, WeatherSummary, TierProvider, WidgetPlaces) and the family views in ios/SkyAwayKit/Widget/Views/WidgetViews.swift, because test targets cannot import an app extension. ios/SkyAwayWidget/Provider.swift and ios/SkyAwayWidget/Views/*.swift are thin WidgetKit adapters (family switch, containerBackground, AppIntentConfiguration)."
+  - "Tests are in ios/SkyAwayWidgetTests/ (TimelineTests, WidgetPlacesTests, WidgetSnapshotTests) instead of ios/SkyAwayWidget/Tests/ (S15 decision)."
+  - "The timeline has 96 sky frames at 15-minute steps (as specified) but hands WidgetKit 1,440 one-minute entries that share those frames: with 15-minute entries the big HH:mm clock would be up to 14 minutes wrong. Reload policy is .after(now + 1 h). Tunable via WidgetTimeline.entryStep; verify on device in T072."
+  - "The status line for frames more than 30 min from generated_at is derived on device from the nearest hour's WMO code and the sun (WeatherSummary, a port of pipeline/src/summary-key.ts), because the place file only carries now.summary_key and the widget runs up to 24 h offline. Within 30 min of generated_at, now.summary_key is used as-is."
+  - "Medium status line shows a moment title (moment.<type>.title, {city}) for 24 h after the moment, else the weather summary (UI example shows 'First snow of the winter'; the existing key gives 'First snow in Kraków'). holiday_tomorrow is skipped because its {holiday} placeholder is not guaranteed by moment data."
+  - "Lock screen rectangular shows 'Name · City', then time with temperature, then the full weather summary on a third line; the UI example's short 'rain, 27°' has no docs/strings key."
+  - "ios/SkyAwayWidget/Localizable.xcstrings is a symlink to the generated ios/SkyAwayKit/Localizable.xcstrings: App Intents metadata only accepts bundle: .main below iOS 27.2, so the extension needs the catalog in its own bundle. No copy, no hand edit; gen-xcstrings --check stays green; a test asserts the link target."
+  - "Picker copy uses existing keys: intent title web.brand ('A Sky Away'), parameter and entity type onb.name_label ('Name'). No configurationDisplayName/description (no keys)."
+  - "With no place chosen in the widget configuration, the widget shows the first place in the store; a deleted place falls back to the first place; no places at all shows the empty state (sky over the home city, or over the device time zone's longitude, with no text)."
+  - "A place without a cached place file still shows name, city, local time and a clear sun-based sky (no temperature, no status line)."
+shared_files_touched:
+  - "docs/nfr-results.md: T072 section appended at the end."
+  - "No existing SkyAwayKit, SkyAwayCore, project.pbxproj or scheme file was modified. The S15 placeholder ShellWidget in ios/SkyAwayWidget/SkyAwayWidgetBundle.swift was replaced (owned by S10)."
+blocked_items:
+  - task: T072
+    reason: "Widget memory per family and the 24 h reload count must be measured on a physical iPhone"
+    needs: "Owner: an Apple developer account (DEVELOPMENT_TEAM set, app group group.app.askyaway.ios registered) and an iPhone on iOS 17+; run the SkyAwayPerformance scheme (WidgetMemoryTests is an in-process proxy, < 30 MB), check SkyAwayWidgetExtension in the Xcode memory gauge with one widget of each family, and count getTimeline calls for kind app.askyaway.place over 24 h in Console.app; fill docs/nfr-results.md (REQ-SKY-003)."
+follow_ups:
+  - "Wire the widget keys added to docs/strings on 2026-12-07 (widget.empty, widget.locked, widget.gallery_title, widget.gallery_description, widget.place_label, sky.updated_ago with {hours}) into ios/SkyAwayKit/Widget/Views/WidgetViews.swift, ios/SkyAwayWidget/SelectPlaceIntent.swift and the widget configuration; until then the widget shows no text for those states."
+  - "S11: replace StubTierProvider (SkyAwayKit/Widget/TierProvider.swift) with the StoreKit tier, and pass it to WidgetTimelineSource in ios/SkyAwayWidget/Provider.swift."
+  - "S09/app: call WidgetCenter.shared.reloadTimelines(ofKind: \"app.askyaway.place\") after a place file is cached and after places are added, renamed, reordered or deleted, so widgets pick up changes before the hourly reload."
+  - "Snapshot references are tied to the iPhone 18 Pro / iOS 27.2 simulator; CI must use the same or re-record."
+  - "When docs/strings gets a short-condition key set, the rectangular widget can match the UI example's 'rain, 27°' line exactly."

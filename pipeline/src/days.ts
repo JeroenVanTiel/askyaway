@@ -1,4 +1,4 @@
-import { daysInRange, type ImportantDaysTable } from "@meanwhile/important-days";
+import { daysInRange, type ImportantDaysTable } from "@askyaway/important-days";
 import type { KVNamespace } from "@cloudflare/workers-types";
 import importantDaysTable from "../../data/important-days.v1.json";
 import { isoSubdivision } from "./admin1-iso.ts";

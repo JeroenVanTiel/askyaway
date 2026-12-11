@@ -1,10 +1,10 @@
-# @meanwhile/important-days
+# @askyaway/important-days
 
 Zero-dependency evaluator for the important-days rule table (`/data/important-days.v1.json`,
 schema `/schemas/important-days.v1.schema.json`, spec section 7.3).
 
 ```ts
-import { daysInRange } from "@meanwhile/important-days";
+import { daysInRange } from "@askyaway/important-days";
 daysInRange(table, "NL", "2027-04-20", "2027-06-18");
 // [{ date: "2027-05-09", kind: "important_day", name_key: "day.mothers_day" }]
 ```

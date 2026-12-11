@@ -16,8 +16,8 @@ const validatePayload = new Ajv2020({ allErrors: true, strict: false }).compile(
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const serviceAccount = JSON.stringify({
   type: "service_account",
-  project_id: "meanwhile-test",
-  client_email: "push@meanwhile-test.iam.gserviceaccount.com",
+  project_id: "askyaway-test",
+  client_email: "push@askyaway-test.iam.gserviceaccount.com",
   private_key: privateKey.export({ type: "pkcs8", format: "pem" }),
   token_uri: "https://oauth2.googleapis.com/token",
 });
@@ -39,7 +39,7 @@ function upstream(opts: { tokenTtl?: number; sendStatus?: () => number } = {}) {
     if (url.hostname === "fcm.googleapis.com") {
       sent.push({ auth: new Headers(init?.headers).get("authorization"), body: JSON.parse(String(init?.body)) });
       const status = opts.sendStatus?.() ?? 200;
-      return status === 200 ? Response.json({ name: "projects/meanwhile-test/messages/1" }) : new Response("{}", { status });
+      return status === 200 ? Response.json({ name: "projects/askyaway-test/messages/1" }) : new Response("{}", { status });
     }
     throw new Error(`unexpected request to ${url.hostname}`);
   });
@@ -127,7 +127,7 @@ describe("sender", () => {
     expect(b64urlJson(h)).toEqual({ alg: "RS256", typ: "JWT" });
     const claims = b64urlJson(c);
     expect(claims).toMatchObject({
-      iss: "push@meanwhile-test.iam.gserviceaccount.com",
+      iss: "push@askyaway-test.iam.gserviceaccount.com",
       scope: "https://www.googleapis.com/auth/firebase.messaging",
       aud: "https://oauth2.googleapis.com/token",
       iat: 1_800_000_000,
@@ -140,7 +140,7 @@ describe("sender", () => {
     const u = upstream();
     await createFcmSender({ fetcher: u.fetcher, serviceAccount }).sendMoment("2867714", quake);
     const call = u.calls.find((c) => c.url.hostname === "fcm.googleapis.com")!;
-    expect(call.url.pathname).toBe("/v1/projects/meanwhile-test/messages:send");
+    expect(call.url.pathname).toBe("/v1/projects/askyaway-test/messages:send");
     expect(u.sent[0]!.body.message.topic).toBe("city_2867714");
     expect(validatePayload(u.sent[0]!.body.message.data)).toBe(true);
   });

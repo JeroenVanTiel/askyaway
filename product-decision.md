@@ -1,3 +1,5 @@
+> **Name note (2026-12-11):** "Meanwhile" was the working title of the concept in this document. The app is now called **A Sky Away**; the text below is kept as it was written.
+
 # Product decision record
 
 Last updated 13 November 2026.

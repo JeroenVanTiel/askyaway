@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeSky } from "@meanwhile/sky-model";
+import { computeSky } from "@askyaway/sky-model";
 import { CARD_TEXT_BANDS, TEXT_SCRIM, renderSkySvg, type SkyView } from "./sky-svg.ts";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

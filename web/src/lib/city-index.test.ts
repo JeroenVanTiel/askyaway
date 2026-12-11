@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { gzipSync } from "node:zlib";
-import { createCitySearch } from "@meanwhile/city-search";
+import { createCitySearch } from "@askyaway/city-search";
 import { CITY_INDEX_URL, loadCityIndex } from "./city-index.ts";
 
 const small = {

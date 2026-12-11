@@ -1,6 +1,6 @@
 // Place-file handling shared by the sky card page and the desktop place view. Pure functions where
 // possible so they can be unit-tested; the pages only wire them to the DOM.
-import { computeSky, type SkyExpected } from "@meanwhile/sky-model";
+import { computeSky, type SkyExpected } from "@askyaway/sky-model";
 import { placeFileUrl } from "./config.ts";
 import { format } from "./i18n.ts";
 

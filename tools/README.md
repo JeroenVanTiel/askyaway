@@ -4,7 +4,7 @@ Placeholder. See spec.md section 4 for the role of this directory.
 
 ## gen-xcstrings.swift
 
-Generates `ios/MeanwhileKit/Localizable.xcstrings` (the iOS String Catalog) from
+Generates `ios/SkyAwayKit/Localizable.xcstrings` (the iOS String Catalog) from
 `docs/strings/en.json` and `nl.json`. Never edit the catalog by hand; edit `docs/strings` and run:
 
 ```bash

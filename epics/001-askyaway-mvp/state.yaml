@@ -1,0 +1,69 @@
+epic: 001-askyaway-mvp
+title: A Sky Away v1 (MVP)
+workflow_type: epic
+status: implementing
+source_spec: spec.md
+phases:
+  spec: completed        # /spec.md v0.1.0 written outside the workflow
+  clarify: skipped
+  plan: skipped          # no plan.md; spec.md used directly (see sprint-plan.md)
+  tasks:
+    status: completed
+    completed_at: 2026-12-06T00:00:00Z
+  implement: in_progress
+  optimize: pending
+  ship: pending
+artifacts:
+  sprint_plan: epics/001-askyaway-mvp/sprint-plan.md
+  tasks_index: epics/001-askyaway-mvp/tasks.md
+  contracts: epics/001-askyaway-mvp/contracts/
+contracts:
+  locked: 6
+  pending_review: []
+  approved_at: 2026-12-06    # owner approved the 3 new contracts
+decisions:
+  sky_model: settled 2026-12-06 (sprint-plan.md, "Sky-model decisions")
+  important_days_countries: accepted as proposed for now (T023)
+  city_skylines: post-MVP, spec BL-11
+  city_index: keep full cities1000 incl. population-0 places, about 6.7 MB gz; junk filtered (2026-12-06)
+  sky_decision_7: heavy cloud (>= 70) hides sun and moon (2026-12-06)
+  sky_decision_8: moon_azimuth_deg and moon_x added to the model and sky-fixture.v1 (2026-12-06)
+  cloud_shapes: shared silhouettes in assets/sky/clouds.v1.json, not ellipses (2026-12-06); max two per sky, clear of the time
+  horizon_shape: curved hill in assets/sky/horizon.v1.json (2026-12-06); sun and moon follow the hill surface
+  build_hosts: S08 split 2026-12-06; Windows host has Swift 6.4.3 + JDK 17; S15, S09-S12 need macOS
+  macos_host: rented Mac (macOS 26.6.2, Xcode 27.2, iOS 27.2 simulator) from 2026-12-07
+  strings_2026_12_07: 29 iOS copy keys added to docs/strings (en, nl) for S09 screens and S10 widgets
+  ios_shared_kit: app and widget share a SkyAwayKit framework (place store, strings, sky renderer) (2026-12-07)
+gates:
+  M3:
+    before: S13
+    rule: day30_widget_retention >= 0.40 AND week1_sky_card_send_rate >= 0.25
+    status: pending
+sprints:
+  total: 17
+  completed: 12
+  failed: 0
+  items:
+    - { id: S01, name: contracts-and-scaffold, layer: 1, status: completed }
+    - { id: S02, name: sky-model-reference, layer: 2, status: completed }
+    - { id: S03, name: city-index, layer: 2, status: completed }
+    - { id: S04, name: important-days, layer: 2, status: completed }
+    - { id: S05, name: pipeline-core, layer: 3, status: completed }
+    - { id: S06, name: pipeline-moments, layer: 4, status: completed, blocked_tasks: [T044], blocked_by: cloudflare-account }
+    - { id: S07, name: web, layer: 3, status: completed }
+    - { id: S08, name: ios-core, layer: 3, status: completed, build_host: windows-or-macos }
+    - { id: S15, name: ios-app-shell, layer: 4, status: completed, blocked_tasks: [T102], blocked_by: iphone-12-and-apple-developer-account }
+    - { id: S09, name: ios-live-sky-and-their-day, layer: 5, status: completed, blocked_tasks: [T067], blocked_by: iphone-12-and-apple-developer-account }
+    - { id: S10, name: ios-widgets, layer: 5, status: completed, blocked_tasks: [T072], blocked_by: device-and-apple-developer-account, open_items: [wire-widget-string-keys] }
+    - { id: S11, name: ios-moments-and-paywall, layer: 6, status: completed, completed_at: 2026-12-08, blocked_items: [fcm-firebase-apns, asc-products, real-purchase, device-push] }
+    - { id: S16, name: ios-reach-and-reminders, layer: 7, status: completed, added: 2026-12-08, completed_at: 2026-12-08, blocked_items: [asc-family-sharing, nl-siri-phrases, device-checks, next-locale-translations], proposed_string_keys: awaiting-owner }
+    - { id: S17, name: ios-manage-and-polish, layer: 7, status: pending, added: 2026-12-11, note: "owner UX review (manage places, photo in their sky, settings and paywall gaps); strings awaiting owner approval" }
+    - { id: S12, name: integration-privacy-release-readiness, layer: 8, status: blocked, blocked_by: macos-host }
+    - { id: S13, name: android-foundation, layer: 9, status: blocked, blocked_by: M3 }
+    - { id: S14, name: android-parity, layer: 10, status: pending }
+layers:
+  total: 10
+  completed: 7
+tasks:
+  total: 118
+last_updated: 2026-12-11T00:00:00Z

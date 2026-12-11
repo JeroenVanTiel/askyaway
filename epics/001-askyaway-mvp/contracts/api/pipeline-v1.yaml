@@ -1,0 +1,110 @@
+openapi: 3.1.0
+info:
+  title: A Sky Away pipeline API
+  version: 1.0.0
+  description: |
+    Public, unauthenticated, read-only API served by the Cloudflare Worker (spec §7.2).
+    LOCKED for epic 001-askyaway-mvp. Changes require a new version path (/v2) and a
+    contract-change note in sprint-plan.md.
+
+    Privacy invariants (REQ-PLC-004, §9):
+    - There is no endpoint that accepts a request body. No POST/PUT/PATCH/DELETE routes exist.
+    - The only client-supplied value is city_id in the path.
+    - Responses never contain user identifiers, push tokens or request metadata.
+servers:
+  - url: https://data.{domain}
+    variables:
+      domain:
+        default: example.invalid
+        description: Production domain pending OQ-01
+paths:
+  /v1/places/{city_id}.json:
+    get:
+      operationId: getPlaceFile
+      summary: Place file for one city
+      description: |
+        - R2 object exists and generated_at < 3h old → return it.
+        - Stale object exists → return it and enqueue a rebuild.
+        - No object → build synchronously (8s timeout) and return.
+        - Records last_requested_at (date resolution) for city_id in KV. No per-client counters.
+      parameters:
+        - name: city_id
+          in: path
+          required: true
+          description: GeoNames id
+          schema:
+            type: string
+            pattern: '^[0-9]+$'
+      responses:
+        '200':
+          description: Place file
+          headers:
+            Cache-Control:
+              schema: { type: string, const: 'public, max-age=900, stale-while-revalidate=10800' }
+            Access-Control-Allow-Origin:
+              schema: { type: string, const: '*' }
+            Content-Type:
+              schema: { type: string, const: application/json }
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/place-file.v1.schema.json'
+        '400':
+          description: city_id does not match ^[0-9]+$
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: city_id not in GeoNames index
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: Build failed and no stale object exists
+          headers:
+            Retry-After:
+              schema: { type: integer }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /v1/health:
+    get:
+      operationId: getHealth
+      summary: Build version and active-city counts
+      responses:
+        '200':
+          description: Health
+          headers:
+            Cache-Control:
+              schema: { type: string, const: 'no-store' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+components:
+  schemas:
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          enum: [invalid_city_id, unknown_city, build_failed]
+    Health:
+      type: object
+      additionalProperties: false
+      required: [version, active_cities_7d, place_files]
+      properties:
+        version: { type: string, description: Git SHA or semver of the deployed Worker }
+        active_cities_7d: { type: integer, minimum: 0 }
+        place_files: { type: integer, minimum: 0 }
+        upstream_calls_today:
+          type: object
+          description: Aggregate cost signal for the M0 cost dashboard (NFR-003, NFR-004)
+          additionalProperties: { type: integer, minimum: 0 }
+x-push:
+  description: Moments are delivered by FCM topic, not by this API.
+  payload_schema: '../schemas/push-payload.v1.schema.json'
+x-cron:
+  - { schedule: '0 */3 * * *', job: refresh_active_cities }
+  - { schedule: '*/10 * * * *', job: earthquake_watch }
+  - { schedule: '0 3 * * *', job: prune }

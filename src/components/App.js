@@ -11,7 +11,7 @@ export class App {
   }
 
   init() {
-    console.log('Meanwhile app initialized');
+    console.log('A Sky Away app initialized');
 
     // Initialize our components
     this.personCityModel = new PersonCityModel();
@@ -50,7 +50,7 @@ export class App {
 
     // Send a sample notification
     this.notificationSystem.sendNotification(
-      'Welcome to Meanwhile!',
+      'Welcome to A Sky Away!',
       'Your first person has been added',
       'info'
     );

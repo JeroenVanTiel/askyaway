@@ -1,0 +1,35 @@
+version: "1.0"
+created: 2026-12-06T00:18:12Z
+last_updated: 2026-12-06T00:18:12Z
+goal:
+  original_prompt: "Sprint S01 contracts-and-scaffold of epic 001-askyaway-mvp"
+  expanded_description: "Monorepo layout, CI validation, locked contracts published to /schemas, 3 sample place files, string catalogues."
+  success_criteria:
+    - "All schemas compile under draft 2020-12"
+    - "All fixtures/place-files validate and are < 24000 bytes"
+    - "en.json and nl.json have identical key sets"
+  constraints:
+    - "Do not modify epics/001-askyaway-mvp/contracts/**"
+features:
+  - {id: T001, name: "Create monorepo layout from spec 4", status: passing, test_file: "", impl_file: package.json, priority: 1, dependencies: [], domain: general}
+  - {id: T002, name: "CI check: schemas compile and examples validate", status: passing, test_file: tools/validate-schemas.ts, impl_file: tools/validate-schemas.ts, priority: 2, dependencies: [T001], domain: general}
+  - {id: T003, name: "Publish the six locked contracts to /schemas", status: passing, test_file: tools/validate-schemas.ts, impl_file: schemas, priority: 3, dependencies: [T002], domain: api}
+  - {id: T004, name: "Hand-write 3 sample place files", status: passing, test_file: tools/validate-schemas.ts, impl_file: fixtures/place-files, priority: 4, dependencies: [T003], domain: general}
+  - {id: T005, name: "CI check: string catalogues have identical keys", status: passing, test_file: tools/check-strings.ts, impl_file: tools/check-strings.ts, priority: 5, dependencies: [T001], domain: general}
+  - {id: T006, name: "Seed string catalogues and key conventions", status: passing, test_file: tools/check-strings.ts, impl_file: docs/strings, priority: 6, dependencies: [T005], domain: general}
+log:
+  - {timestamp: 2026-12-06T00:25:00Z, agent: worker, action: completed_feature, feature_id: T001, result: "Monorepo layout, npm workspaces, root config; npm ci succeeds"}
+  - {timestamp: 2026-12-06T00:35:00Z, agent: worker, action: completed_feature, feature_id: T002, result: "validate-schemas.ts + vitest tests; red confirmed (empty /schemas fails); CI workflow added"}
+  - {timestamp: 2026-12-06T00:45:00Z, agent: worker, action: completed_feature, feature_id: T003, result: "6 contracts copied byte-identical; 5 schemas compile; redocly lint clean via redocly.yaml (3 rules off); x-* keywords registered in Ajv"}
+  - {timestamp: 2026-12-06T00:55:00Z, agent: worker, action: completed_feature, feature_id: T004, result: "3 place files via tools/gen-place-files.ts (7.4-8.3 KB each); validate; NOAA sun times"}
+  - {timestamp: 2026-12-06T01:00:00Z, agent: worker, action: completed_feature, feature_id: T005, result: "check-strings.ts + 5 unit tests green; repo-catalogue test red until T006 (expected)"}
+  - {timestamp: 2026-12-06T01:05:00Z, agent: worker, action: completed_feature, feature_id: T006, result: "en.json and nl.json (84 keys each) plus README conventions; check:strings OK"}
+tried: {}
+current: {feature_id: null, started_at: null, status: idle}
+tests: {total: 16, passing: 16, failing: 0, skipped: 0, last_run: 2026-12-06T01:10:00Z, command: "npm test", coverage: null}
+metadata:
+  workflow_type: sprint
+  parent_epic: 001-askyaway-mvp
+  sprint_id: S01
+  source: migrated_from_tasks
+  migration_date: 2026-12-06T00:18:12Z

@@ -1,0 +1,44 @@
+sprint:
+  id: S17
+  name: ios-manage-and-polish
+  status: completed   # in_progress | completed | failed | blocked
+  started_at: 2026-12-10T12:00:00Z
+  completed_at: 2026-12-10T17:15:00Z
+  build_host: macOS 26.6.2, Xcode 27.2, iOS 27.2 simulator (iPhone 17, freshly created)
+  branch: sprint/S17-ios-manage-and-polish
+tasks:
+  total: 8
+  completed: 8
+  blocked: 0
+progress:
+  done: [T111, T112, T113, T114, T115, T116, T117, T118]
+tests:
+  xcode_full_suite: "250 passed, 0 failed, exit 0 (unit 152, widget 41, UI incl. manage places, warnings note; tours skipped)"
+  skyaway_core_swift_test: 105 passing
+  store_tests_repeat: "Store, FamilySharing and PlaceLimit tests 5 consecutive iterations on a new simulator, 105/105"
+  strings_check: "gen-xcstrings --check OK (214 keys, en, nl)"
+  command: "nice -n 15 xcodebuild test -jobs 4 -scheme SkyAway -destination 'platform=iOS Simulator,id=<new iPhone 17, iOS 27.2>' -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 120"
+review:
+  screenshots: "epics/001-askyaway-mvp/sprints/S17/review/ (not committed); owner approved 01-07 and 09, retakes 08, 10, 11, 12 after the tweaks"
+  demo_video: "epics/001-askyaway-mvp/sprints/S17/review/demo/ (mp4 not committed; chapters.txt beside it); SkyAwayUITests/DemoTour with TEST_RUNNER_MW_DEMO=1"
+  owner_tweaks: "StandBy night hides the photo; small widget photo 80% (SkyPhotoLayer.smallWidgetScale)"
+  regenerate: "TEST_RUNNER_MW_SCREENSHOTS=1 xcodebuild test ... -only-testing:SkyAwayUITests/ReviewScreenshotTour -resultBundlePath <path>; xcrun xcresulttool export attachments"
+deviations:
+  - "Widget screenshots are the snapshot renders of the same widget views (photo-widget-*.png); home-screen widgets cannot be placed on a simulator home screen from a test."
+  - "The People swipe action is a red, non-destructive button instead of onDelete: onDelete and destructive swipe actions remove the row before the confirmation is answered, so cancelling left it missing."
+  - "On iOS 27 the delete and remove-photo confirmations show as a popover without a Cancel button; tapping outside cancels (same cancelDeletion path)."
+  - "The photo is drawn as a SwiftUI layer between the sky and the text (SkyPhotoLayer), not in the sky Canvas, so every no-photo snapshot is byte-for-byte unchanged."
+  - "The test photo is drawn in code (TestSupport/TestPhoto.swift and the debug -seedPhoto flag) because /fixtures is a locked contract."
+  - "StoreKit test state on a long-used simulator degrades (the epic branch also failed testExpiryDowngradesToFree 2/5 there); counts above are from freshly created simulators."
+  - "Per-place waking hours and the awake reminder moved from the Settings list into each place's screen."
+  - "T118: the note is also drawn into the shared card image, so a forwarded warning keeps its caveat; the web /s/ page part is left for the web sprint."
+  - "Demo: simctl push rejects content-available-only payloads, so the storm uses -deliverTestMoment (same handlePush path); widgets on the home screen cannot be placed by script."
+placeholders:
+  - "AppConfig.termsOfUseURL: Apple standard EULA until the owner publishes their own Terms of Use."
+  - "AppConfig.supportEmail: support@askyaway.example.invalid until the owner picks an address."
+blocked_items:
+  - task: S17-device-checks
+    reason: "PhotosPicker with a real library, the widgets with a photo on a home screen and in StandBy, and mail drafting need a physical iPhone."
+    needs: "Owner: check the photo on device (add, replace, remove), the widgets and StandBy, and Send feedback."
+follow_ups:
+  - "Replace the two placeholders in AppConfig when the owner decides."

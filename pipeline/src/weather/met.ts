@@ -1,7 +1,7 @@
-import { sunPosition } from "@meanwhile/sky-model";
+import { sunPosition } from "@askyaway/sky-model";
 import { HOURLY_COUNT, round, type Place, type Weather, type WeatherHour } from "./types.ts";
 
-export const DEFAULT_MET_USER_AGENT = "Meanwhile/0.1 (+https://example.invalid/contact)";
+export const DEFAULT_MET_USER_AGENT = "ASkyAway/0.1 (+https://example.invalid/contact)";
 
 export function metUrl(place: Place): string {
   return `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${place.lat}&lon=${place.lon}`;

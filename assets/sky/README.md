@@ -3,7 +3,7 @@
 `clouds.v1.json` holds the cloud silhouettes and layouts for the `clouds_light` and
 `clouds_heavy` overlays. The web, iOS and Android renderers all draw from this one file, so
 clouds look the same everywhere. Owner decisions (2026-12-06): clouds are never ellipses, they
-look like clouds in the flat, calm style of the UI examples (`Meanwhile — UI example-png/`),
+look like clouds in the flat, calm style of the UI examples (`A Sky Away — UI example-png/`),
 there are at most two per sky, and they stay clear of the time in the top-left. Overcast comes
 mostly from the desaturated gradient, not from more clouds.
 

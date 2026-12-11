@@ -7,7 +7,7 @@
   "onb.preview_caption": "The sky over {city} right now",
   "onb.cta": "Show their sky",
   "onb.widget_title": "Keep their sky on your home screen",
-  "onb.widget_body": "Touch and hold your home screen, tap the add button, and choose Meanwhile. Their sky will be there every time you look.",
+  "onb.widget_body": "Touch and hold your home screen, tap the add button, and choose {app}. Their sky will be there every time you look.",
   "onb.widget_later": "Later",
   "onb.name_hint": "Stays on this phone.",
   "onb.result_now": "{time} now",
@@ -22,8 +22,8 @@
   "widget.gallery_title": "Their sky",
   "widget.gallery_description": "The sky, time and weather where they are.",
   "widget.place_label": "Person",
-  "widget.empty": "Add someone in Meanwhile",
-  "widget.locked": "Unlock in Meanwhile",
+  "widget.empty": "Add someone in {app}",
+  "widget.locked": "Unlock in {app}",
 
   "wx.clear.none.day": "Clear and sunny",
   "wx.clear.none.night": "Clear night",
@@ -204,11 +204,11 @@
   "shortcut.show_sky": "Show {place}'s sky in {app}",
   "shortcut.show_sky_alt": "Show the sky at {place} in {app}",
 
-  "web.brand": "Meanwhile",
+  "web.brand": "A Sky Away",
   "web.lang.switch": "Nederlands",
 
   "web.landing.title": "See the sky over the people you miss",
-  "web.landing.description": "Meanwhile shows the sky, the weather and the local time where the people you miss are.",
+  "web.landing.description": "A Sky Away shows the sky, the weather and the local time where the people you miss are.",
   "web.landing.lede": "The sky, the weather and the local time where the people you miss are. See at a glance when it is a good time to call.",
   "web.landing.cta.appstore": "Download on the App Store",
   "web.landing.cta.playstore": "Get it on Google Play",
@@ -222,7 +222,7 @@
 
   "web.card.loading": "Loading the sky...",
   "web.card.label": "{city}, {time}, {temp}, {summary}",
-  "web.card.install_title": "Keep their sky close with Meanwhile",
+  "web.card.install_title": "Keep their sky close with A Sky Away",
   "web.card.error": "The sky could not be loaded right now. Please try again later.",
   "web.notfound.title": "We could not find that place",
   "web.notfound.body": "Check the link, or look up a city on the web.",

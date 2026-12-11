@@ -1,7 +1,7 @@
 // Loads the offline city index (city-index.v1, 6.7 MB gzipped). Only the place page calls this, and
 // only when the search is first used. The file is a static asset of this site, so searching never
 // leaves the browser (REQ-PLC-002).
-import type { CityIndexData } from "@meanwhile/city-search";
+import type { CityIndexData } from "@askyaway/city-search";
 
 export const CITY_INDEX_URL = "/city-index.v1.json.gz";
 

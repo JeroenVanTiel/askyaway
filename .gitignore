@@ -20,8 +20,8 @@ pipeline/dist/
 .claude/worktrees/
 .claude/tsc-cache/
 .claude/settings.local.json
-# duplicate of the "Meanwhile — UI example-png/" folder
-Meanwhile — UI example-png.zip
+# duplicate of the "A Sky Away — UI example-png/" folder
+A Sky Away — UI example-png.zip
 
 # Xcode user state
 ios/**/xcuserdata/

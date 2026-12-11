@@ -1,3 +1,5 @@
+> **Name note (2026-12-11):** "Meanwhile" was the working title of the concept in this document. The app is now called **A Sky Away**; the text below is kept as it was written.
+
 # Round two: 20 new concepts under brief v2
 
 13 November 2026. Scored against Meanwhile, the one concept kept from round one.

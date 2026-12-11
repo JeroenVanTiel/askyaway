@@ -50,7 +50,7 @@ describe("wrangler.toml", () => {
 
   it("does not hard-code a personal contact in the MET User-Agent", () => {
     const m = /MET_USER_AGENT = "([^"]+)"/.exec(wranglerToml);
-    expect(m?.[1]).toBe("Meanwhile/0.1 (+https://example.invalid/contact)");
+    expect(m?.[1]).toBe("ASkyAway/0.1 (+https://example.invalid/contact)");
     expect(m?.[1]).not.toMatch(/@/);
   });
 });

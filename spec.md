@@ -1,11 +1,11 @@
 ---
-spec: meanwhile
+spec: askyaway
 spec_version: 0.2.3
 status: draft
 updated: 2026-12-11
 owner: product owner (solo founder)
-product_name: Meanwhile        # working title, not trademark-checked (OQ-01)
-tagline: "Meanwhile, where they are."
+product_name: A Sky Away       # chosen 2026-12-11; askyaway.app and askyaway.com registered; trademark check still open (OQ-01)
+tagline: "Their sky, close by."   # proposal after the rename, owner to confirm
 scope:
   customers: [EU, EEA, UK, CH]
   data_coverage: worldwide      # watched cities may be anywhere
@@ -20,11 +20,11 @@ platforms:
 currency: EUR
 ---
 
-# Meanwhile: build specification
+# A Sky Away: build specification
 
 ## 0. How to read this file
 
-- This file is the single source of truth for building Meanwhile v1 (MVP). Where it conflicts with other documents, this file wins.
+- This file is the single source of truth for building A Sky Away v1 (MVP). Where it conflicts with other documents, this file wins.
 - Requirement IDs are stable. Code, tests and commits reference them (`REQ-SKY-003`). Never renumber; deprecate instead.
 - Keywords **MUST**, **MUST NOT**, **SHOULD**, **MAY** follow RFC 2119.
 - Blocks fenced as `yaml` or `json` are normative and machine-parsed. Prose explains them.
@@ -34,7 +34,7 @@ currency: EUR
 
 ## 1. Product summary
 
-Meanwhile is a live window to the places where the people you miss are: their sky, their local time and what kind of day it is there.
+A Sky Away is a live window to the places where the people you miss are: their sky, their local time and what kind of day it is there.
 
 The user adds a person (a name, stored only on the device) and a city. The app shows that city's sky as it is now, drawn from the sun's real position and the current weather, with local time and temperature. It tells the user when both are awake, what holidays are coming there, and sends a few notifications a month when something notable happens there.
 
@@ -412,14 +412,14 @@ dedupe: Same type for the same city within 7 days is one moment (except earthqua
 pricing:
   currency: EUR
   products:
-    - id: meanwhile.premium.monthly
+    - id: askyaway.premium.monthly
       price: 2.99
       period: P1M
-    - id: meanwhile.premium.yearly
+    - id: askyaway.premium.yearly
       price: 19.99
       period: P1Y
       display: shown first, as default
-    - id: meanwhile.premium.lifetime
+    - id: askyaway.premium.lifetime
       price: 49.99
       type: non-consumable
   assumption: true
@@ -905,7 +905,7 @@ backlog:
 ```yaml
 open_questions:
   - id: OQ-01
-    q: Is "Meanwhile" available as an app-store name and trademark in the EU and Benelux?
+    q: Is "A Sky Away" available as an app-store name and trademark in the EU and Benelux?
     blocking: true
     blocks: M5
   - id: OQ-02

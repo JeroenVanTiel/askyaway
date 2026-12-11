@@ -7,7 +7,7 @@
   "onb.preview_caption": "De lucht boven {city} op dit moment",
   "onb.cta": "Toon hun lucht",
   "onb.widget_title": "Houd hun lucht op je beginscherm",
-  "onb.widget_body": "Houd je beginscherm ingedrukt, tik op de plusknop en kies Meanwhile. Zo zie je hun lucht elke keer dat je kijkt.",
+  "onb.widget_body": "Houd je beginscherm ingedrukt, tik op de plusknop en kies {app}. Zo zie je hun lucht elke keer dat je kijkt.",
   "onb.widget_later": "Later",
   "onb.name_hint": "Blijft op deze telefoon.",
   "onb.result_now": "nu {time}",
@@ -22,8 +22,8 @@
   "widget.gallery_title": "Hun lucht",
   "widget.gallery_description": "De lucht, de tijd en het weer waar zij zijn.",
   "widget.place_label": "Persoon",
-  "widget.empty": "Voeg iemand toe in Meanwhile",
-  "widget.locked": "Ontgrendel in Meanwhile",
+  "widget.empty": "Voeg iemand toe in {app}",
+  "widget.locked": "Ontgrendel in {app}",
 
   "wx.clear.none.day": "Helder en zonnig",
   "wx.clear.none.night": "Heldere nacht",
@@ -204,11 +204,11 @@
   "shortcut.show_sky": "Toon de lucht bij {place} in {app}",
   "shortcut.show_sky_alt": "Laat de lucht bij {place} zien in {app}",
 
-  "web.brand": "Meanwhile",
+  "web.brand": "A Sky Away",
   "web.lang.switch": "English",
 
   "web.landing.title": "Zie de lucht boven de mensen die je mist",
-  "web.landing.description": "Meanwhile toont de lucht, het weer en de lokale tijd waar de mensen zijn die je mist.",
+  "web.landing.description": "A Sky Away toont de lucht, het weer en de lokale tijd waar de mensen zijn die je mist.",
   "web.landing.lede": "De lucht, het weer en de lokale tijd waar de mensen zijn die je mist. Zie in één oogopslag wanneer het een goed moment is om te bellen.",
   "web.landing.cta.appstore": "Download in de App Store",
   "web.landing.cta.playstore": "Ontdek het op Google Play",
@@ -222,7 +222,7 @@
 
   "web.card.loading": "De lucht wordt geladen...",
   "web.card.label": "{city}, {time}, {temp}, {summary}",
-  "web.card.install_title": "Houd hun lucht dichtbij met Meanwhile",
+  "web.card.install_title": "Houd hun lucht dichtbij met A Sky Away",
   "web.card.error": "De lucht kon nu niet worden geladen. Probeer het later opnieuw.",
   "web.notfound.title": "We konden die plek niet vinden",
   "web.notfound.body": "Controleer de link, of zoek een stad op het web.",
