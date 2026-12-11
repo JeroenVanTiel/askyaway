@@ -23,8 +23,8 @@ struct PaywallScreen: View {
                         .accessibilityLabel(Text(verbatim: Copy.optional(Copy.Keys.cardNotNow) ?? Copy.text("onb.widget_later")))
                         .accessibilityIdentifier("pay.close")
                 }
-                Text(verbatim: Copy.text("pay.title")).font(.largeTitle.bold()).foregroundStyle(Theme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: Copy.text("pay.title")).font(.title.bold()).foregroundStyle(Theme.ink)
+                    .singleLine()
                     .accessibilityAddTraits(.isHeader)
                 Text(verbatim: Copy.text("pay.body")).font(.title3).foregroundStyle(Theme.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)

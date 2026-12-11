@@ -16,31 +16,14 @@ struct SkyPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             skyBlock
-            // At accessibility sizes the badge moves below the text so names are not squeezed.
-            let layout = typeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-                : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
-            layout {
-                VStack(alignment: .leading, spacing: 4) {
-                    (Text(verbatim: model.name).fontWeight(.semibold).foregroundColor(Theme.ink)
-                        + Text(verbatim: " ")
-                        + Text(verbatim: model.city).foregroundColor(Theme.inkSecondary))
-                        .font(.title3)
-                    if !model.summary.isEmpty {
-                        Text(verbatim: model.summary)
-                            .font(.body)
-                            .foregroundStyle(Theme.inkSecondary)
-                    }
-                    if let stale = model.staleLabel {
-                        Text(verbatim: stale)
-                            .font(.footnote)
-                            .foregroundStyle(Theme.inkSecondary)
-                            .accessibilityIdentifier("panel.stale")
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if model.badge != .none {
-                    CallBadgeView(badge: model.badge)
+            // The badge sits beside the text when every line fits there on one line; otherwise
+            // (long Dutch badge, accessibility sizes) it moves below so the text keeps the full width.
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 12) { textColumn; badge }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .center, spacing: 12) { textColumn; badge }
+                    VStack(alignment: .leading, spacing: 12) { textColumn; badge }
                 }
             }
         }
@@ -50,6 +33,36 @@ struct SkyPanel: View {
         .accessibilityValue(Text(verbatim: badgeText))
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("panel")
+    }
+
+    private var textColumn: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            (Text(verbatim: model.name).fontWeight(.semibold).foregroundColor(Theme.ink)
+                + Text(verbatim: " ")
+                + Text(verbatim: model.city).foregroundColor(Theme.inkSecondary))
+                .font(.title3)
+                .singleLine()
+            if !model.summary.isEmpty {
+                Text(verbatim: model.summary)
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.inkSecondary)
+                    .singleLine()
+            }
+            if let stale = model.staleLabel {
+                Text(verbatim: stale)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.inkSecondary)
+                    .singleLine()
+                    .accessibilityIdentifier("panel.stale")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder private var badge: some View {
+        if model.badge != .none {
+            CallBadgeView(badge: model.badge)
+        }
     }
 
     /// The badge is read as the panel's value, after the label.
@@ -105,10 +118,11 @@ struct CallBadgeView: View {
         if let key = badge.stringKey {
             let good = badge == .goodTime
             Text(verbatim: Copy.text(key))
-                .font(.callout.weight(good ? .semibold : .medium))
+                .font(.subheadline.weight(good ? .semibold : .medium))
                 .foregroundStyle(good ? Theme.onAccent : Theme.inkSecondary)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, 14)
+                .singleLine()
+                .padding(.horizontal, 12)
                 .padding(.vertical, 8)
                 .background {
                     Capsule().fill(good ? Theme.accent : Color.clear)
