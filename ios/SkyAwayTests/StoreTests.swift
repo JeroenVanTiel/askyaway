@@ -12,6 +12,9 @@ final class StoreTests: XCTestCase {
     private var session: SKTestSession!
     private var defaults: UserDefaults!
     private var store: Store!
+    /// Restore in tests looks for up to 10 s (production: 4 × 300 ms), since StoreKitTest sometimes
+    /// takes seconds to show a purchase to a second Store.
+    static let patientAttempts = 50
 
     override func setUp() async throws {
         session = try SKTestSession(contentsOf: TestRepo.url("ios/SkyAway/SkyAway.storekit"))
@@ -101,7 +104,8 @@ final class StoreTests: XCTestCase {
         try await buy("askyaway.premium.lifetime")
         var synced = false
         // Its own defaults: `store` already wrote the tier to the shared ones.
-        let fresh = Store(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!, sync: { synced = true })
+        let fresh = Store(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!, sync: { synced = true },
+                          restoreAttempts: Self.patientAttempts, restoreInterval: .milliseconds(200))
         XCTAssertFalse(fresh.isPremium)
         await fresh.restore()
         XCTAssertTrue(synced, "restore asks the App Store to sync")
@@ -113,7 +117,8 @@ final class StoreTests: XCTestCase {
 
     func testRestoreReportsWhatItFound() async throws {
         try await buy("askyaway.premium.lifetime")
-        let fresh = Store(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!, sync: {})
+        let fresh = Store(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!, sync: {},
+                          restoreAttempts: Self.patientAttempts, restoreInterval: .milliseconds(200))
         XCTAssertFalse(fresh.isPremium)
         let outcome = await fresh.restore()
         XCTAssertEqual(outcome, .restored)
@@ -319,10 +324,14 @@ final class FamilySharingTests: XCTestCase {
 
 /// A purchase made through the test session can take a moment to reach `currentEntitlements`.
 @MainActor
-func waitForPremium(_ store: Store, _ expected: Bool = true) async throws {
+/// Waits up to 10 s for StoreKitTest to deliver a purchase to `currentEntitlements`, and fails here,
+/// not in a later assert, when it never arrives.
+func waitForPremium(_ store: Store, _ expected: Bool = true,
+                    file: StaticString = #filePath, line: UInt = #line) async throws {
     await store.refreshEntitlements()
-    for _ in 0..<50 where store.isPremium != expected {
+    for _ in 0..<100 where store.isPremium != expected {
         try await Task.sleep(for: .milliseconds(100))
         await store.refreshEntitlements()
     }
+    XCTAssertEqual(store.isPremium, expected, "StoreKitTest did not deliver the entitlement within 10 s", file: file, line: line)
 }

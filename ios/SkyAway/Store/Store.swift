@@ -27,12 +27,18 @@ final class Store {
     /// The clock entitlements are judged against; tests move it past an expiration date instead of
     /// waiting for StoreKitTest to deliver the expiry.
     @ObservationIgnored var now: () -> Date = Date.init
+    /// How often and how far apart restore re-reads `currentEntitlements` after the sync.
+    @ObservationIgnored private let restoreAttempts: Int
+    @ObservationIgnored private let restoreInterval: Duration
 
     init(defaults: UserDefaults = AppSettings.shared.defaults, forcePremium: Bool = false,
-         sync: @escaping () async throws -> Void = { try await AppStore.sync() }) {
+         sync: @escaping () async throws -> Void = { try await AppStore.sync() },
+         restoreAttempts: Int = 4, restoreInterval: Duration = .milliseconds(300)) {
         self.defaults = defaults
         self.forcePremium = forcePremium
         self.sync = sync
+        self.restoreAttempts = restoreAttempts
+        self.restoreInterval = restoreInterval
         // Last verified tier until StoreKit answers, so a premium user never sees a flash of locks.
         isPremium = forcePremium || AppGroupTierProvider(defaults: defaults).isPremium
     }
@@ -74,8 +80,8 @@ final class Store {
             await refreshEntitlements()
             return isPremium ? .restored : .failed
         }
-        for attempt in 0..<4 {
-            if attempt > 0 { try? await Task.sleep(for: .milliseconds(300)) }
+        for attempt in 0..<max(restoreAttempts, 1) {
+            if attempt > 0 { try? await Task.sleep(for: restoreInterval) }
             await refreshEntitlements()
             if isPremium { return .restored }
         }
