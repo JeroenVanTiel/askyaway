@@ -146,12 +146,20 @@ enum DebugTestMoment {
 
     @MainActor
     static func deliverIfRequested(_ model: AppModel) async {
-        guard requested, let place = model.places.first else { return }
+        // `-testMomentCity <city_id>` and `-testMomentType <type>` pick the moment (demo recording);
+        // by default the first place's first snow.
+        let defaults = UserDefaults.standard
+        let cityId = defaults.string(forKey: "testMomentCity")
+        guard requested, let place = model.places.first(where: { cityId == nil || $0.cityId == cityId }) else { return }
         model.debugNotificationStatus = "\(await model.moments.notifications.authorizationStatus())"
-        try? await Task.sleep(for: .seconds(1))
+        try? await Task.sleep(for: .seconds(defaults.double(forKey: "testMomentDelay").clamped(1, 30)))
         await model.handlePush(userInfo: ["v": "1", "city_id": place.cityId, "moment_id": "debug-\(UUID().uuidString.prefix(8))",
-                                          "type": "first_snow", "severity": "severe"])
+                                          "type": defaults.string(forKey: "testMomentType") ?? "first_snow", "severity": "severe"])
     }
+}
+
+private extension Double {
+    func clamped(_ low: Double, _ high: Double) -> Double { Swift.min(Swift.max(self, low), high) }
 }
 
 /// Hidden element carrying the notification status seen before the test moment.
