@@ -2,7 +2,7 @@
 // app on that place's Their day. The request goes through the app group (PlaceOpenRequest), so it
 // works whether perform() runs in the app or arrives before the scene is up.
 import AppIntents
-import MeanwhileKit
+import SkyAwayKit
 
 struct ShowPlaceSkyIntent: AppIntent {
     static var title = LocalizedStringResource("siri.title.show_sky", defaultValue: "Show their sky", table: "Localizable")

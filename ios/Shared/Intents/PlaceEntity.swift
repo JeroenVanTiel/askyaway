@@ -4,12 +4,12 @@
 // nothing touches the network, so display names never leave the device (REQ-PLC-001, REQ-PLC-004).
 import AppIntents
 import SwiftData
-import MeanwhileKit
+import SkyAwayKit
 
 struct PlaceEntity: AppEntity {
     // docs/strings has no widget-specific key yet; "Name" (onb.name_label) labels the picker. The
-    // strings come from the extension's own bundle: MeanwhileWidget/Localizable.xcstrings is a
-    // symlink to the generated MeanwhileKit catalog (App Intents metadata needs `bundle: .main`).
+    // strings come from the extension's own bundle: SkyAwayWidget/Localizable.xcstrings is a
+    // symlink to the generated SkyAwayKit catalog (App Intents metadata needs `bundle: .main`).
     // Names are verbatim (stringLiteral), never catalog keys.
     static var typeDisplayRepresentation = TypeDisplayRepresentation(
         name: LocalizedStringResource("onb.name_label", table: "Localizable"))
