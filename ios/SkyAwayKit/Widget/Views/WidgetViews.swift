@@ -23,6 +23,12 @@ public struct WidgetContent {
         model.frame?.tempC.map { TemperatureFormat.string(celsius: $0, unit: unit) }
     }
     public var summary: String? { model.frame?.summaryKey.map { L10n.string($0) } }
+    /// Empty state (no place chosen): "Add someone in A Sky Away".
+    public var emptyText: String { L10n.string("widget.empty", ["app": unbrokenBrand]) }
+    /// Lock-screen families without premium (REQ-PLC-003): "Unlock in A Sky Away".
+    public var lockedText: String { L10n.string("widget.locked", ["app": unbrokenBrand]) }
+    /// The brand with no-break spaces, so a wrapped line never splits it ("in A / Sky Away").
+    private var unbrokenBrand: String { L10n.string("web.brand").replacingOccurrences(of: " ", with: "\u{00A0}") }
     /// Medium status line: a recent moment, else the weather summary.
     public var statusLine: String? {
         if let moment = model.frame?.moment { return L10n.string(moment.key, moment.args) }
@@ -74,7 +80,8 @@ public struct WidgetSkyBackground: View {
 
     public var body: some View {
         if let sky = model.frame?.sky ?? WidgetTimeline.backdropSky(at: model.date, home: home) {
-            SkyCanvas(sky: sky, shape: shape, scrim: model.place != nil)
+            // The scrim keeps the white text at AA, the empty state's invitation included.
+            SkyCanvas(sky: sky, shape: shape, scrim: true)
                 .overlay { if style == .night { Color.black.opacity(style.dimming) } }
                 // Small, medium and StandBy only: lock-screen families never draw this background.
                 .overlay { SkyPhotoLayer(photo: photo, scale: photoScale) }
@@ -123,6 +130,24 @@ private struct BigTime: View {
     }
 }
 
+/// Empty home-screen families: the invitation at the bottom-left, over the darker end of the scrim.
+private struct EmptyMessage: View {
+    let text: String
+    let size: CGFloat
+
+    var body: some View {
+        Text(verbatim: text)
+            .font(.system(size: size, weight: .semibold))
+            .foregroundStyle(.white)
+            .lineLimit(3)
+            .minimumScaleFactor(0.8)
+            .padding(16)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: text))
+    }
+}
+
 /// systemSmall: name, city, temperature, big time over the sky.
 public struct SmallWidgetView: View {
     public var content: WidgetContent
@@ -131,7 +156,7 @@ public struct SmallWidgetView: View {
 
     public var body: some View {
         if content.model.place == nil {
-            Color.clear
+            EmptyMessage(text: content.emptyText, size: 15)
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 HeaderView(content: content)
@@ -154,7 +179,7 @@ public struct MediumWidgetView: View {
 
     public var body: some View {
         if content.model.place == nil {
-            Color.clear
+            EmptyMessage(text: content.emptyText, size: 17)
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 HeaderView(content: content)
@@ -177,13 +202,40 @@ public struct MediumWidgetView: View {
     }
 }
 
-/// Lock screen without premium (REQ-PLC-003): a lock, no copy (docs/strings has no key for it yet).
-private struct LockedAccessory: View {
+/// accessoryRectangular without a picture of its own: an icon and one short line of copy
+/// (locked: "Unlock in A Sky Away", empty: "Add someone in A Sky Away").
+private struct RectangularNotice: View {
+    let symbol: String
+    let text: String
+
     var body: some View {
-        Image(systemName: "lock.fill")
+        HStack(spacing: 6) {
+            Image(systemName: symbol)
+                .font(.system(size: 15, weight: .semibold))
+                .accessibilityHidden(true)
+            Text(verbatim: text)
+                .font(.system(size: 13, weight: .semibold))
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+        }
+        .padding(.horizontal, 10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: text))
+    }
+}
+
+/// accessoryCircular has no room for the copy: the icon alone, with the copy as its label.
+private struct CircularNotice: View {
+    let symbol: String
+    let text: String
+
+    var body: some View {
+        Image(systemName: symbol)
             .font(.system(size: 18, weight: .semibold))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .accessibilityHidden(true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: text))
     }
 }
 
@@ -195,9 +247,9 @@ public struct RectangularWidgetView: View {
 
     public var body: some View {
         if !content.model.premium {
-            LockedAccessory()
+            RectangularNotice(symbol: "lock.fill", text: content.lockedText)
         } else if content.model.place == nil {
-            Color.clear
+            RectangularNotice(symbol: "person.crop.circle.badge.plus", text: content.emptyText)
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: "\(content.name) · \(content.city)")
@@ -233,9 +285,9 @@ public struct CircularWidgetView: View {
 
     public var body: some View {
         if !content.model.premium {
-            LockedAccessory()
+            CircularNotice(symbol: "lock.fill", text: content.lockedText)
         } else if content.model.place == nil {
-            Color.clear
+            CircularNotice(symbol: "person.crop.circle.badge.plus", text: content.emptyText)
         } else {
             VStack(spacing: 0) {
                 Text(verbatim: content.name).font(.system(size: 12, weight: .semibold))

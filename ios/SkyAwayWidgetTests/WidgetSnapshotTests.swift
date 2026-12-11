@@ -76,23 +76,36 @@ final class WidgetSnapshotTests: XCTestCase {
                        size: Self.circular, named: "widget-circular-tromso")
     }
 
-    func testLockScreenWithoutPremiumShowsALock() throws {
+    func testLockScreenWithoutPremiumShowsALockAndWhereToUnlock() throws {
         let model = try entry("cebu", "Mama", premium: false)
-        assertSnapshot(lock(RectangularWidgetView(content: WidgetContent(model: model, unit: .celsius)), circle: false),
+        let content = WidgetContent(model: model, unit: .celsius)
+        XCTAssertEqual(content.lockedText, "Unlock in A\u{00A0}Sky\u{00A0}Away")
+        assertSnapshot(lock(RectangularWidgetView(content: content), circle: false),
                        size: Self.rectangular, named: "widget-rectangular-locked")
+        assertSnapshot(lock(CircularWidgetView(content: content), circle: true),
+                       size: Self.circular, named: "widget-circular-locked")
         // Home-screen families are not premium-gated.
         assertSnapshot(home(model, SmallWidgetView(content: WidgetContent(model: model, unit: .celsius))),
                        size: Self.small, named: "widget-small-cebu")
     }
 
-    func testEmptyStateShowsOnlyTheSky() throws {
+    func testEmptyStateInvitesYouToAddSomeone() throws {
         let file = try fixture("cebu")
         let model = WidgetTimeline.entry(place: nil, file: nil, at: file.generatedAt.addingTimeInterval(40 * 60), premium: true)
-        let view = ZStack {
-            WidgetSkyBackground(model: model, shape: .wide, home: place(file, "Mama").city)
-            SmallWidgetView(content: WidgetContent(model: model, unit: .celsius))
+        let content = WidgetContent(model: model, unit: .celsius)
+        XCTAssertEqual(content.emptyText, "Add someone in A\u{00A0}Sky\u{00A0}Away")
+        func empty<V: View>(_ view: V) -> some View {
+            ZStack {
+                WidgetSkyBackground(model: model, shape: .wide, home: place(file, "Mama").city)
+                view
+            }
         }
-        assertSnapshot(view, size: Self.small, named: "widget-small-empty")
+        assertSnapshot(empty(SmallWidgetView(content: content)), size: Self.small, named: "widget-small-empty")
+        assertSnapshot(empty(MediumWidgetView(content: content)), size: Self.medium, named: "widget-medium-empty")
+        assertSnapshot(lock(RectangularWidgetView(content: content), circle: false),
+                       size: Self.rectangular, named: "widget-rectangular-empty")
+        assertSnapshot(lock(CircularWidgetView(content: content), circle: true),
+                       size: Self.circular, named: "widget-circular-empty")
     }
 
     func testFahrenheitAndAccessibilityLabel() throws {
