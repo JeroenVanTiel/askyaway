@@ -195,7 +195,7 @@ function sky(light, w, seed, land = "hills") {
       if (bodyShown && !q.tuck && q.x < bx + gap && q.x + q.bw > bx - gap && q.y - q.rise < by + gap - 4 && q.y + q.h > by - gap + 4)
         q.x = q.x + q.bw / 2 < bx ? bx - gap - 2 - q.bw : bx + gap + 2;
     }
-    for (const { d, bw, h, th, tOff, tW, rise, x, y } of cl) {
+    for (const [ci, { d, bw, h, th, tOff, tW, rise, x, y }] of cl.entries()) {
       let shape = "", bolt = "";
       // Thunder: one simple bolt with softened corners, in front of the nearest cloud and the land, travelling with the cloud.
       if (w.flash && d === 1) {
@@ -205,8 +205,10 @@ function sky(light, w, seed, land = "hills") {
           + `<path d="${path}" fill="${T.glow}" filter="url(#bg${seed})" opacity="0.8"/>`
           + `<path d="${path}" fill="${T.bolt}" stroke="${T.bolt}" stroke-width="2" stroke-linejoin="round"/></g>`;
       }
-      // The top pill sits behind the base pill.
-      if (stacked) shape += `<rect x="${(x + bw * tOff).toFixed(1)}" y="${(y - rise).toFixed(1)}" width="${(bw * tW).toFixed(1)}" height="${th.toFixed(1)}" rx="${(th / 2).toFixed(1)}" fill="${c}"/>`;
+      // The top pill sits behind the base pill: the part the base covers is masked out, so the base's edge
+      // runs across it (same colour, so otherwise the overlap would read as one bright shape in front).
+      if (stacked) shape += `<mask id="tm${seed}_${ci}" maskUnits="userSpaceOnUse" x="-${W}" y="0" width="${3 * W}" height="${H}"><rect x="-${W}" width="${3 * W}" height="${H}" fill="#fff"/><rect x="${(x + 0.6).toFixed(1)}" y="${(y + 0.6).toFixed(1)}" width="${(bw - 1.2).toFixed(1)}" height="${(h - 1.2).toFixed(1)}" rx="${(h / 2 - 0.6).toFixed(1)}" fill="#000"/></mask>`;
+      if (stacked) shape += `<rect mask="url(#tm${seed}_${ci})" x="${(x + bw * tOff).toFixed(1)}" y="${(y - rise).toFixed(1)}" width="${(bw * tW).toFixed(1)}" height="${th.toFixed(1)}" rx="${(th / 2).toFixed(1)}" fill="${c}"/>`;
       shape += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${(h / 2).toFixed(1)}" fill="${c}"${stacked ? ` fill-opacity="${C.baseOpacity}"` : ""}/>`;
       if (d === 1) near = { x, y, bw, h };
       // Glide: left until fully out, jump to just past the right edge, glide back to the laid-out spot.
