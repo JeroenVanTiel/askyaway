@@ -1,0 +1,45 @@
+{
+  "v": 1,
+  "name": "phoenix_heat_afternoon",
+  "description": "Phoenix mid-afternoon in July, clear and 43 °C: the heat sky.",
+  "inputs": {
+    "lat": 33.4484,
+    "lon": -112.074,
+    "time_utc": "2026-07-15T22:00:00Z",
+    "cloud_cover": 0,
+    "precip_mm": 0,
+    "snowfall_cm": 0,
+    "wmo_code": 0,
+    "temp_c": 43
+  },
+  "expected": {
+    "sun_altitude_deg": 55.7347,
+    "sun_azimuth_deg": 258.8959,
+    "moon_altitude_deg": 69.7605,
+    "moon_azimuth_deg": 223.2724,
+    "moon_phase": 0.0582,
+    "gradient": [
+      "#2069BC",
+      "#62A3E2",
+      "#C7D9E0"
+    ],
+    "horizon": "#2C6A4C",
+    "overlays": [
+      "sun"
+    ],
+    "weather": "heat",
+    "light": "day",
+    "cloud": "#F7FBFE",
+    "cloud_grey": "#7F8A9C",
+    "fog": "#F4F2F2",
+    "sun_x": 0.9383,
+    "moon_x": null,
+    "sunrise_utc": "2026-07-15T12:29:38Z",
+    "sunset_utc": "2026-07-16T02:38:45Z"
+  },
+  "tolerance": {
+    "angle_deg": 0.05,
+    "colour_channel": 1,
+    "minutes": 2
+  }
+}

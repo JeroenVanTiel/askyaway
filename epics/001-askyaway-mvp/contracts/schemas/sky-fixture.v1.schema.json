@@ -22,13 +22,14 @@
         "precip_mm": { "type": "number", "minimum": 0 },
         "snowfall_cm": { "type": "number", "minimum": 0 },
         "wmo_code": { "type": "integer" },
-        "wind_gust_kmh": { "type": "number", "minimum": 0, "description": "Optional: current gusts from place_file.now; missing means calm (added 2026-12-11, spec 0.2.5)" }
+        "wind_gust_kmh": { "type": "number", "minimum": 0, "description": "Optional: current gusts from place_file.now; missing means calm (added 2026-12-11, spec 0.2.5)" },
+        "temp_c": { "type": "number", "description": "Optional: air temperature; missing means no heat sky (added 2026-12-11, spec 0.2.6)" }
       }
     },
     "expected": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["sun_altitude_deg", "sun_azimuth_deg", "moon_altitude_deg", "moon_azimuth_deg", "moon_phase", "gradient", "horizon", "overlays"],
+      "required": ["sun_altitude_deg", "sun_azimuth_deg", "moon_altitude_deg", "moon_azimuth_deg", "moon_phase", "gradient", "horizon", "overlays", "weather", "light", "cloud", "cloud_grey", "fog"],
       "properties": {
         "sun_altitude_deg": { "type": "number" },
         "sun_azimuth_deg": { "type": "number" },
@@ -42,7 +43,15 @@
           "items": { "type": "string", "pattern": "^#[0-9A-F]{6}$" },
           "description": "top, middle, bottom"
         },
-        "horizon": { "type": "string", "pattern": "^#[0-9A-F]{6}$" },
+        "horizon": { "type": "string", "pattern": "^#[0-9A-F]{6}$", "description": "Ground colour" },
+        "weather": {
+          "enum": ["clear", "partly", "cloudy", "overcast", "fog", "drizzle", "rain", "downpour", "thunder", "snow", "blizzard", "sleet", "freezing", "hail", "windy", "rainwind", "storm", "heat"],
+          "description": "Sky art v3 weather type (added 2026-12-11, spec 0.2.6, decision 10)"
+        },
+        "light": { "enum": ["night", "twilight", "golden", "day"], "description": "Nearest palette anchor (decision 10)" },
+        "cloud": { "type": "string", "pattern": "^#[0-9A-F]{6}$", "description": "Cloud colour with the weather's tone" },
+        "cloud_grey": { "type": "string", "pattern": "^#[0-9A-F]{6}$", "description": "Grey of the light; staircase back pills move towards it" },
+        "fog": { "type": "string", "pattern": "^#[0-9A-F]{6}$", "description": "Fog and mist band colour" },
         "overlays": {
           "type": "array",
           "uniqueItems": true,

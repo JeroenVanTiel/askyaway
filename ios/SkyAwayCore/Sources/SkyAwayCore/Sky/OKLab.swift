@@ -76,8 +76,8 @@ func lerpOklab(_ p: Oklab, _ q: Oklab, _ t: Double) -> Oklab {
 }
 
 /// Multiply OKLCH chroma by 0.55 (hue unchanged): scale a and b by the same factor.
-func desaturate(_ c: Oklab) -> Oklab { Oklab(L: c.L, a: c.a * 0.55, b: c.b * 0.55) }
+func desaturate(_ c: Oklab, _ amount: Double = 0.45) -> Oklab { Oklab(L: c.L, a: c.a * (1 - amount), b: c.b * (1 - amount)) }
 /// Multiply OKLab L by 0.85.
-func darken(_ c: Oklab) -> Oklab { Oklab(L: c.L * 0.85, a: c.a, b: c.b) }
+func darken(_ c: Oklab, _ amount: Double = 0.15) -> Oklab { Oklab(L: c.L * (1 - amount), a: c.a, b: c.b) }
 /// Multiply OKLab L by 1.10, clamped to 1.
 func lighten(_ c: Oklab) -> Oklab { Oklab(L: min(1, c.L * 1.1), a: c.a, b: c.b) }

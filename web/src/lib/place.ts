@@ -62,6 +62,7 @@ export function skyForPlace(place: PlaceFile, date: Date): SkyExpected {
     snowfall_cm: place.now.snowfall_cm ?? 0,
     wmo_code: place.now.wmo_code,
     wind_gust_kmh: place.now.wind_gust_kmh,
+    temp_c: place.now.temp_c,
   });
 }
 

@@ -4,8 +4,8 @@ import { bodyCentreY, buildSheetSvg, hillSurface, loadClouds, loadFixtures, load
 describe("sky contact sheet", () => {
   const fixtures = loadFixtures();
 
-  it("loads all 15 fixtures (the 12 of spec 8.4 plus wind and storm)", () => {
-    expect(fixtures).toHaveLength(15);
+  it("loads all 16 fixtures (the 12 of spec 8.4 plus wind, storm and heat)", () => {
+    expect(fixtures).toHaveLength(16);
   });
 
   it("builds one labelled panel per fixture using the fixture gradient", () => {

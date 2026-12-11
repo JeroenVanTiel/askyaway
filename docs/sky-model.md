@@ -1,7 +1,8 @@
 # Sky model
 
 Normative description of the sky model that all three platforms (TypeScript reference, Swift,
-Kotlin) implement. It expands spec section 8. The six decisions below were settled by the product
+Kotlin) implement. It expands spec section 8. Decision 10 (sky art v3) replaces the colours of
+decisions 1 to 3. The six decisions below were settled by the product
 owner on 2026-12-06 (sprint-plan.md, "Sky-model decisions"). They are copied here unchanged. Any
 change needs a new owner sign-off.
 
@@ -119,8 +120,83 @@ Input `wind_gust_kmh` comes from `place_file.now` (hourly has no gusts in v1); m
 
 `wind` and `storm` never appear together; they come last in the overlay order. The storm threshold
 equals the storm moment (spec §6.3.1). The wind threshold of 50 km/h is an owner decision
-(2026-12-11). Removing `clouds_light`, hiding the stars and leaving colours unchanged are readings
-of spec §8.3 made during implementation, awaiting owner confirmation.
+(2026-12-11). Removing `clouds_light` and hiding the stars are readings of spec §8.3 made during
+implementation, awaiting owner confirmation. Colours: superseded by decision 10 (a storm has its
+own dark colours).
+
+## Decision 10: sky art v3 (owner, 2026-12-11, spec 0.2.6)
+
+The owner approved sky art v3 (`docs/design/sky-v3/`) and chose to switch to its palettes. This
+replaces the band colours of decisions 1 and 3 and the colour modifiers of decision 2. Overlays
+(spec §8.3, decisions 7 and 9) are unchanged.
+
+**Palettes.** Four lights, anchored at these sun altitudes and interpolated in OKLab between
+neighbours as in decision 3 (flat below -10 and above 20 degrees). `horizon` is now the ground
+colour. Every column is interpolated the same way.
+
+| Light    | Anchor | Stops (top, middle, bottom)     | Ground    | Cloud     | Grey      | Fog       | Snow ground |
+|----------|--------|---------------------------------|-----------|-----------|-----------|-----------|-------------|
+| night    | -10    | `#0C1127` `#151D3C` `#222B4E`   | `#070A18` | `#46507A` | `#262D48` | `#5A6282` | `#7D86A0`   |
+| twilight | 0      | `#5B6A90` `#9D8698` `#BE9B9C`   | `#3E4A63` | `#ECE4EA` | `#7A7D93` | `#E9DFE2` | `#DBCDCE`   |
+| golden   | 8      | `#3F5E9C` `#C48A84` `#F3C493`   | `#4B3A44` | `#FFF2E6` | `#857884` | `#E9DFE2` | `#EBD9CC`   |
+| day      | 20     | `#2069BC` `#4A96DD` `#8BC1EC`   | `#2C6A4C` | `#F7FBFE` | `#7F8A9C` | `#F4F2F2` | `#DCE4EC`   |
+
+Output `light` is the light whose anchor is nearest the sun altitude; a tie goes to the lower one
+(so -5 is night, 4 twilight, 14 golden). Renderers use it for what has no in-between: the sun's
+colour, the far ridge at dawn and golden hour, lit city windows at night and twilight.
+
+**Weather type.** Output `weather` is the first match, after the overlays are known:
+
+1. `wmo_code` 96 or 99: `hail`; other 95-99: `thunder`.
+2. `storm` overlay: `storm`.
+3. `wmo_code` 56, 57, 66 or 67: `freezing`.
+4. `snow` overlay: `sleet` with a rain code (51-67, 80-82); `blizzard` with code 75 or 86 or the
+   `wind` overlay; otherwise `snow`.
+5. `rain` overlay: `downpour` with code 65 or 82 or `precip_mm >= 4`; `rainwind` with the `wind`
+   overlay; `drizzle` with code 51-55; otherwise `rain`.
+6. `fog` overlay: `fog`.
+7. Input `temp_c >= 35` and `cloud_cover < 70`: `heat`. Missing `temp_c` is never heat.
+8. `wind` overlay: `windy`.
+9. Cloud cover: 90 or more `overcast`, 70 or more `cloudy`, 30 or more `partly`, else `clear`.
+
+The v3 "mist" design is not produced yet: the inputs have no visibility.
+
+**Weather colours.** In OKLab, with these amounts per type (tone: white 0, light 0.3, medium 0.55,
+dark 0.8):
+
+| Weather  | Tone   | Desaturate | Darken | Other |
+|----------|--------|-----------|--------|-------|
+| clear    | -      | -         | -      | |
+| partly, windy | white | -   | -      | |
+| cloudy   | white  | 0.12      | -      | |
+| overcast | light  | 0.4       | -      | |
+| fog      | -      | 0.3       | -      | fog haze |
+| drizzle  | light  | 0.3       | -      | |
+| rain, rainwind | medium | 0.35 | 0.08 | |
+| downpour | medium | 0.4       | 0.18   | |
+| thunder  | dark   | 0.4       | 0.28   | |
+| snow     | light  | 0.1       | -      | snow ground |
+| blizzard | medium | 0.45      | -      | snow ground |
+| sleet    | medium | 0.4       | -      | |
+| freezing | medium | 0.45      | -      | |
+| hail     | dark   | 0.35      | 0.12   | |
+| storm    | dark   | 0.45      | 0.25   | |
+| heat     | -      | -         | -      | heat glow |
+
+- Desaturate `d` multiplies OKLCH chroma by `1 - d`; darken `k` multiplies L by `1 - k`. Both
+  apply to the three stops, desaturate first.
+- Fog haze: mix the fog colour into the stops by 0.228, 0.38 and 0.494 (top to bottom).
+- Heat glow: the bottom stop mixes 0.3 towards white, then 0.3 towards `#FFE2B0` (not at night);
+  the middle stop mixes 0.12 towards white.
+- `cloud` is the light's cloud colour mixed towards its grey by the tone, then desaturated by half
+  the weather's amount. `cloud_grey` and `fog` are the light's colours unchanged.
+- Ground (`horizon`): the snow ground colour for snow and blizzard; otherwise the light's ground
+  desaturated by 0.6 times the weather's amount.
+
+New optional input `temp_c` (air temperature, from the nearest hourly entry, else `now`). New
+outputs `weather`, `light`, `cloud`, `cloud_grey`, `fog` in the sky-fixture.v1 contract. The anchor
+altitudes and the weather order are readings made during implementation, awaiting owner
+confirmation; the colours and amounts are the approved v3 artwork.
 
 ## Implementation notes (no decision changed)
 

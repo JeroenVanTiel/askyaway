@@ -48,9 +48,9 @@ export const lerpOklab = (p: Oklab, q: Oklab, t: number): Oklab => ({
   b: p.b + t * (q.b - p.b),
 });
 
-/** Multiply OKLCH chroma by 0.55 (hue unchanged): scaling a and b by the same factor. */
-export const desaturate = (c: Oklab): Oklab => ({ L: c.L, a: c.a * 0.55, b: c.b * 0.55 });
-/** Multiply OKLab L by 0.85. */
-export const darken = (c: Oklab): Oklab => ({ L: c.L * 0.85, a: c.a, b: c.b });
+/** Multiply OKLCH chroma by 1 - amount (default 0.55; hue unchanged): scaling a and b by the same factor. */
+export const desaturate = (c: Oklab, amount = 0.45): Oklab => ({ L: c.L, a: c.a * (1 - amount), b: c.b * (1 - amount) });
+/** Multiply OKLab L by 1 - amount (default 0.85). */
+export const darken = (c: Oklab, amount = 0.15): Oklab => ({ L: c.L * (1 - amount), a: c.a, b: c.b });
 /** Multiply OKLab L by 1.10, clamped to 1. */
 export const lighten = (c: Oklab): Oklab => ({ L: Math.min(1, c.L * 1.1), a: c.a, b: c.b });

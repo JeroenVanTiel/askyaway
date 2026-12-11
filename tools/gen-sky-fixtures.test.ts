@@ -1,4 +1,4 @@
-// Checks the sky fixtures (the 12 of spec 8.4 plus the wind and storm cases): all names present, schema-valid, regenerated output
+// Checks the sky fixtures (the 12 of spec 8.4 plus the wind, storm and heat cases): all names present, schema-valid, regenerated output
 // identical to the committed files, and each case genuinely exercises its named condition.
 // astronomy-engine (devDependency, independent of the model) supplies sunrise and full moon.
 import { readdirSync, readFileSync } from "node:fs";
@@ -29,17 +29,20 @@ const REQUIRED = [
 ];
 // Wind and storm cases (spec 0.2.5). Spec 8.4 asks for at least the 12 above.
 const WIND = ["amsterdam_windy_day", "wellington_storm_night", "darwin_thunderstorm_gusts"];
-const ALL = [...REQUIRED, ...WIND];
+const HEAT = ["phoenix_heat_afternoon"];
+const ALL = [...REQUIRED, ...WIND, ...HEAT];
 
 interface Fixture {
   name: string;
-  inputs: { lat: number; lon: number; time_utc: string; cloud_cover: number; precip_mm: number; snowfall_cm: number; wmo_code: number; wind_gust_kmh?: number };
+  inputs: { lat: number; lon: number; time_utc: string; cloud_cover: number; precip_mm: number; snowfall_cm: number; wmo_code: number; wind_gust_kmh?: number; temp_c?: number };
   expected: {
     sun_altitude_deg: number;
     moon_altitude_deg: number;
     moon_phase: number;
     moon_x: number | null;
     overlays: string[];
+    weather: string;
+    light: string;
     sun_x: number | null;
     sunrise_utc: string | null;
     sunset_utc: string | null;
@@ -49,7 +52,7 @@ interface Fixture {
 const load = (name: string): Fixture => JSON.parse(readFileSync(join(dir, `${name}.json`), "utf8"));
 
 describe("sky fixtures", () => {
-  it("contains the 12 required names (spec 8.4) and the wind and storm cases, nothing else", () => {
+  it("contains the 12 required names (spec 8.4), the wind and storm cases and heat, nothing else", () => {
     const files = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => f.replace(/\.json$/, "")).sort();
     expect(files).toEqual([...ALL].sort());
     expect(CASES.map((c) => c.name).sort()).toEqual([...ALL].sort());
@@ -171,6 +174,13 @@ describe("sky fixtures", () => {
       expect(f.inputs.wmo_code).toBeGreaterThanOrEqual(95);
       expect(f.inputs.wind_gust_kmh).toBeGreaterThanOrEqual(90);
       expect(f.expected.overlays).toEqual(["clouds_heavy", "rain", "wind"]);
+      expect(f.expected.weather).toBe("thunder");
+    });
+    it("phoenix_heat_afternoon: 35 degrees or more under a clear sky is the heat sky", () => {
+      const f = load("phoenix_heat_afternoon");
+      expect(f.inputs.temp_c).toBeGreaterThanOrEqual(35);
+      expect(f.expected.weather).toBe("heat");
+      expect(f.expected.light).toBe("day");
     });
     it("quito_equator_noon: near the equator with the sun near the zenith", () => {
       const f = load("quito_equator_noon");

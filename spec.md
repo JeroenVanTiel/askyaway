@@ -1,6 +1,6 @@
 ---
 spec: askyaway
-spec_version: 0.2.5
+spec_version: 0.2.6
 status: draft
 updated: 2026-12-11
 owner: product owner (solo founder)
@@ -722,43 +722,52 @@ sky_model:
     snowfall_cm: from place_file.hourly
     wmo_code: from place_file.hourly
     wind_gust_kmh: from place_file.now (hourly carries no gusts in v1); missing means calm
+    temp_c: from place_file.hourly (nearest hour), else now; missing means no heat sky
     moon_phase: computed on device
   output:
     gradient: 3 colour stops (top, middle, bottom) as sRGB hex
     overlays: subset of [sun, moon, stars, clouds_light, clouds_heavy, rain, snow, fog, wind, storm]
-    horizon: colour for the ground band
+    horizon: colour for the ground
+    weather: one sky art v3 weather type (clear, partly, cloudy, overcast, fog, drizzle, rain, downpour,
+      thunder, snow, blizzard, sleet, freezing, hail, windy, rainwind, storm, heat)
+    light: night, twilight, golden or day (nearest palette anchor)
+    cloud, cloud_grey, fog: colours for the clouds, staircase back pills and fog bands
   determinism: Same inputs MUST produce identical output on all three platforms.
 ```
 
-### 8.2 Base gradient by sun altitude
+### 8.2 Base palette by sun altitude
+
+Sky art v3 (`docs/design/sky-v3/`, owner approval 2026-12-11). Four palettes, interpolated linearly
+in OKLab between anchors; flat below -10 and above 20 degrees. Ground, cloud, grey, fog and snow-ground
+colours per light are in `docs/sky-model.md` decision 10.
 
 ```yaml
-altitude_bands:          # altitude in degrees; interpolate linearly in OKLab between neighbouring bands
-  - { max: -18, name: night,        stops: ["#0A0F24", "#1A2346", "#2B3458"] }
-  - { max: -6,  name: dusk,         stops: ["#1C2550", "#3F3F78", "#86658C"] }
-  - { max: 0,   name: civil_twilight, stops: ["#51668F", "#B08E9A", "#F1C9A4"] }
-  - { max: 10,  name: golden,       stops: ["#4E7DB8", "#E2A87A", "#F6D6A8"] }
-  - { max: 90,  name: day,          stops: ["#1B63B8", "#4E9BE0", "#B9DDF4"] }
+palettes:
+  - { anchor: -10, name: night,    stops: ["#0C1127", "#151D3C", "#222B4E"], ground: "#070A18" }
+  - { anchor: 0,   name: twilight, stops: ["#5B6A90", "#9D8698", "#BE9B9C"], ground: "#3E4A63" }
+  - { anchor: 8,   name: golden,   stops: ["#3F5E9C", "#C48A84", "#F3C493"], ground: "#4B3A44" }
+  - { anchor: 20,  name: day,      stops: ["#2069BC", "#4A96DD", "#8BC1EC"], ground: "#2C6A4C" }
 ```
 
 ### 8.3 Weather modifiers
 
 ```yaml
 modifiers:
+  # Overlays. The weather type and its colours follow from them (docs/sky-model.md decision 10).
   - when: cloud_cover >= 70
-    do: desaturate gradient by 45%, add clouds_heavy
+    do: add clouds_heavy
   - when: 30 <= cloud_cover < 70
     do: add clouds_light
   - when: precip_mm >= 0.2 and snowfall_cm == 0
-    do: add rain; darken gradient by 15%
+    do: add rain
   - when: snowfall_cm > 0
-    do: add snow; lighten bottom stop by 10%
+    do: add snow
   - when: wmo_code in [45, 48]
     do: add fog
   - when: 50 <= wind_gust_kmh < 90
     do: add wind (clouds move faster, wind clouds are long and thin, rain slants further)
   - when: wind_gust_kmh >= 90
-    do: add storm (dark cloud tone, clouds_heavy, clouds race, rain blown almost sideways, no sun or moon)
+    do: add storm (clouds_heavy, no sun or moon; the storm weather type draws dark racing clouds and rain blown almost sideways)
     note: >-
       The same threshold as the storm moment (§6.3.1), so the sky and the notification always
       agree. With wmo_code 95–99 the thunderstorm sky wins and only its rain slants. The wind threshold of

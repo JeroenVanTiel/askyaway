@@ -18,15 +18,20 @@
     "moon_azimuth_deg": 295.5574,
     "moon_phase": 0.8462,
     "gradient": [
-      "#2F507C",
-      "#557B9F",
-      "#9DB0BC"
+      "#2B507F",
+      "#49729A",
+      "#7492AB"
     ],
-    "horizon": "#405351",
+    "horizon": "#3B6750",
     "overlays": [
       "clouds_heavy",
       "rain"
     ],
+    "weather": "downpour",
+    "light": "day",
+    "cloud": "#B5BBC5",
+    "cloud_grey": "#7F8A9C",
+    "fog": "#F4F2F2",
     "sun_x": null,
     "moon_x": null,
     "sunrise_utc": "2026-07-10T05:37:31Z",

@@ -22,10 +22,11 @@ final class SkyFixtureTests: XCTestCase {
             let snowfallCm: Double
             let wmoCode: Int
             let windGustKmh: Double?
+            let tempC: Double?
             enum CodingKeys: String, CodingKey {
                 case lat, lon, timeUtc = "time_utc", cloudCover = "cloud_cover"
                 case precipMm = "precip_mm", snowfallCm = "snowfall_cm", wmoCode = "wmo_code"
-                case windGustKmh = "wind_gust_kmh"
+                case windGustKmh = "wind_gust_kmh", tempC = "temp_c"
             }
         }
         struct Expected: Decodable {
@@ -37,6 +38,11 @@ final class SkyFixtureTests: XCTestCase {
             let gradient: [String]
             let horizon: String
             let overlays: [String]
+            let weather: String
+            let light: String
+            let cloud: String
+            let cloudGrey: String
+            let fog: String
             let sunX: Double?
             let moonX: Double?
             let sunriseUtc: String?
@@ -44,7 +50,8 @@ final class SkyFixtureTests: XCTestCase {
             enum CodingKeys: String, CodingKey {
                 case sunAltitudeDeg = "sun_altitude_deg", sunAzimuthDeg = "sun_azimuth_deg"
                 case moonAltitudeDeg = "moon_altitude_deg", moonAzimuthDeg = "moon_azimuth_deg", moonPhase = "moon_phase"
-                case gradient, horizon, overlays, sunX = "sun_x", moonX = "moon_x"
+                case gradient, horizon, overlays, weather, light, cloud, cloudGrey = "cloud_grey", fog
+                case sunX = "sun_x", moonX = "moon_x"
                 case sunriseUtc = "sunrise_utc", sunsetUtc = "sunset_utc"
             }
         }
@@ -81,11 +88,11 @@ final class SkyFixtureTests: XCTestCase {
         }
     }
 
-    /// The 12 cases of spec 8.4 plus the wind and storm cases (spec 0.2.5).
-    func testAllFifteenFixturesAreLoaded() throws {
+    /// The 12 cases of spec 8.4 plus the wind and storm cases (spec 0.2.5) and heat (spec 0.2.6).
+    func testAllSixteenFixturesAreLoaded() throws {
         let names = try Self.loadFixtures().map(\.name)
-        XCTAssertEqual(names.count, 15)
-        for name in ["amsterdam_windy_day", "wellington_storm_night", "darwin_thunderstorm_gusts"] {
+        XCTAssertEqual(names.count, 16)
+        for name in ["amsterdam_windy_day", "wellington_storm_night", "darwin_thunderstorm_gusts", "phoenix_heat_afternoon"] {
             XCTAssertTrue(names.contains(name), name)
         }
     }
@@ -97,7 +104,8 @@ final class SkyFixtureTests: XCTestCase {
             let i = fx.inputs
             let got = try computeSky(SkyInputs(
                 lat: i.lat, lon: i.lon, timeUtc: i.timeUtc, cloudCover: i.cloudCover,
-                precipMm: i.precipMm, snowfallCm: i.snowfallCm, wmoCode: i.wmoCode, windGustKmh: i.windGustKmh))
+                precipMm: i.precipMm, snowfallCm: i.snowfallCm, wmoCode: i.wmoCode, windGustKmh: i.windGustKmh,
+                tempC: i.tempC))
             let w = fx.expected
             maxAngle = max(maxAngle, abs(got.sunAltitudeDeg - w.sunAltitudeDeg), abs(got.sunAzimuthDeg - w.sunAzimuthDeg),
                            abs(got.moonAltitudeDeg - w.moonAltitudeDeg))
@@ -124,7 +132,8 @@ final class SkyFixtureTests: XCTestCase {
             let i = fx.inputs
             let got = try computeSky(SkyInputs(
                 lat: i.lat, lon: i.lon, timeUtc: i.timeUtc, cloudCover: i.cloudCover,
-                precipMm: i.precipMm, snowfallCm: i.snowfallCm, wmoCode: i.wmoCode, windGustKmh: i.windGustKmh))
+                precipMm: i.precipMm, snowfallCm: i.snowfallCm, wmoCode: i.wmoCode, windGustKmh: i.windGustKmh,
+                tempC: i.tempC))
             let want = fx.expected
             let t = fx.tolerance
             let n = fx.name
@@ -136,6 +145,11 @@ final class SkyFixtureTests: XCTestCase {
             for k in 0..<3 { assertColour(got.gradient[k], want.gradient[k], t.colourChannel, "\(n) gradient[\(k)]") }
             assertColour(got.horizon, want.horizon, t.colourChannel, "\(n) horizon")
             XCTAssertEqual(got.overlays.map(\.rawValue), want.overlays, "\(n) overlays")
+            XCTAssertEqual(got.weather.rawValue, want.weather, "\(n) weather")
+            XCTAssertEqual(got.light.rawValue, want.light, "\(n) light")
+            assertColour(got.cloud, want.cloud, t.colourChannel, "\(n) cloud")
+            assertColour(got.cloudGrey, want.cloudGrey, t.colourChannel, "\(n) cloud_grey")
+            assertColour(got.fog, want.fog, t.colourChannel, "\(n) fog")
             XCTAssertEqual(got.sunX == nil, want.sunX == nil, "\(n) sun_x presence")
             if let g = got.sunX, let w = want.sunX { XCTAssertEqual(g, w, accuracy: 0.0005, "\(n) sun_x") }
             XCTAssertEqual(got.moonX == nil, want.moonX == nil, "\(n) moon_x presence")

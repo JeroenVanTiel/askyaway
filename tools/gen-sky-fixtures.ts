@@ -30,6 +30,7 @@ const place = {
   quito: { lat: -0.1807, lon: -78.4678 },
   wellington: { lat: -41.2865, lon: 174.7762 },
   darwin: { lat: -12.4634, lon: 130.8456 },
+  phoenix: { lat: 33.4484, lon: -112.074 },
 };
 
 const clear = { cloud_cover: 0, precip_mm: 0, snowfall_cm: 0, wmo_code: 0 };
@@ -110,6 +111,12 @@ export const CASES: Case[] = [
     name: "darwin_thunderstorm_gusts",
     description: "Darwin afternoon thunderstorm (WMO 95) with 100 km/h gusts: the thunderstorm wins, so wind, not storm.",
     inputs: { ...place.darwin, time_utc: "2026-01-20T07:00:00Z", cloud_cover: 95, precip_mm: 8, snowfall_cm: 0, wmo_code: 95, wind_gust_kmh: 100 },
+  },
+  // Heat (spec 0.2.6, decision 10).
+  {
+    name: "phoenix_heat_afternoon",
+    description: "Phoenix mid-afternoon in July, clear and 43 °C: the heat sky.",
+    inputs: { ...place.phoenix, time_utc: "2026-07-15T22:00:00Z", ...clear, temp_c: 43 },
   },
 ];
 

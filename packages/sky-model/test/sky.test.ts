@@ -11,11 +11,11 @@ import { describe, expect, it } from "vitest";
 import { computeSky, skyFromState, type SkyState } from "../src/index.ts";
 import { darken, desaturate, hexToOklab, lighten, oklabToHex, roundHalfUp, toByte } from "../src/oklab.ts";
 
-const NIGHT = { stops: ["#0A0F24", "#1A2346", "#2B3458"], horizon: "#171D36" };
-const DUSK = { stops: ["#1C2550", "#3F3F78", "#86658C"], horizon: "#282D49" };
-const CIVIL = { stops: ["#51668F", "#B08E9A", "#F1C9A4"], horizon: "#414E68" };
-const GOLDEN = { stops: ["#4E7DB8", "#E2A87A", "#F6D6A8"], horizon: "#414E68" };
-const DAY = { stops: ["#1B63B8", "#4E9BE0", "#B9DDF4"], horizon: "#466B69" };
+// Sky art v3 palettes (decision 10). Horizon is the ground colour.
+const NIGHT = { stops: ["#0C1127", "#151D3C", "#222B4E"], horizon: "#070A18" };
+const TWILIGHT = { stops: ["#5B6A90", "#9D8698", "#BE9B9C"], horizon: "#3E4A63" };
+const GOLDEN = { stops: ["#3F5E9C", "#C48A84", "#F3C493"], horizon: "#4B3A44" };
+const DAY = { stops: ["#2069BC", "#4A96DD", "#8BC1EC"], horizon: "#2C6A4C" };
 
 function state(over: Partial<SkyState> = {}): SkyState {
   return {
@@ -38,12 +38,13 @@ const colours = (s: Partial<SkyState>) => {
 };
 const overlays = (s: Partial<SkyState>) => skyFromState(state(s)).overlays;
 
-describe("altitude anchors (decision 3)", () => {
+const weather = (s: Partial<SkyState>) => skyFromState(state(s)).weather;
+
+describe("altitude anchors (decisions 3 and 10)", () => {
   const anchors: Array<[number, { stops: string[]; horizon: string }]> = [
-    [-18, NIGHT],
-    [-6, DUSK],
-    [0, CIVIL],
-    [10, GOLDEN],
+    [-10, NIGHT],
+    [0, TWILIGHT],
+    [8, GOLDEN],
     [20, DAY],
   ];
   for (const [alt, want] of anchors) {
@@ -51,84 +52,106 @@ describe("altitude anchors (decision 3)", () => {
       expect(colours({ sunAltitude: alt })).toEqual(want);
     });
   }
-
-  const mids: Array<[number, { stops: string[]; horizon: string }]> = [
-    [-12, { stops: ["#131A39", "#2C315E", "#584C72"], horizon: "#1F253F" }],
-    [-3, { stops: ["#35456F", "#75678A", "#BA969A"], horizon: "#343D58" }],
-    [5, { stops: ["#5071A3", "#C99B8C", "#F4CFA6"], horizon: "#414E68" }],
-    [15, { stops: ["#3770B8", "#A0A5B3", "#D9DAD0"], horizon: "#445D69" }],
-  ];
-  for (const [alt, want] of mids) {
-    it(`midway at ${alt} degrees interpolates in OKLab`, () => {
-      expect(colours({ sunAltitude: alt })).toEqual(want);
-    });
-  }
-
-  it("is flat below -18 degrees", () => {
-    expect(colours({ sunAltitude: -18.5 })).toEqual(NIGHT);
+  it("midway at 4 degrees interpolates in OKLab", () => {
+    expect(colours({ sunAltitude: 4 })).toEqual({ stops: ["#4D6496", "#B1888E", "#D8AF99"], horizon: "#454253" });
+  });
+  it("is flat below -10 degrees", () => {
+    expect(colours({ sunAltitude: -10.5 })).toEqual(NIGHT);
     expect(colours({ sunAltitude: -90 })).toEqual(NIGHT);
   });
   it("is flat above 20 degrees", () => {
     expect(colours({ sunAltitude: 20.5 })).toEqual(DAY);
     expect(colours({ sunAltitude: 90 })).toEqual(DAY);
   });
-  it("horizon is one colour per band and equal for civil_twilight and golden", () => {
-    expect(colours({ sunAltitude: 0 }).horizon).toBe(colours({ sunAltitude: 10 }).horizon);
-    expect(colours({ sunAltitude: 5 }).horizon).toBe("#414E68");
+  it("light is the nearest anchor, ties going to the lower one", () => {
+    const light = (sunAltitude: number) => skyFromState(state({ sunAltitude })).light;
+    expect([-30, -5, -4.9, 4, 4.1, 14, 14.1].map(light)).toEqual(["night", "night", "twilight", "twilight", "golden", "golden", "day"]);
   });
 });
 
-describe("weather modifiers (spec 8.3, decision 2)", () => {
-  const DESAT = { stops: ["#446693", "#739ABF", "#C7DAE7"], horizon: "#546866" };
-  const DARK = { stops: ["#004C9F", "#2D7CBF", "#90B3C9"], horizon: "#315654" };
-  const DESAT_DARK = { stops: ["#2F507C", "#557B9F", "#9DB0BC"], horizon: "#405351" };
+describe("weather type (decision 10)", () => {
+  it("follows cloud cover when nothing falls", () => {
+    expect([0, 29, 30, 69, 70, 89, 90].map((cloudCover) => weather({ cloudCover }))).toEqual(
+      ["clear", "clear", "partly", "partly", "cloudy", "cloudy", "overcast"],
+    );
+  });
+  it("rain: drizzle codes, rain, downpour by code or 4 mm, rain with wind", () => {
+    expect(weather({ precipMm: 0.3, wmoCode: 53 })).toBe("drizzle");
+    expect(weather({ precipMm: 1, wmoCode: 63 })).toBe("rain");
+    expect(weather({ precipMm: 1, wmoCode: 65 })).toBe("downpour");
+    expect(weather({ precipMm: 1, wmoCode: 82 })).toBe("downpour");
+    expect(weather({ precipMm: 4, wmoCode: 63 })).toBe("downpour");
+    expect(weather({ precipMm: 1, wmoCode: 63, windGustKmh: 60 })).toBe("rainwind");
+    expect(weather({ precipMm: 0.19, wmoCode: 63, cloudCover: 80 })).toBe("cloudy");
+  });
+  it("snow: sleet with a rain code, blizzard by code or wind", () => {
+    expect(weather({ snowfallCm: 1, wmoCode: 73 })).toBe("snow");
+    expect(weather({ snowfallCm: 1, precipMm: 2, wmoCode: 63 })).toBe("sleet");
+    expect(weather({ snowfallCm: 1, wmoCode: 75 })).toBe("blizzard");
+    expect(weather({ snowfallCm: 1, wmoCode: 86 })).toBe("blizzard");
+    expect(weather({ snowfallCm: 1, wmoCode: 73, windGustKmh: 50 })).toBe("blizzard");
+  });
+  it("thunder and hail win over everything, storm next, then freezing rain", () => {
+    expect(weather({ wmoCode: 95, windGustKmh: 120, snowfallCm: 1 })).toBe("thunder");
+    expect(weather({ wmoCode: 96 })).toBe("hail");
+    expect(weather({ wmoCode: 99 })).toBe("hail");
+    expect(weather({ wmoCode: 63, precipMm: 3, windGustKmh: 90 })).toBe("storm");
+    expect(weather({ wmoCode: 66, precipMm: 1 })).toBe("freezing");
+    expect(weather({ wmoCode: 57 })).toBe("freezing");
+  });
+  it("fog, heat from 35 degrees under less than 70% cloud, wind", () => {
+    expect(weather({ wmoCode: 45 })).toBe("fog");
+    expect(weather({ tempC: 35 })).toBe("heat");
+    expect(weather({ tempC: 34.9 })).toBe("clear");
+    expect(weather({ tempC: 40, cloudCover: 70 })).toBe("cloudy");
+    expect(weather({ tempC: null })).toBe("clear");
+    expect(weather({ windGustKmh: 50 })).toBe("windy");
+    expect(weather({ windGustKmh: 50, tempC: 36 })).toBe("heat");
+  });
+});
 
-  it("cloud >= 70 desaturates gradient and horizon, adds clouds_heavy", () => {
-    expect(colours({ cloudCover: 70 })).toEqual(DESAT);
-    expect(overlays({ cloudCover: 70 })).toContain("clouds_heavy");
+describe("weather colours (decision 10)", () => {
+  it("clear and partly keep the band colours and the white cloud", () => {
+    expect(colours({})).toEqual(DAY);
+    const r = skyFromState(state({ cloudCover: 50 }));
+    expect([r.gradient, r.horizon, r.cloud, r.cloudGrey, r.fog]).toEqual([DAY.stops, DAY.horizon, "#F7FBFE", "#7F8A9C", "#F4F2F2"]);
   });
-  it("cloud 69 does not desaturate and adds clouds_light", () => {
-    expect(colours({ cloudCover: 69 })).toEqual(DAY);
+  it("rain desaturates and darkens the sky, desaturates the ground and greys the cloud", () => {
+    const r = skyFromState(state({ precipMm: 1, wmoCode: 63 }));
+    expect([r.gradient, r.horizon, r.cloud]).toEqual([["#355F93", "#5885B2", "#89ABC6"], "#3A6750", "#B5BBC5"]);
+  });
+  it("fog mixes the fog colour into the sky, most at the bottom", () => {
+    expect(colours({ wmoCode: 45 })).toEqual({ stops: ["#6689B7", "#9AB9D8", "#C7D8E8"], horizon: "#38684F" });
+  });
+  it("heat lightens the middle and warms the bottom", () => {
+    expect(colours({ tempC: 38 }).stops).toEqual(["#2069BC", "#62A3E2", "#C7D9E0"]);
+  });
+  it("snow covers the ground", () => {
+    expect(colours({ snowfallCm: 1, wmoCode: 73 }).horizon).toBe("#DCE4EC");
+    expect(colours({ sunAltitude: -30, snowfallCm: 1, wmoCode: 73 }).horizon).toBe("#7D86A0");
+  });
+});
+
+describe("overlays (spec 8.3)", () => {
+  it("cloud >= 70 adds clouds_heavy, 30-69 clouds_light, below 30 nothing", () => {
+    expect(overlays({ cloudCover: 70 })).toEqual(["clouds_heavy"]);
     expect(overlays({ cloudCover: 69 })).toEqual(["sun", "clouds_light"]);
-  });
-  it("cloud 30 adds clouds_light, cloud 29 adds nothing", () => {
     expect(overlays({ cloudCover: 30 })).toEqual(["sun", "clouds_light"]);
     expect(overlays({ cloudCover: 29 })).toEqual(["sun"]);
   });
-  it("rain (precip >= 0.2, no snow) darkens gradient and horizon, adds rain", () => {
-    expect(colours({ precipMm: 0.2 })).toEqual(DARK);
+  it("rain from precip 0.2 without snow", () => {
     expect(overlays({ precipMm: 0.2 })).toEqual(["sun", "rain"]);
-  });
-  it("precip 0.19 is not rain", () => {
-    expect(colours({ precipMm: 0.19 })).toEqual(DAY);
     expect(overlays({ precipMm: 0.19 })).toEqual(["sun"]);
   });
-  it("snow lightens only the bottom stop, not the horizon", () => {
-    const r = colours({ snowfallCm: 0.01 });
-    expect(r).toEqual({ stops: ["#1B63B8", "#4E9BE0", "#D5FAFF"], horizon: "#466B69" });
+  it("snow excludes rain", () => {
     expect(overlays({ snowfallCm: 0.01 })).toEqual(["sun", "snow"]);
-  });
-  it("snow excludes rain: no rain overlay and no darken when precip and snowfall both present", () => {
-    const r = colours({ precipMm: 3, snowfallCm: 2 });
-    expect(r.stops).toEqual(["#1B63B8", "#4E9BE0", "#D5FAFF"]);
-    expect(r.horizon).toBe("#466B69");
     expect(overlays({ precipMm: 3, snowfallCm: 2 })).toEqual(["sun", "snow"]);
-  });
-  it("heavy cloud plus rain applies desaturate then darken", () => {
-    expect(colours({ cloudCover: 90, precipMm: 1 })).toEqual(DESAT_DARK);
     expect(overlays({ cloudCover: 90, precipMm: 1 })).toEqual(["clouds_heavy", "rain"]);
-  });
-  it("heavy cloud plus snow desaturates everything, lightens only the bottom stop", () => {
-    expect(colours({ cloudCover: 90, snowfallCm: 1 })).toEqual({
-      stops: ["#446693", "#739ABF", "#E4F8FF"],
-      horizon: "#546866",
-    });
   });
   it("wmo 45 and 48 add fog, 46 does not", () => {
     expect(overlays({ wmoCode: 45 })).toEqual(["sun", "fog"]);
     expect(overlays({ wmoCode: 48 })).toEqual(["sun", "fog"]);
     expect(overlays({ wmoCode: 46 })).toEqual(["sun"]);
-    expect(colours({ wmoCode: 45 })).toEqual(DAY);
   });
 
   describe("stars", () => {
@@ -202,9 +225,9 @@ describe("wind and storm (spec 8.3, decision 9)", () => {
     expect(overlays(night)).toEqual(["clouds_heavy", "storm"]);
     expect(skyFromState(state(night)).moonX).toBeNull();
   });
-  it("storm changes overlays only: colours follow cloud cover and rain as before", () => {
-    expect(colours({ windGustKmh: 120 })).toEqual(colours({}));
-    expect(colours({ windGustKmh: 120, cloudCover: 90, precipMm: 1 })).toEqual(colours({ cloudCover: 90, precipMm: 1 }));
+  it("storm has its own dark colours, whatever the cloud cover and rain", () => {
+    expect(colours({ windGustKmh: 120 })).toEqual(colours({ windGustKmh: 120, cloudCover: 90, precipMm: 1 }));
+    expect(colours({ windGustKmh: 120 })).not.toEqual(colours({}));
   });
   it("a thunderstorm (WMO 95-99) wins: storm gusts only add wind", () => {
     for (const wmoCode of [95, 96, 99]) {
@@ -240,7 +263,7 @@ describe("colour operations", () => {
     expect(lighten({ L: 0.95, a: 0.1, b: -0.1 }).L).toBe(1);
   });
   it("hex round-trips through OKLab for every band stop", () => {
-    for (const band of [NIGHT, DUSK, CIVIL, GOLDEN, DAY]) {
+    for (const band of [NIGHT, TWILIGHT, GOLDEN, DAY]) {
       for (const h of [...band.stops, band.horizon]) expect(oklabToHex(hexToOklab(h))).toBe(h);
     }
   });
@@ -339,7 +362,7 @@ describe("computeSky", () => {
     };
     expect(validate(fixture), JSON.stringify(validate.errors)).toBe(true);
     expect(Object.keys(expected).sort()).toEqual(
-      ["gradient", "horizon", "moon_altitude_deg", "moon_azimuth_deg", "moon_phase", "moon_x", "overlays", "sun_altitude_deg", "sun_azimuth_deg", "sun_x", "sunrise_utc", "sunset_utc"].sort(),
+      ["cloud", "cloud_grey", "fog", "gradient", "horizon", "light", "moon_altitude_deg", "moon_azimuth_deg", "moon_phase", "moon_x", "overlays", "sun_altitude_deg", "sun_azimuth_deg", "sun_x", "sunrise_utc", "sunset_utc", "weather"].sort(),
     );
   });
 

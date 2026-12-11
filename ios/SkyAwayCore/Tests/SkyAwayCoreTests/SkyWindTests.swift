@@ -37,12 +37,11 @@ final class SkyWindTests: XCTestCase {
         XCTAssertNil(night.moonX)
     }
 
-    func testStormChangesOverlaysOnlyNotColours() {
-        let calm = skyFromState(state(cloudCover: 90, precipMm: 1))
-        let storm = skyFromState(state(cloudCover: 90, precipMm: 1, windGustKmh: 120))
-        XCTAssertEqual(storm.gradient, calm.gradient)
-        XCTAssertEqual(storm.horizon, calm.horizon)
-        XCTAssertEqual(skyFromState(state(windGustKmh: 120)).gradient, skyFromState(state()).gradient)
+    func testStormHasItsOwnDarkColours() {
+        let storm = skyFromState(state(windGustKmh: 120))
+        XCTAssertEqual(storm.gradient, skyFromState(state(cloudCover: 90, precipMm: 1, windGustKmh: 120)).gradient)
+        XCTAssertNotEqual(storm.gradient, skyFromState(state()).gradient)
+        XCTAssertEqual(storm.weather, .storm)
     }
 
     func testThunderstormWinsStormGustsOnlyAddWind() {
