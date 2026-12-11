@@ -4,10 +4,14 @@ import { moonPhase, moonPosition } from "./moon.ts";
 import { darken, desaturate, hexToOklab, lerpOklab, lighten, type Oklab, oklabToHex } from "./oklab.ts";
 import { sunEvents, sunPosition } from "./sun.ts";
 
-export type Overlay = "sun" | "moon" | "stars" | "clouds_light" | "clouds_heavy" | "rain" | "snow" | "fog";
+export type Overlay = "sun" | "moon" | "stars" | "clouds_light" | "clouds_heavy" | "rain" | "snow" | "fog" | "wind" | "storm";
 
 /** Overlay order fixed by the sky-fixture.v1 contract. */
-const OVERLAY_ORDER: readonly Overlay[] = ["sun", "moon", "stars", "clouds_light", "clouds_heavy", "rain", "snow", "fog"];
+const OVERLAY_ORDER: readonly Overlay[] = ["sun", "moon", "stars", "clouds_light", "clouds_heavy", "rain", "snow", "fog", "wind", "storm"];
+
+/** Spec 8.3: gust thresholds in km/h. Storm matches the storm moment (spec 6.3.1). */
+export const WIND_GUST_KMH = 50;
+export const STORM_GUST_KMH = 90;
 
 interface Band {
   /** Altitude anchor in degrees (upper edge; day is anchored at 20). */
@@ -66,6 +70,8 @@ export interface SkyState {
   precipMm: number;
   snowfallCm: number;
   wmoCode: number;
+  /** Current gusts from place_file.now; 0 when missing (calm). */
+  windGustKmh: number;
 }
 
 export interface SkyColours {
@@ -106,9 +112,20 @@ export function skyFromState(s: SkyState): SkyColours {
     overlays.add("snow");
   }
   if (s.wmoCode === 45 || s.wmoCode === 48) overlays.add("fog");
-  if (s.sunAltitude < -6 && s.cloudCover < 40) overlays.add("stars");
-  // Decision 7: heavy cloud (the clouds_heavy threshold) hides the sun and the moon.
-  const overcast = s.cloudCover >= 70;
+  // Decision 9: with a thunderstorm (WMO 95-99) any gust from the wind threshold up is only wind,
+  // so the thunderstorm sky wins and only its rain slants.
+  const thunder = s.wmoCode >= 95 && s.wmoCode <= 99;
+  const storm = s.windGustKmh >= STORM_GUST_KMH && !thunder;
+  if (storm) {
+    // Storm clouds are heavy clouds: they replace light ones. Colours are not changed.
+    overlays.delete("clouds_light");
+    overlays.add("clouds_heavy");
+    overlays.add("storm");
+  } else if (s.windGustKmh >= WIND_GUST_KMH) overlays.add("wind");
+  // Decision 7: heavy cloud (the clouds_heavy threshold) hides the sun and the moon; a storm too
+  // (decision 9), and then the stars as well.
+  if (s.sunAltitude < -6 && s.cloudCover < 40 && !storm) overlays.add("stars");
+  const overcast = s.cloudCover >= 70 || storm;
   const sunDrawn = s.sunAltitude > 0 && !overcast;
   if (sunDrawn) overlays.add("sun");
   const moonDrawn = s.sunAltitude <= 0 && s.moonAltitude > 0 && !overcast;
@@ -131,6 +148,8 @@ export interface SkyInputs {
   precip_mm: number;
   snowfall_cm: number;
   wmo_code: number;
+  /** Optional: current gusts in km/h from place_file.now. Missing means calm. */
+  wind_gust_kmh?: number;
 }
 
 /** Exactly the `expected` object of sky-fixture.v1. */
@@ -169,6 +188,7 @@ export function computeSky(inputs: SkyInputs): SkyExpected {
     precipMm: inputs.precip_mm,
     snowfallCm: inputs.snowfall_cm,
     wmoCode: inputs.wmo_code,
+    windGustKmh: inputs.wind_gust_kmh ?? 0,
   });
 
   return {

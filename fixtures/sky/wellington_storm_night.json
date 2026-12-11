@@ -1,0 +1,42 @@
+{
+  "v": 1,
+  "name": "wellington_storm_night",
+  "description": "Wellington at 22:00 local in winter, moon high, broken cloud and rain with 110 km/h gusts: the storm turns light cloud heavy and hides the moon.",
+  "inputs": {
+    "lat": -41.2865,
+    "lon": 174.7762,
+    "time_utc": "2026-07-26T10:00:00Z",
+    "cloud_cover": 60,
+    "precip_mm": 3,
+    "snowfall_cm": 0,
+    "wmo_code": 63,
+    "wind_gust_kmh": 110
+  },
+  "expected": {
+    "sun_altitude_deg": -51.8161,
+    "sun_azimuth_deg": 246.2842,
+    "moon_altitude_deg": 76.7129,
+    "moon_azimuth_deg": 356.1725,
+    "moon_phase": 0.4019,
+    "gradient": [
+      "#06091D",
+      "#11193B",
+      "#1F274A"
+    ],
+    "horizon": "#0F142D",
+    "overlays": [
+      "clouds_heavy",
+      "rain",
+      "storm"
+    ],
+    "sun_x": null,
+    "moon_x": null,
+    "sunrise_utc": "2026-07-25T19:35:03Z",
+    "sunset_utc": "2026-07-26T05:20:14Z"
+  },
+  "tolerance": {
+    "angle_deg": 0.05,
+    "colour_channel": 1,
+    "minutes": 2
+  }
+}

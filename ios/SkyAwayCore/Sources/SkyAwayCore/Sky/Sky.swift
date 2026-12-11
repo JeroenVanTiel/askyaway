@@ -8,7 +8,12 @@ public enum Overlay: String, CaseIterable, Equatable {
     case sun, moon, stars
     case clouds_light, clouds_heavy
     case rain, snow, fog
+    case wind, storm
 }
+
+/// Spec 8.3: gust thresholds in km/h. Storm matches the storm moment (spec 6.3.1).
+public let windThresholdKmh: Double = 50
+public let stormThresholdKmh: Double = 90
 
 private struct Band {
     let anchor: Double
@@ -65,9 +70,12 @@ public struct SkyState {
     public var precipMm: Double
     public var snowfallCm: Double
     public var wmoCode: Int
+    /// Current gusts from place_file.now; 0 when missing (calm).
+    public var windGustKmh: Double
 
     public init(lat: Double, sunAltitude: Double, sunAzimuth: Double, moonAltitude: Double,
-                moonAzimuth: Double, cloudCover: Double, precipMm: Double, snowfallCm: Double, wmoCode: Int) {
+                moonAzimuth: Double, cloudCover: Double, precipMm: Double, snowfallCm: Double, wmoCode: Int,
+                windGustKmh: Double = 0) {
         self.lat = lat
         self.sunAltitude = sunAltitude
         self.sunAzimuth = sunAzimuth
@@ -77,6 +85,7 @@ public struct SkyState {
         self.precipMm = precipMm
         self.snowfallCm = snowfallCm
         self.wmoCode = wmoCode
+        self.windGustKmh = windGustKmh
     }
 }
 
@@ -119,9 +128,22 @@ public func skyFromState(_ s: SkyState) -> SkyColours {
         overlays.insert(.snow)
     }
     if s.wmoCode == 45 || s.wmoCode == 48 { overlays.insert(.fog) }
-    if s.sunAltitude < -6 && s.cloudCover < 40 { overlays.insert(.stars) }
-    // Decision 7: heavy cloud (the clouds_heavy threshold) hides the sun and the moon.
-    let overcast = s.cloudCover >= 70
+    // Decision 9: with a thunderstorm (WMO 95-99) any gust from the wind threshold up is only wind,
+    // so the thunderstorm sky wins and only its rain slants.
+    let thunder = s.wmoCode >= 95 && s.wmoCode <= 99
+    let storm = s.windGustKmh >= stormThresholdKmh && !thunder
+    if storm {
+        // Storm clouds are heavy clouds: they replace light ones. Colours are not changed.
+        overlays.remove(.clouds_light)
+        overlays.insert(.clouds_heavy)
+        overlays.insert(.storm)
+    } else if s.windGustKmh >= windThresholdKmh {
+        overlays.insert(.wind)
+    }
+    // Decision 7: heavy cloud (the clouds_heavy threshold) hides the sun and the moon; a storm too
+    // (decision 9), and then the stars as well.
+    if s.sunAltitude < -6 && s.cloudCover < 40 && !storm { overlays.insert(.stars) }
+    let overcast = s.cloudCover >= 70 || storm
     let sunDrawn = s.sunAltitude > 0 && !overcast
     if sunDrawn { overlays.insert(.sun) }
     let moonDrawn = s.sunAltitude <= 0 && s.moonAltitude > 0 && !overcast
@@ -144,9 +166,11 @@ public struct SkyInputs {
     public var precipMm: Double
     public var snowfallCm: Double
     public var wmoCode: Int
+    /// Current gusts in km/h from place_file.now. nil (missing) means calm.
+    public var windGustKmh: Double?
 
     public init(lat: Double, lon: Double, timeUtc: String, cloudCover: Double,
-                precipMm: Double, snowfallCm: Double, wmoCode: Int) {
+                precipMm: Double, snowfallCm: Double, wmoCode: Int, windGustKmh: Double? = nil) {
         self.lat = lat
         self.lon = lon
         self.timeUtc = timeUtc
@@ -154,6 +178,7 @@ public struct SkyInputs {
         self.precipMm = precipMm
         self.snowfallCm = snowfallCm
         self.wmoCode = wmoCode
+        self.windGustKmh = windGustKmh
     }
 }
 
@@ -194,7 +219,8 @@ public func computeSky(_ inputs: SkyInputs) throws -> SkyExpected {
         cloudCover: inputs.cloudCover,
         precipMm: inputs.precipMm,
         snowfallCm: inputs.snowfallCm,
-        wmoCode: inputs.wmoCode
+        wmoCode: inputs.wmoCode,
+        windGustKmh: inputs.windGustKmh ?? 0
     ))
 
     return SkyExpected(

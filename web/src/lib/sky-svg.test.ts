@@ -250,6 +250,73 @@ describe("renderSkySvg", () => {
     });
   });
 
+  describe("wind and storm (sky v3 rules, spec 8.3)", () => {
+    const rainy: SkyView = { ...base, overlays: ["clouds_heavy", "rain"] };
+    const rainLine = (svg: string) => svg.match(/<line x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)"/)!.slice(1).map(Number);
+    const slant = (svg: string) => {
+      const [x1, y1, x2, y2] = rainLine(svg);
+      return (x1! - x2!) / (y2! - y1!);
+    };
+
+    it("draws a gust layer after the clouds and before the rain, tagged with the overlay", () => {
+      for (const air of ["wind", "storm"] as const) {
+        const svg = renderSkySvg({ ...rainy, overlays: ["clouds_heavy", "rain", air] });
+        const layers = [...svg.matchAll(/data-layer="([^"]+)"/g)].map((m) => m[1]);
+        expect(layers).toEqual(["sky", "clouds-back", "clouds-front", "gusts", "rain", "horizon"]);
+        const overlays = new Set([...svg.matchAll(/data-overlay="([^"]+)"/g)].map((m) => m[1]));
+        expect([...overlays].sort()).toEqual(["clouds_heavy", "rain", air].sort());
+      }
+    });
+    it("shows wind on a clear sky too", () => {
+      expect(renderSkySvg({ ...base, overlays: ["wind"] })).toMatch(/data-layer="gusts" data-overlay="wind"/);
+    });
+    it("slants rain further in wind and almost sideways in a storm", () => {
+      expect(slant(renderSkySvg(rainy))).toBeCloseTo(3 / 16, 2);
+      expect(slant(renderSkySvg({ ...rainy, overlays: [...rainy.overlays, "wind"] }))).toBeCloseTo(0.55, 2);
+      expect(slant(renderSkySvg({ ...rainy, overlays: [...rainy.overlays, "storm"] }))).toBeCloseTo(1.1, 2);
+    });
+    it("calm rain draws exactly as before: straight fall, one tile per row", () => {
+      const svg = renderSkySvg(rainy);
+      expect(svg).not.toMatch(/--sx:/);
+      expect(svg).toMatch(/<use href="#sky-rain" y="-120"\/>/);
+    });
+    it("slanted rain falls along its slant and covers the width with shifted rows", () => {
+      const svg = renderSkySvg({ ...rainy, overlays: [...rainy.overlays, "storm"] });
+      expect(svg).toMatch(/data-layer="rain"[^>]*--sx: -132px/);
+      const rows = [...svg.matchAll(/<use href="#sky-rain" x="(-?[\d.]+)" y="(-?\d+)"/g)];
+      expect(rows.length % 3).toBe(0);
+      // Each row starts where the row above ends after one loop: shifted left by slant x tile, modulo the width.
+      const firstX = (y: number) => Number(rows.find((m) => Number(m[2]) === y)![1]);
+      expect((((firstX(-120) - firstX(0) - 132) % 400) + 400) % 400).toBeCloseTo(0, 1);
+    });
+    it("stretches wind clouds long and thin, and darkens storm clouds", () => {
+      const scales = (svg: string) => [...svg.matchAll(/class="mw-drift"[^>]*><path transform="translate\([^)]*\) scale\(([\d.]+)(?: ([\d.]+))?\)"/g)];
+      const calm = scales(renderSkySvg({ ...base, overlays: ["clouds_heavy"] }))[0]!;
+      const windy = scales(renderSkySvg({ ...base, overlays: ["clouds_heavy", "wind"] }))[0]!;
+      expect(calm[2]).toBeUndefined();
+      expect(Number(windy[1]) / Number(calm[1])).toBeCloseTo(1.7, 2);
+      expect(Number(windy[2]) / Number(calm[1])).toBeCloseTo(0.7, 2);
+      const fill = (svg: string) => attr(svg, /data-overlay="clouds_heavy"><g[^>]*><path[^>]*fill="([^"]+)"/)!;
+      const lum = (h: string) => [1, 3, 5].reduce((t, i) => t + parseInt(h.slice(i, i + 2), 16), 0);
+      expect(lum(fill(renderSkySvg({ ...base, overlays: ["clouds_heavy", "storm"] })))).toBeLessThan(lum(fill(renderSkySvg({ ...base, overlays: ["clouds_heavy"] }))));
+    });
+    it("moves clouds faster and further in wind, fastest in a storm; gusts animate transform only", () => {
+      const cloudDur = (o: SkyView["overlays"]) => Math.max(...[...renderSkySvg({ ...base, overlays: o }).matchAll(/class="mw-drift" style="--dur: ([\d.]+)s/g)].map((m) => Number(m[1])));
+      expect(cloudDur(["clouds_light", "wind"])).toBeLessThan(cloudDur(["clouds_light"]));
+      expect(cloudDur(["clouds_heavy", "storm"])).toBeLessThan(cloudDur(["clouds_heavy", "wind"]));
+      const css = attr(renderSkySvg({ ...base, overlays: ["storm"] }), /<style>([\s\S]*?)<\/style>/)!;
+      expect(css).toMatch(/@keyframes mw-gust\{from\{transform:translateX\(0\)\}to\{transform:translateX\(var\(--gx/);
+      expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)\{[^@]*\.mw-gust\{animation/);
+    });
+    it("renders the wind and storm fixtures from computeSky", () => {
+      const dir = fileURLToPath(new URL("../../../fixtures/sky/", import.meta.url));
+      for (const [name, air] of [["amsterdam_windy_day", "wind"], ["wellington_storm_night", "storm"], ["darwin_thunderstorm_gusts", "wind"]] as const) {
+        const f = JSON.parse(readFileSync(dir + name + ".json", "utf8"));
+        expect(renderSkySvg(computeSky(f.inputs)), name).toContain(`data-overlay="${air}"`);
+      }
+    });
+  });
+
   it("renders real computeSky output without duplicating sky logic", () => {
     const e = computeSky({ lat: 69.6492, lon: 18.9553, time_utc: "2026-06-21T22:00:00Z", cloud_cover: 10, precip_mm: 0, snowfall_cm: 0, wmo_code: 1 });
     const svg = renderSkySvg(e);

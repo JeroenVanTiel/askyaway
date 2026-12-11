@@ -33,6 +33,57 @@ public enum SkyColor {
         }
         return "#" + channels.map { String(format: "%02X", $0) }.joined()
     }
+
+    /// Mixes two `#RRGGBB` colours in sRGB: t = 0 gives a, 1 gives b (web `mixHex`).
+    public static func mix(_ a: String, _ b: String, _ t: Double) -> String {
+        let x = Int(a.dropFirst(), radix: 16) ?? 0, y = Int(b.dropFirst(), radix: 16) ?? 0
+        let channels = [16, 8, 0].map { shift -> Int in
+            let c = Double(x >> shift & 0xFF), d = Double(y >> shift & 0xFF)
+            return Int((c + (d - c) * t + 0.5).rounded(.down)) // JS Math.round
+        }
+        return "#" + channels.map { String(format: "%02X", $0) }.joined()
+    }
+}
+
+/// Moving air, decided by the model's `wind` / `storm` overlays (web `Air`).
+public enum SkyAir: Sendable, Equatable {
+    case calm, wind, storm
+
+    public static func of(_ overlays: [Overlay]) -> SkyAir {
+        overlays.contains(.storm) ? .storm : overlays.contains(.wind) ? .wind : .calm
+    }
+
+    // Sky v3 rules (docs/design/sky-v3), same numbers as web/src/lib/sky-svg.ts `AIR`.
+    static let stretch = 1.7
+    static let thin = 0.7
+    static let stormGrey = "#2A2F3A"
+    static let stormDark = 0.55
+
+    /// Rain slant as dx per dy.
+    var rainSlant: Double {
+        switch self {
+        case .calm: return 3.0 / 16
+        case .wind: return 0.55
+        case .storm: return 1.1
+        }
+    }
+    /// Cloud drift as a share of the sky width, and the loop length factor.
+    var drift: (share: Double, pace: Double) {
+        switch self {
+        case .calm: return (0.03, 1)
+        case .wind: return (0.08, 0.4)
+        case .storm: return (0.12, 0.25)
+        }
+    }
+    var rainCount: Int { self == .storm ? 40 : 26 }
+    /// Gust streaks: count, colour, opacity, seconds to cross the sky.
+    var gusts: (count: Int, colour: String, opacity: Double, seconds: Double)? {
+        switch self {
+        case .calm: return nil
+        case .wind: return (3, "#FFFFFF", 0.35, 7)
+        case .storm: return (5, "#C9D1DC", 0.3, 3.5)
+        }
+    }
 }
 
 /// "tall" is the 2:3 panel; "wide" the 5:3 card with text over the sky (UI examples).

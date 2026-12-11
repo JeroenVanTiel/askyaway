@@ -3,9 +3,11 @@
 // here; the only numbers computed are screen positions and cosmetic shapes.
 //
 // Visual direction ("atmospheric minimalism"): no outlines, soft gradients, few simple shapes.
-// Layer order: sky, sun/moon, stars, back clouds, front clouds, precipitation, fog, horizon.
+// Layer order: sky, sun/moon, stars, back clouds, front clouds, gusts, precipitation, fog, horizon.
 // Motion: slow seamless loops (clouds 12-22 s, snow 7-12 s, rain about 1.6 s, sun halo about 6 s),
 // transform and opacity only, and none at all when the OS asks for reduced motion.
+// Wind and storm follow the sky v3 rules (docs/design/sky-v3): long thin clouds that move faster,
+// rain slanted further (storm: almost sideways), storm clouds dark and racing, gust streaks.
 import type { SkyExpected } from "@askyaway/sky-model";
 import cloudAsset from "../../../assets/sky/clouds.v1.json";
 import hillAsset from "../../../assets/sky/horizon.v1.json";
@@ -120,6 +122,35 @@ interface CloudAsset {
 }
 const CLOUDS = cloudAsset as unknown as CloudAsset;
 
+/** Moving air, decided by the model's `wind` / `storm` overlays. */
+type Air = "calm" | "wind" | "storm";
+
+/**
+ * Wind and storm, from sky v3 (`clouds.windStretch`, `clouds.windThin`, `rain.windSlant`,
+ * `rain.stormSlant`, storm `speed`): cloud stretch and thinning, rain slant as dx per dy, how much
+ * faster and further clouds drift, gust streaks, and the dark storm cloud tone.
+ */
+export const AIR = {
+  stretch: 1.7,
+  thin: 0.7,
+  slant: { calm: 3 / 16, wind: 0.55, storm: 1.1 },
+  /** Cloud drift: share of the sky width and loop length factor. */
+  drift: { calm: [0.03, 1], wind: [0.08, 0.4], storm: [0.12, 0.25] },
+  rainCount: { calm: 26, wind: 26, storm: 40 },
+  /** Gust streaks: count, colour, opacity, seconds to cross the sky. */
+  gusts: { wind: [3, "#FFFFFF", 0.35, 7], storm: [5, "#C9D1DC", 0.3, 3.5] },
+  /** Storm clouds move this far from their usual tone towards the storm grey. */
+  stormGrey: "#2A2F3A",
+  stormDark: 0.55,
+} as const;
+
+/** Mixes two #RRGGBB colours in sRGB: t = 0 gives a, 1 gives b. */
+function mixHex(a: string, b: string, t: number): string {
+  const ch = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [x, y] = [ch(a), ch(b)];
+  return "#" + x.map((v, i) => Math.round(v + (y[i]! - v) * t).toString(16).padStart(2, "0").toUpperCase()).join("");
+}
+
 /** Mixes a #RRGGBB colour towards white by t (0..1) in sRGB, as the asset's `tones` note describes. */
 function towardsWhite(hex: string, t: number): string {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -136,11 +167,13 @@ const CSS = `
 .mw-twinkle{animation:mw-twinkle var(--dur,9s) ease-in-out infinite alternate}
 .mw-fall{animation:mw-fall var(--dur,1.6s) linear infinite}
 .mw-fog{animation:mw-drift var(--dur,20s) ease-in-out infinite alternate}
+.mw-gust{animation:mw-gust var(--dur,7s) linear infinite}
 }
 @keyframes mw-breathe{from{transform:scale(1);opacity:.75}to{transform:scale(1.08);opacity:1}}
 @keyframes mw-drift{from{transform:translateX(calc(var(--dx,24px) * -1))}to{transform:translateX(var(--dx,24px))}}
 @keyframes mw-twinkle{from{opacity:.55}to{opacity:1}}
-@keyframes mw-fall{from{transform:translateY(0)}to{transform:translateY(var(--tile,120px))}}
+@keyframes mw-fall{from{transform:translate(0,0)}to{transform:translate(var(--sx,0px),var(--tile,120px))}}
+@keyframes mw-gust{from{transform:translateX(0)}to{transform:translateX(var(--gx,-600px))}}
 `.replace(/\n/g, "");
 
 function stars(rand: () => number, id: string, { W, HORIZON_Y }: Geometry): string {
@@ -155,7 +188,7 @@ function stars(rand: () => number, id: string, { W, HORIZON_Y }: Geometry): stri
   return `<g data-layer="stars" data-overlay="stars" id="${id}-stars">${groups.join("")}</g>`;
 }
 
-function cloudLayer(kind: "clouds_light" | "clouds_heavy", depth: "back" | "front", gradientMid: string, sunAlt: number, g: Geometry): string {
+function cloudLayer(kind: "clouds_light" | "clouds_heavy", depth: "back" | "front", gradientMid: string, sunAlt: number, g: Geometry, air: Air): string {
   const { W, HORIZON_Y } = g;
   // The asset lists clouds back to front: the first half is drawn in the back layer, the rest in
   // the front layer.
@@ -168,29 +201,60 @@ function cloudLayer(kind: "clouds_light" | "clouds_heavy", depth: "back" | "fron
     const shape = CLOUDS.shapes[item.shape]!;
     const tone = CLOUDS.tones[item.tone]!;
     const scale = (item.w * W) / shape.box_w;
-    const fill = towardsWhite(gradientMid, sunAlt > 0 ? tone.day : tone.night);
+    let fill = towardsWhite(gradientMid, sunAlt > 0 ? tone.day : tone.night);
+    if (air === "storm") fill = mixHex(fill, AIR.stormGrey, AIR.stormDark);
+    // Wind clouds are long and thin: stretched around their own centre, so they stay in their place.
+    const [sx, sy] = air === "calm" ? [scale, scale] : [scale * AIR.stretch, scale * AIR.thin];
+    const x = item.x * W - (item.w * W * (sx / scale - 1)) / 2;
     // Drift (asset `motion`): up to 3% of the sky width, 16-22 s, alternating direction, back slower.
-    const dur = depth === "back" ? 20 + (i % 2) * 2 : 16 + (i % 2) * 2;
+    // Wind and storm drift further and faster.
+    const [share, pace] = AIR.drift[air];
+    const dur = (depth === "back" ? 20 + (i % 2) * 2 : 16 + (i % 2) * 2) * pace;
     const reverse = i % 2 === 1 ? ";animation-direction:alternate-reverse" : "";
     paths.push(
-      `<g class="mw-drift" style="--dur: ${dur}s;--dx: ${0.03 * W}px${reverse}">` +
-        `<path transform="translate(${n(item.x * W)} ${n(item.y * HORIZON_Y)}) scale(${n4(scale)})" d="${shape.d}" fill="${fill}" opacity="${item.opacity}"/></g>`,
+      `<g class="mw-drift" style="--dur: ${n(dur)}s;--dx: ${n(share * W)}px${reverse}">` +
+        `<path transform="translate(${n(x)} ${n(item.y * HORIZON_Y)}) scale(${n4(sx)}${sx === sy ? "" : ` ${n4(sy)}`})" d="${shape.d}" fill="${fill}" opacity="${item.opacity}"/></g>`,
     );
   }
   return `<g data-layer="clouds-${depth}" data-overlay="${kind}">${paths.join("")}</g>`;
 }
 
 
-/** A vertical tile of streaks, repeated and slid by exactly one tile height for a seamless loop. */
-function fallingTile(rand: () => number, id: string, name: string, { W, HORIZON_Y }: Geometry, opts: { count: number; tile: number; dur: number; draw: (x: number, y: number, r: () => number) => string; layer: string; overlay: string }): string {
+/**
+ * A vertical tile of streaks, repeated and slid by exactly one tile height for a seamless loop.
+ * With `slant` (dx per dy) the rows shift sideways too: each row sits where the row above it ends
+ * up after one loop, and is drawn three times side by side so the whole width stays covered.
+ */
+function fallingTile(rand: () => number, id: string, name: string, { W, HORIZON_Y }: Geometry, opts: { count: number; tile: number; dur: number; draw: (x: number, y: number, r: () => number) => string; layer: string; overlay: string; slant?: number }): string {
   const items: string[] = [];
   for (let i = 0; i < opts.count; i++) items.push(opts.draw(rand() * W, rand() * opts.tile, rand));
   const tiles: string[] = [];
-  for (let y = -opts.tile; y < HORIZON_Y + opts.tile; y += opts.tile) tiles.push(`<use href="#${id}-${name}" y="${y}"/>`);
+  const slant = opts.slant ?? 0;
+  for (let y = -opts.tile; y < HORIZON_Y + opts.tile; y += opts.tile) {
+    if (slant === 0) tiles.push(`<use href="#${id}-${name}" y="${y}"/>`);
+    else {
+      const ox = (((-slant * y) % W) + W) % W;
+      for (const x of [ox - W, ox, ox + W]) tiles.push(`<use href="#${id}-${name}" x="${n(x)}" y="${y}"/>`);
+    }
+  }
+  const sx = slant === 0 ? "" : `;--sx: ${n(-slant * opts.tile)}px`;
   return (
     `<defs><g id="${id}-${name}">${items.join("")}</g></defs>` +
-    `<g data-layer="${opts.layer}" data-overlay="${opts.overlay}" class="mw-fall" style="--dur: ${opts.dur}s;--tile: ${opts.tile}px">${tiles.join("")}</g>`
+    `<g data-layer="${opts.layer}" data-overlay="${opts.overlay}" class="mw-fall" style="--dur: ${opts.dur}s;--tile: ${opts.tile}px${sx}">${tiles.join("")}</g>`
   );
+}
+
+/** Thin streaks of air gliding right to left across the sky; drawn twice, one sky width apart, for a seamless loop. */
+function gusts(rand: () => number, air: "wind" | "storm", { W, HORIZON_Y }: Geometry): string {
+  const [count, colour, opacity, dur] = AIR.gusts[air];
+  const pills: string[] = [];
+  for (let i = 0; i < count; i++) {
+    const w = W * (0.22 + rand() * 0.16);
+    const y = HORIZON_Y * (0.18 + (0.6 * (i + rand() * 0.6)) / count);
+    const x = rand() * W;
+    for (const ox of [0, W]) pills.push(`<rect x="${n(x + ox)}" y="${n(y)}" width="${n(w)}" height="3" rx="1.5" fill="${colour}" opacity="${opacity}"/>`);
+  }
+  return `<g data-layer="gusts" data-overlay="${air}"><g class="mw-gust" style="--dur: ${dur}s;--gx: ${-W}px">${pills.join("")}</g></g>`;
 }
 
 function moonPath(cx: number, cy: number, r: number, phase: number): string {
@@ -210,6 +274,7 @@ export function renderSkySvg(sky: SkyView, options: SkyOptions = {}): string {
   const rand = rng(SEED);
   const has = (o: SkyView["overlays"][number]) => sky.overlays.includes(o);
   const sunAlt = sky.sun_altitude_deg;
+  const air: Air = has("storm") ? "storm" : has("wind") ? "wind" : "calm";
   const [top, mid, low] = sky.gradient;
   const parts: string[] = [];
 
@@ -256,20 +321,24 @@ export function renderSkySvg(sky: SkyView, options: SkyOptions = {}): string {
 
   for (const kind of ["clouds_light", "clouds_heavy"] as const) {
     if (has(kind)) {
-      parts.push(cloudLayer(kind, "back", mid!, sunAlt, g));
-      parts.push(cloudLayer(kind, "front", mid!, sunAlt, g));
+      parts.push(cloudLayer(kind, "back", mid!, sunAlt, g, air));
+      parts.push(cloudLayer(kind, "front", mid!, sunAlt, g, air));
     }
   }
+
+  if (air !== "calm") parts.push(gusts(rand, air, g));
 
   if (has("rain")) {
     parts.push(
       fallingTile(rand, id, "rain", g, {
-        count: 26,
+        count: AIR.rainCount[air],
         tile: 120,
         dur: 1.6,
         layer: "rain",
         overlay: "rain",
-        draw: (x, y) => `<line x1="${n(x)}" y1="${n(y)}" x2="${n(x - 3)}" y2="${n(y + 16)}" stroke="#DCE6F2" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>`,
+        // Calm rain keeps its streak slant and falls straight; wind and storm rain falls along its slant.
+        slant: air === "calm" ? 0 : AIR.slant[air],
+        draw: (x, y) => `<line x1="${n(x)}" y1="${n(y)}" x2="${n(x - AIR.slant[air] * 16)}" y2="${n(y + 16)}" stroke="#DCE6F2" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>`,
       }),
     );
   }

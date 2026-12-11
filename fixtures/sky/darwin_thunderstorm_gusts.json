@@ -1,0 +1,42 @@
+{
+  "v": 1,
+  "name": "darwin_thunderstorm_gusts",
+  "description": "Darwin afternoon thunderstorm (WMO 95) with 100 km/h gusts: the thunderstorm wins, so wind, not storm.",
+  "inputs": {
+    "lat": -12.4634,
+    "lon": 130.8456,
+    "time_utc": "2026-01-20T07:00:00Z",
+    "cloud_cover": 95,
+    "precip_mm": 8,
+    "snowfall_cm": 0,
+    "wmo_code": 95,
+    "wind_gust_kmh": 100
+  },
+  "expected": {
+    "sun_altitude_deg": 38.6764,
+    "sun_azimuth_deg": 254.1013,
+    "moon_altitude_deg": 55.6374,
+    "moon_azimuth_deg": 257.0916,
+    "moon_phase": 0.0472,
+    "gradient": [
+      "#2F507C",
+      "#557B9F",
+      "#9DB0BC"
+    ],
+    "horizon": "#405351",
+    "overlays": [
+      "clouds_heavy",
+      "rain",
+      "wind"
+    ],
+    "sun_x": null,
+    "moon_x": null,
+    "sunrise_utc": "2026-01-19T21:05:09Z",
+    "sunset_utc": "2026-01-20T09:49:47Z"
+  },
+  "tolerance": {
+    "angle_deg": 0.05,
+    "colour_channel": 1,
+    "minutes": 2
+  }
+}

@@ -54,8 +54,15 @@ describe("skyForPlace", () => {
         precip_mm: cebu.now.precip_mm ?? 0,
         snowfall_cm: cebu.now.snowfall_cm ?? 0,
         wmo_code: cebu.now.wmo_code,
+        wind_gust_kmh: cebu.now.wind_gust_kmh,
       }),
     );
+  });
+  it("feeds the current gusts to the sky: wind from 50 km/h, storm from 90 (spec 8.3)", () => {
+    const gusty = (kmh: number | undefined): PlaceFile => ({ ...cebu, now: { ...cebu.now, wind_gust_kmh: kmh } });
+    expect(skyForPlace(gusty(undefined), NOW)).toEqual(skyForPlace(gusty(0), NOW));
+    expect(skyForPlace(gusty(60), NOW).overlays).toContain("wind");
+    expect(skyForPlace(gusty(95), NOW).overlays).toContain("storm");
   });
 });
 

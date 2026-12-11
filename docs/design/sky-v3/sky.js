@@ -123,7 +123,7 @@ function cloudShape(kind, k, c, w, grey) {
 }
 
 // Weather as in v2: rain streaks, swaying flakes and bouncing hail, all falling from the top of the card.
-function precipitation(w, r) {
+function precipitation(w, r, land) {
   const R = P.rain, S = P.snow, Hl = P.hail, out = [];
   if (w.rain) {
     const [count, len, secs] = w.rain, slant = w.storm ? R.stormSlant : w.wind ? R.windSlant : R.slant;
@@ -146,7 +146,10 @@ function precipitation(w, r) {
   if (w.hail) for (let i = 0; i < Hl.count; i++) {
     const x = r() * W, rr = Hl.size + r() * 1.2, secs = 0.7 + r() * 0.3;
     out.push(`<circle cx="${f(x)}" cy="0" r="${rr.toFixed(2)}" fill="${Hl.colour}" stroke="${Hl.edge}" stroke-width="0.8">`
-      + `<animate attributeName="cy" values="0;${f(H * 0.86)};${f(H * 0.8)};${f(H * 0.86)}" keyTimes="0;0.7;0.85;1" dur="${secs.toFixed(2)}s" begin="-${(r() * secs).toFixed(2)}s" repeatCount="indefinite"/></circle>`);
+      // On the coast the pellets drop into the sea (drawn over them) at the same speed instead of bouncing on it.
+      + (land === "coast"
+        ? `<animate attributeName="cy" values="0;${f(H)};${f(H)}" keyTimes="0;0.81;1" dur="${secs.toFixed(2)}s" begin="-${(r() * secs).toFixed(2)}s" repeatCount="indefinite"/></circle>`
+        : `<animate attributeName="cy" values="0;${f(H * 0.86)};${f(H * 0.8)};${f(H * 0.86)}" keyTimes="0;0.7;0.85;1" dur="${secs.toFixed(2)}s" begin="-${(r() * secs).toFixed(2)}s" repeatCount="indefinite"/></circle>`));
   }
   return out.join("");
 }
@@ -196,7 +199,7 @@ function sky(light, w, seed, land = "hills") {
   if (w.fog > 1) out.push(band(0.5, 0.1, F.fogOpacity * 0.7, 40, 12, 36), band(0.68, 0.1, F.fogOpacity, -30, -10, 32));
 
   // Precipitation that fills the width, behind the clouds; quieter around the time and the temperature.
-  const pre = precipitation(w, r);
+  const pre = precipitation(w, r, land);
   if (pre) out.push(`<g mask="url(#q${seed})">${pre}</g>`);
 
   // Clouds: one loop for all of them, upper and lower clouds taking turns around it. They glide right to left
