@@ -93,10 +93,11 @@ function sky(light, w, seed, land = "hills") {
     }
   }
 
-  // Precipitation: falls from the top, behind the clouds and the text (softened near the top); speed and
+  // Precipitation: falls from the top, behind the clouds and the text. Two soft quiet zones around the time
+  // and the temperature drop it to about a quarter of its strength; elsewhere it is full. Speed and
   // density come from the weather; wind slants it.
   const slant = w.wind ? 0.55 : 0.12;
-  out.push(`<defs><linearGradient id="pf${seed}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.35"/><stop offset="0.38" stop-color="#fff" stop-opacity="1"/></linearGradient><mask id="p${seed}"><rect width="${W}" height="${H}" fill="url(#pf${seed})"/></mask></defs><g mask="url(#p${seed})">`);
+  out.push(`<defs><filter id="qb${seed}" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="6"/></filter><mask id="p${seed}"><rect width="${W}" height="${H}" fill="#fff"/><g filter="url(#qb${seed})" fill="#404040"><rect x="8" y="8" width="100" height="40" rx="12"/><rect x="${W - 64}" y="12" width="56" height="30" rx="12"/></g></mask></defs><g mask="url(#p${seed})">`);
   if (w.rain) {
     const [count, len, secs] = w.rain;
     for (let i = 0; i < count; i++) {
