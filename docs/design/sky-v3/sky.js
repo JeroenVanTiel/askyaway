@@ -34,6 +34,7 @@ const SKY_DEFAULTS = {
     hail:     { label: "Hail",          note: "dark staircases; icy pellets that bounce, some on the ground", up: ["stair"], low: ["stair"], tone: "dark", size: 1.1, desat: 0.35, darken: 0.12, hail: true, hideBodies: true },
     windy:    { label: "Windy",         note: "long thin pills moving fast; the middle one has a top pill", up: ["stacked"], low: ["single", "single"], tone: "white", size: 1, wind: true },
     rainwind: { label: "Rain + wind",   note: "rain slanted further, faster clouds", up: ["stair"], low: ["single"], tone: "medium", size: 1.05, desat: 0.35, darken: 0.08, rain: [55, 9, 1.2], wind: true, hideBodies: true },
+    storm:    { label: "Storm",         note: "gusts of 90 km/h or more: dark staircases racing, rain blown almost sideways", up: ["stair"], low: ["stair"], tone: "dark", size: 1.15, desat: 0.45, darken: 0.25, rain: [90, 14, 0.55], wind: true, storm: true, speed: 1.6, hideBodies: true },
     heat:     { label: "Heat",          note: "≥ 35 °C; bigger sun, two halos, shimmer", heat: true },
   },
   clouds: {
@@ -53,7 +54,7 @@ const SKY_DEFAULTS = {
   // never overlap); contrast is the biggest speed difference between the lanes, as a share of the speed.
   lanes: { top: 0.24, split: 0.53, bottom: 0.8, gap: -0.14, drift: 0.1, upScale: 0.88, speed: 2.8, swing: 0.8, contrast: 0.6, windSpeed: 22 },
   bodies: { sun: "#FFE7A0", sunGolden: "#FFD08A", sunDawn: "#FFDDA8", sunHeat: "#FFF6DA", sunR: 0.12, halo: 1.6, haloOpacity: 0.25, moon: "#878788", moonR: 0.1, stars: 26, starOpacity: 0.85 },
-  rain: { opacity: 0.55, width: 1, slant: 0.12, windSlant: 0.55 },
+  rain: { opacity: 0.55, width: 1, slant: 0.12, windSlant: 0.55, stormSlant: 1.1 },
   snow: { opacity: 0.88, blow: 0.5 },
   quiet: 0.1,
   fog: { haze: 0.38, mistOpacity: 0.55, fogOpacity: 0.75, sunDim: 0.55, day: "#F4F2F2", dawn: "#E9DFE2", night: "#5A6282" },
@@ -125,9 +126,11 @@ function cloudShape(kind, k, c, w, grey) {
 function precipitation(w, r) {
   const R = P.rain, S = P.snow, Hl = P.hail, out = [];
   if (w.rain) {
-    const [count, len, secs] = w.rain, slant = w.wind ? R.windSlant : R.slant;
+    const [count, len, secs] = w.rain, slant = w.storm ? R.stormSlant : w.wind ? R.windSlant : R.slant;
+    // Storm rain blows far to the left while it falls, so it starts over a wider strip to fill the card.
+    const reach = W + 60 + (w.storm ? slant * H : 0);
     for (let i = 0; i < count; i++) {
-      const x = r() * (W + 60) - 10, y = r() * H;
+      const x = r() * reach - 10, y = r() * H;
       out.push(`<line x1="${f(x)}" y1="${f(y - H)}" x2="${f(x - slant * len)}" y2="${f(y - H + len)}" stroke="#FFFFFF" stroke-width="${R.width}" stroke-linecap="round" opacity="${R.opacity}">`
         + `<animateTransform attributeName="transform" type="translate" values="0 0;${f(-slant * H)} ${H}" dur="${secs}s" begin="-${(r() * secs).toFixed(2)}s" repeatCount="indefinite"/></line>`);
     }

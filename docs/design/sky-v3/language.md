@@ -44,6 +44,8 @@ behind it, which adds depth.
 - **Snow:** white flakes of a few sizes, falling from the top and swaying as they go; heavy snow is blown
   sideways. Snow has two light clouds.
 - **Hail:** icy pellets with a blue edge that fall fast and bounce once; a few lie on the ground.
+- **Storm:** gusts of 90 km/h or more, the same threshold as the storm notification. Dark staircase
+  clouds race past and rain is blown almost sideways. No bolt: lightning belongs to the thunderstorm sky.
 - **Sun:** pale yellow disc `#FFE7A0` with one soft see-through halo ring.
 - **Moon:** flat grey disc `#878788`.
 - **Fog:** crisp see-through bands. One crosses the low sun at the horizon, one lies over the land (Daan).

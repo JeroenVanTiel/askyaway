@@ -1,6 +1,6 @@
 ---
 spec: askyaway
-spec_version: 0.2.4
+spec_version: 0.2.5
 status: draft
 updated: 2026-12-11
 owner: product owner (solo founder)
@@ -721,10 +721,11 @@ sky_model:
     precip_mm: from place_file.hourly
     snowfall_cm: from place_file.hourly
     wmo_code: from place_file.hourly
+    wind_gust_kmh: from place_file.now (hourly carries no gusts in v1); missing means calm
     moon_phase: computed on device
   output:
     gradient: 3 colour stops (top, middle, bottom) as sRGB hex
-    overlays: subset of [sun, moon, stars, clouds_light, clouds_heavy, rain, snow, fog]
+    overlays: subset of [sun, moon, stars, clouds_light, clouds_heavy, rain, snow, fog, wind, storm]
     horizon: colour for the ground band
   determinism: Same inputs MUST produce identical output on all three platforms.
 ```
@@ -754,6 +755,14 @@ modifiers:
     do: add snow; lighten bottom stop by 10%
   - when: wmo_code in [45, 48]
     do: add fog
+  - when: 50 <= wind_gust_kmh < 90
+    do: add wind (clouds move faster, wind clouds are long and thin, rain slants further)
+  - when: wind_gust_kmh >= 90
+    do: add storm (dark cloud tone, clouds_heavy, clouds race, rain blown almost sideways, no sun or moon)
+    note: >-
+      The same threshold as the storm moment (§6.3.1), so the sky and the notification always
+      agree. With wmo_code 95–99 the thunderstorm sky wins and only its rain slants. The wind threshold of
+      50 km/h is a proposal (2026-12-11), to be confirmed by the owner.
   - when: sun_altitude_deg < -6 and cloud_cover < 40
     do: add stars
   - when: sun_altitude_deg > 0 and cloud_cover < 70
