@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky art v2: tuner</title>
+<style>
+  :root { --side: 340px; --ink: #1c1d22; --muted: #5b5e6b; --line: #d9dbe3; --bg: #ECEDF2; --panel: #F7F7FA; --accent: #1B63B8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Inter, sans-serif; color: var(--ink); background: var(--bg); }
+  aside { position: fixed; inset: 0 auto 0 0; width: var(--side); overflow-y: auto; background: var(--panel); border-right: 1px solid var(--line); padding: 16px 16px 40px; }
+  main { margin-left: var(--side); padding: 16px 24px 40px; }
+  h1 { font-size: 17px; margin: 0 0 4px; }
+  p.hint { font-size: 12px; color: var(--muted); margin: 0 0 12px; line-height: 1.45; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; font-size: 13px; }
+  .bar label { display: inline-flex; gap: 6px; align-items: center; }
+  button, select { font: inherit; font-size: 13px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #status { font-size: 12px; color: var(--muted); }
+  details { border-top: 1px solid var(--line); padding: 8px 0; }
+  summary { font-size: 13px; font-weight: 600; cursor: pointer; padding: 2px 0; }
+  .row { display: grid; grid-template-columns: 1fr 120px 44px; gap: 8px; align-items: center; font-size: 12px; margin: 6px 0; }
+  .row.colour { grid-template-columns: 1fr 44px 76px; }
+  .row span.name { color: var(--muted); }
+  .row.changed span.name { color: var(--ink); font-weight: 600; }
+  .row.changed span.name::before { content: "●"; color: var(--accent); margin-right: 4px; font-size: 9px; vertical-align: 2px; }
+  .row output, .row code { font-size: 11px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; }
+  input[type=color] { width: 44px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; }
+  .sub { font-size: 11px; font-weight: 600; color: var(--muted); margin: 10px 0 2px; }
+  table { border-collapse: separate; border-spacing: 10px 10px; margin-left: -10px; }
+  th { font-size: 12px; font-weight: 600; color: var(--muted); text-align: left; padding: 0 2px; }
+  td.label { font-size: 13px; font-weight: 600; width: 130px; vertical-align: middle; }
+  td.label span { display: block; font-weight: 400; color: #6b6e7b; font-size: 11px; margin-top: 2px; }
+  svg { display: block; }
+  main.small svg { width: 154px; height: 77px; }
+  main.large svg { width: 420px; height: 210px; }
+  dialog { border: 1px solid var(--line); border-radius: 12px; width: min(640px, 90vw); }
+  dialog textarea { width: 100%; height: 280px; font: 12px ui-monospace, Consolas, monospace; }
+  @media (max-width: 800px) { aside { position: static; width: auto; } main { margin-left: 0; } }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Sky tuner</h1>
+  <p class="hint">Move a slider and every sky updates. Changed values get a blue dot. When it feels right, choose
+  <b>Copy changes</b> and paste the result in the chat; it gets written back into the design sheet. Your changes are
+  kept in this browser until you reset them.</p>
+  <div class="bar">
+    <button class="primary" id="copy">Copy changes</button>
+    <button id="paste">Load changes…</button>
+    <button id="reset">Reset all</button>
+  </div>
+  <div id="status"></div>
+  <div id="controls"></div>
+</aside>
+<main id="main">
+  <div class="bar">
+    <label>Show
+      <select id="view">
+        <option value="one">Selected weather</option>
+        <option value="all">All weathers</option>
+        <option value="lands">Landscapes (selected weather)</option>
+      </select>
+    </label>
+    <label>Weather <select id="pick"></select></label>
+    <label>Size
+      <select id="size">
+        <option value="sheet">Sheet</option>
+        <option value="small">Small widget</option>
+        <option value="large">Large</option>
+      </select>
+    </label>
+    <button id="play" aria-pressed="false">Pause motion</button>
+  </div>
+  <div id="preview"></div>
+</main>
+<dialog id="dlg">
+  <p id="dlgText" class="hint"></p>
+  <textarea id="dlgArea" spellcheck="false"></textarea>
+  <div class="bar"><button class="primary" id="dlgOk">OK</button><button id="dlgCancel">Cancel</button></div>
+</dialog>
+
+<script src="sky.js"></script>
+<script>
+const STORE = "askyaway-sky-tuner";
+const $ = id => document.getElementById(id);
+const get = (o, path) => path.split(".").reduce((v, k) => v == null ? v : v[k], o);
+const set = (o, path, val) => { const ks = path.split("."), last = ks.pop(); const t = ks.reduce((v, k) => v[k] ??= {}, o); t[last] = val; };
+
+// Only the values that differ from the defaults.
+function diff(a, b) {
+  if (Array.isArray(a) || typeof a !== "object" || a === null) return JSON.stringify(a) === JSON.stringify(b) ? undefined : a;
+  const out = {};
+  for (const k of Object.keys(a)) { const d = diff(a[k], b?.[k]); if (d !== undefined) out[k] = d; }
+  return Object.keys(out).length ? out : undefined;
+}
+function merge(t, s) { for (const k of Object.keys(s)) { if (s[k] && typeof s[k] === "object" && !Array.isArray(s[k])) merge(t[k] ??= {}, s[k]); else t[k] = s[k]; } }
+
+// Control schema: [path, label, min, max, step] for sliders, [path, label, "colour"] for colours.
+const GLOBAL = [
+  ["Clouds", [
+    ["clouds.height", "Far pill height", 0.04, 0.16, 0.005], ["clouds.heightNear", "Extra height, near pill", 0, 0.12, 0.005],
+    ["clouds.width", "Far pill width", 0.1, 0.4, 0.01], ["clouds.widthNear", "Extra width, near pill", 0, 0.3, 0.01],
+    ["clouds.y", "Height in the sky (lower = bigger)", 0.38, 0.62, 0.01], ["clouds.depth", "Near pill sits higher by", 0, 0.25, 0.01],
+    ["clouds.minY", "Highest allowed (below the time)", 0.28, 0.5, 0.01], ["clouds.farOpacity", "Far pill opacity", 0.3, 1, 0.02],
+    ["clouds.drift", "Drift distance", 0, 30, 1], ["clouds.driftSeconds", "Drift cycle (seconds)", 6, 60, 1],
+    ["clouds.sunGap", "Clearance around sun and moon", 18, 50, 1], ["clouds.tuck", "Cloudy: pill reach past the sun", 0.2, 0.8, 0.02],
+    ["clouds.dayGrey", "Grey that day clouds move towards", "colour"], ["clouds.nightGrey", "Grey that night clouds move towards", "colour"],
+  ]],
+  ["Cloud tones", [
+    ["tone.white", "White", 0, 0.3, 0.01], ["tone.light", "Light grey", 0, 0.6, 0.01],
+    ["tone.medium", "Medium grey", 0.1, 0.8, 0.01], ["tone.dark", "Dark grey", 0.2, 0.95, 0.01],
+  ]],
+  ["Sun, moon and stars", [
+    ["bodies.sun", "Sun", "colour"], ["bodies.sunGolden", "Sun at golden hour", "colour"], ["bodies.sunHeat", "Sun in heat", "colour"],
+    ["bodies.sunR", "Sun size", 7, 18, 0.5], ["bodies.glow", "Sun glow", 0, 0.5, 0.01], ["bodies.moon", "Moon", "colour"],
+    ["bodies.stars", "Number of stars", 0, 60, 1], ["bodies.starBright", "Star brightness", 0.3, 1, 0.05],
+  ]],
+  ["Rain and snow", [
+    ["precip.rainOpacity", "Rain opacity", 0.15, 1, 0.05], ["precip.rainWidth", "Rain line width", 0.5, 2.5, 0.1],
+    ["precip.snowOpacity", "Snow opacity", 0.3, 1, 0.02], ["precip.slant", "Slant", 0, 0.4, 0.01],
+    ["precip.windSlant", "Slant in wind", 0.2, 1, 0.05], ["precip.quiet", "Strength near the time", 0, 1, 0.05],
+  ]],
+  ["Mist and fog", [
+    ["fog.mistHaze", "Mist: sky haze", 0, 0.5, 0.01], ["fog.fogHaze", "Fog: sky haze", 0, 0.8, 0.01],
+    ["fog.mistBand", "Mist: band strength", 0.1, 1, 0.05], ["fog.fogBand", "Fog: band strength", 0.2, 1, 0.05],
+    ["fog.fogFront", "Fog: band over the land", 0.2, 1, 0.05], ["fog.blur", "Band softness", 0, 8, 0.5],
+    ["fog.sunDim", "Fog: sun visibility", 0, 1, 0.05], ["fog.dayColour", "Band colour, day", "colour"], ["fog.nightColour", "Band colour, night", "colour"],
+  ]],
+  ["Thunder, hail, heat, ice", [
+    ["thunder.bolt", "Bolt", "colour"], ["thunder.glow", "Bolt glow", "colour"], ["thunder.boltScale", "Bolt size", 0.5, 1.6, 0.05],
+    ["thunder.flash", "Sky flash strength", 0, 0.8, 0.05], ["hail.count", "Falling hail", 4, 40, 1], ["hail.size", "Hail size", 1.2, 4.5, 0.1],
+    ["hail.resting", "Hail on the ground", 0, 20, 1], ["hail.edge", "Hail edge", "colour"], ["heat.shimmer", "Heat shimmer", 0, 1, 0.05],
+    ["heat.haze", "Heat haze near the horizon", 0, 0.7, 0.05], ["snowGround.day", "Snow on the ground, day", "colour"],
+    ["snowGround.night", "Snow on the ground, night", "colour"], ["glaze", "Freezing-rain ice edge", "colour"],
+  ]],
+];
+const LIGHT_ROWS = light => [
+  [`lights.${light}.stops.0`, "Sky top", "colour"], [`lights.${light}.stops.1`, "Sky middle", "colour"], [`lights.${light}.stops.2`, "Sky horizon", "colour"],
+  [`lights.${light}.ground`, "Ground", "colour"], [`lights.${light}.white`, "White clouds", "colour"],
+];
+const WEATHER_ROWS = id => {
+  const w = SKY_DEFAULTS.weather[id], rows = [];
+  if (w.pills) rows.push([`weather.${id}.pills`, "Pills (1–3)", 1, 3, 1], [`weather.${id}.tone`, "Tone", "tone"], [`weather.${id}.size`, "Pill size", 0.5, 1.8, 0.05]);
+  rows.push([`weather.${id}.desat`, "Sky greyness", 0, 0.8, 0.01], [`weather.${id}.darken`, "Sky darkness", 0, 0.6, 0.01]);
+  if (w.rain) rows.push([`weather.${id}.rain.0`, "Raindrops", 0, 220, 1], [`weather.${id}.rain.1`, "Drop length", 2, 26, 0.5], [`weather.${id}.rain.2`, "Seconds per fall (lower = faster)", 0.25, 3, 0.05]);
+  if (w.snow) rows.push([`weather.${id}.snow.0`, "Flakes", 0, 200, 1], [`weather.${id}.snow.1`, "Seconds per fall", 1, 12, 0.25], [`weather.${id}.flake`, "Flake size", 0.5, 2.5, 0.1]);
+  return rows;
+};
+
+function control([path, label, a, b, step]) {
+  const val = get(P, path) ?? 0, base = get(SKY_DEFAULTS, path) ?? 0, changed = JSON.stringify(val) !== JSON.stringify(base);
+  const cls = `row${a === "colour" ? " colour" : ""}${changed ? " changed" : ""}`;
+  if (a === "colour") return `<label class="${cls}"><span class="name">${label}</span><input type="color" data-path="${path}" value="${val}"><code>${val}</code></label>`;
+  if (a === "tone") return `<label class="${cls}"><span class="name">${label}</span><select data-path="${path}">${Object.keys(P.tone).map(t => `<option${t === val ? " selected" : ""}>${t}</option>`).join("")}</select><span></span></label>`;
+  return `<label class="${cls}"><span class="name">${label}</span><input type="range" data-path="${path}" min="${a}" max="${b}" step="${step}" value="${val}"><output>${val}</output></label>`;
+}
+
+let open = new Set(["weather"]);
+function buildControls() {
+  const id = $("pick").value;
+  const section = (key, title, rows) => `<details data-key="${key}"${open.has(key) ? " open" : ""}><summary>${title}</summary>${rows}</details>`;
+  let html = section("weather", `This weather: ${P.weather[id].label}`, WEATHER_ROWS(id).map(control).join(""));
+  html += section("lights", "Sky colours per light", COLS.map(l => `<div class="sub">${LIGHT_META[l].label}</div>${LIGHT_ROWS(l).map(control).join("")}`).join(""));
+  for (const [title, rows] of GLOBAL) html += section(title, title, rows.map(control).join(""));
+  $("controls").innerHTML = html;
+}
+
+function render() {
+  const view = $("view").value, id = $("pick").value, w = { id, ...P.weather[id] };
+  let html;
+  if (view === "all") html = skyTable(weatherList(), x => `${x.label}<span>${x.note}</span>`, (x, c, s) => sky(c, x, s));
+  else if (view === "lands") html = skyTable(LANDS, l => `${l.label}<span>${l.note}</span>`, (l, c, s) => sky(c, w, 500 + s, l.id));
+  else { const i = Object.keys(P.weather).indexOf(id); html = skyTable([w], x => `${x.label}<span>${x.note}</span>`, (x, c, s) => sky(c, x, i * 10 + s)); }
+  $("preview").innerHTML = html;
+  $("main").className = $("size").value;
+  if (paused) document.querySelectorAll("#preview svg").forEach(s => { s.pauseAnimations(); s.setCurrentTime(2.6); });
+  const d = diff(P, SKY_DEFAULTS);
+  const n = d ? JSON.stringify(d).match(/:(?!\{)/g).length : 0;
+  $("status").textContent = n ? `${n} value${n > 1 ? "s" : ""} changed from the sheet.` : "No changes yet.";
+  localStorage.setItem(STORE, JSON.stringify(d || {}));
+}
+
+// Inputs: update P, refresh only what is needed.
+let frame = 0;
+$("controls").addEventListener("input", e => {
+  const el = e.target, path = el.dataset.path; if (!path) return;
+  const v = el.type === "range" ? Number(el.value) : el.value;
+  set(P, path, v);
+  const row = el.closest(".row"), out = row.querySelector("output, code");
+  if (out) out.textContent = v;
+  row.classList.toggle("changed", JSON.stringify(v) !== JSON.stringify(get(SKY_DEFAULTS, path)));
+  cancelAnimationFrame(frame); frame = requestAnimationFrame(render);
+});
+$("controls").addEventListener("toggle", e => { const k = e.target.dataset?.key; if (k) e.target.open ? open.add(k) : open.delete(k); }, true);
+
+let paused = false;
+$("play").onclick = () => { paused = !paused; $("play").textContent = paused ? "Play motion" : "Pause motion"; $("play").setAttribute("aria-pressed", paused); render(); };
+for (const id of ["view", "size"]) $(id).onchange = render;
+$("pick").onchange = () => { buildControls(); render(); };
+
+function dialog(text, value, onOk) {
+  $("dlgText").textContent = text; $("dlgArea").value = value; $("dlg").showModal();
+  $("dlgOk").onclick = () => { $("dlg").close(); onOk?.($("dlgArea").value); };
+  $("dlgCancel").onclick = () => $("dlg").close();
+}
+$("copy").onclick = async () => {
+  const text = JSON.stringify(diff(P, SKY_DEFAULTS) || {}, null, 2);
+  try { await navigator.clipboard.writeText(text); $("status").textContent = "Changes copied. Paste them in the chat."; }
+  catch { dialog("Copy this text and paste it in the chat:", text); }
+};
+$("paste").onclick = () => dialog("Paste changes copied earlier:", "", v => {
+  try { P = JSON.parse(JSON.stringify(SKY_DEFAULTS)); merge(P, JSON.parse(v || "{}")); buildControls(); render(); }
+  catch { $("status").textContent = "That text is not valid changes JSON; nothing was loaded."; }
+});
+$("reset").onclick = () => { if (confirm("Reset every value to the design sheet?")) { P = JSON.parse(JSON.stringify(SKY_DEFAULTS)); buildControls(); render(); } };
+
+// Start: weather picker, restore saved changes, draw.
+$("pick").innerHTML = Object.entries(P.weather).map(([id, w]) => `<option value="${id}">${w.label}</option>`).join("");
+try { merge(P, JSON.parse(localStorage.getItem(STORE) || "{}")); } catch {}
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) { paused = true; $("play").textContent = "Play motion"; $("play").setAttribute("aria-pressed", true); }
+buildControls(); render();
+</script>
+</body>
+</html>
