@@ -1327,6 +1327,40 @@
         }
       }
     },
+    "pay.trial" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free for {days} days, then {price} a year."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{days} dagen gratis, daarna {price} per jaar."
+          }
+        }
+      }
+    },
+    "pay.trial_note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel before the trial ends and you won't be charged. Renews yearly until you cancel in Settings."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeg je op voordat de proefperiode afloopt, dan betaal je niets. Wordt jaarlijks verlengd tot je opzegt in Instellingen."
+          }
+        }
+      }
+    },
     "pay.yearly" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2581,6 +2615,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jouw tijd. De balk laat zien wanneer jullie allebei wakker zijn."
+          }
+        }
+      }
+    },
+    "trial.ends_soon" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your free trial ends in 2 days. After that it's {price} a year. You can cancel in Settings before then."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je gratis proefperiode eindigt over 2 dagen. Daarna is het {price} per jaar. Je kunt vóór die tijd opzeggen in Instellingen."
           }
         }
       }

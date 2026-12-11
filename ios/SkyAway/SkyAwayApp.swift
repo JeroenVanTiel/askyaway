@@ -20,10 +20,11 @@ struct SkyAwayApp: App {
             // The store could not open (e.g. no space left); run in memory rather than crash.
             container = try! PlaceStore.makeContainer(inMemory: true)
         }
+        let notificationCenter = Self.notificationCenter()
         let model = AppModel(store: PlaceStore(container: container), settings: .shared,
                              cache: AppGroup.placeFileCache(),
                              http: AppConfig.networkEnabled ? URLSessionHTTPClient() : nil,
-                             push: LoggingPushTransport(), notificationCenter: Self.notificationCenter())
+                             push: LoggingPushTransport(), notificationCenter: notificationCenter)
         #if DEBUG || PERF_SEED
         DebugLaunch.seedIfRequested(model)
         #endif
@@ -34,6 +35,7 @@ struct SkyAwayApp: App {
         let store = Store(forcePremium: forcePremium)
         model.isPremium = store.isPremium
         store.onTierChange = { [weak model] in model?.isPremium = $0 }
+        store.trialReminder = TrialReminder(notifications: notificationCenter)
         _model = State(initialValue: model)
         _store = State(initialValue: store)
     }

@@ -22,6 +22,7 @@ All user-facing copy lives in `en.json` and `nl.json` (NFR-007). No hard-coded c
 | `onb.` | Onboarding (REQ-ONB-001, REQ-ONB-002) | `onb.<element>` |
 | `set.` | Settings screen | `set.<element>` |
 | `pay.` | Paywall | `pay.<element>` |
+| `trial.` | Free-trial reminder notification | `trial.<element>` |
 
 ## Weather summary keys
 

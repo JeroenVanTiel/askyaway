@@ -9,6 +9,8 @@ struct PaywallScreen: View {
     @Environment(\.dismiss) private var dismiss
     @State private var selected: String = Store.productIDs[0]
     @State private var busy = false
+    /// Length of the yearly free trial, when this person can still get it (nil hides the trial lines).
+    @State private var trialDays: Int?
 
     var body: some View {
         ScrollView {
@@ -30,6 +32,17 @@ struct PaywallScreen: View {
                     ForEach(store.products, id: \.id) { product in
                         option(product)
                     }
+                }
+                if let trial = trialLines {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(verbatim: trial.headline).font(.body.weight(.semibold)).foregroundStyle(Theme.ink)
+                        if let note = trial.note {
+                            Text(verbatim: note).font(.footnote).foregroundStyle(Theme.inkSecondary)
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("pay.trial")
                 }
                 Button {
                     Task { await buy() }
@@ -79,7 +92,10 @@ struct PaywallScreen: View {
             .padding(.vertical, 16)
         }
         .background(Theme.background.ignoresSafeArea())
-        .task { if store.products.isEmpty { try? await store.loadProducts() } }
+        .task {
+            if store.products.isEmpty { try? await store.loadProducts() }
+            trialDays = await Self.trialDays(store.products.first { $0.id == Store.productIDs[0] })
+        }
         .accessibilityIdentifier("paywall")
     }
 
@@ -100,6 +116,30 @@ struct PaywallScreen: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("pay.option.\(product.id)")
+    }
+
+    /// The trial lines while yearly is selected and the trial is available (spec §6.5 trial_terms).
+    private var trialLines: (headline: String, note: String?)? {
+        guard selected == Store.productIDs[0], let days = trialDays,
+              let yearly = store.products.first(where: { $0.id == selected }),
+              let headline = Copy.optional(Copy.Keys.payTrial, ["days": "\(days)", "price": yearly.displayPrice])
+        else { return nil }
+        return (headline, Copy.optional(Copy.Keys.payTrialNote))
+    }
+
+    /// Days of free trial this person can still get on `product`; nil when there is none or they had it.
+    static func trialDays(_ product: Product?) async -> Int? {
+        guard let subscription = product?.subscription, let offer = subscription.introductoryOffer,
+              offer.paymentMode == .freeTrial, await subscription.isEligibleForIntroOffer else { return nil }
+        return trialDays(unit: offer.period.unit, value: offer.period.value, periods: offer.periodCount)
+    }
+
+    static func trialDays(unit: Product.SubscriptionPeriod.Unit, value: Int, periods: Int) -> Int? {
+        switch unit {
+        case .day: return value * periods
+        case .week: return value * 7 * periods
+        default: return nil // months and years vary in days; the copy says days
+        }
     }
 
     static func name(_ product: Product) -> String {

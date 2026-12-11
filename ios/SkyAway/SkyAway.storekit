@@ -53,7 +53,12 @@
           "familyShareable" : true,
           "groupNumber": 1,
           "internalID": "6700000001",
-          "introductoryOffer": null,
+          "introductoryOffer": {
+            "internalID": "6700000011",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
           "localizations": [
             {
               "description": "Premium: unlimited places and lock-screen widgets",

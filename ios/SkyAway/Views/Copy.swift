@@ -92,5 +92,12 @@ enum Copy {
         static let offsetSame = "offset.same"
         /// Notification title: "Time difference changes".
         static let offsetTitle = "offset.notice_title"
+
+        // Free trial (spec §6.5 trial_terms, owner-approved 2026-12-11).
+        /// "Free for {days} days, then {price} a year." and the note under it (paywall, yearly selected).
+        static let payTrial = "pay.trial"
+        static let payTrialNote = "pay.trial_note"
+        /// Reminder 2 days before the trial ends: "Your free trial ends in 2 days. After that it's {price} a year. …"
+        static let trialEndsSoon = "trial.ends_soon"
     }
 }

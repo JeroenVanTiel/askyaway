@@ -41,6 +41,8 @@ Regional bands are set by hand per storefront:
   makes forgotten trials, refunds and bad reviews more likely.
 - Apple allows one introductory offer per person per subscription group, so the trial steers people to yearly.
 - A local reminder two days before the end keeps it honest.
+- The paywall says "Cancel before the trial ends and you won't be charged", not "cancel any time":
+  cancelling stops the next renewal and doesn't refund a payment already made.
 
 ## Competitors (checked 2026-12-11)
 

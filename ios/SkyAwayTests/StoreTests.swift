@@ -42,6 +42,17 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(store.products.first?.priceFormatStyle.currencyCode, "EUR")
     }
 
+    /// Spec §6.5: a 14-day free trial on yearly only; monthly and lifetime have none.
+    func testFourteenDayFreeTrialOnYearlyOnly() async {
+        guard store.products.count == 3 else { return XCTFail("products not loaded") }
+        let offer = store.products[0].subscription?.introductoryOffer
+        XCTAssertEqual(offer?.paymentMode, .freeTrial)
+        XCTAssertEqual(offer.flatMap { PaywallScreen.trialDays(unit: $0.period.unit, value: $0.period.value, periods: $0.periodCount) }, 14)
+        XCTAssertNil(store.products[1].subscription?.introductoryOffer)
+        let days = await PaywallScreen.trialDays(store.products[0])
+        XCTAssertEqual(days, 14, "a new customer can get the trial")
+    }
+
     func testFreeUntilPurchase() async {
         await store.refreshEntitlements()
         XCTAssertFalse(store.isPremium)

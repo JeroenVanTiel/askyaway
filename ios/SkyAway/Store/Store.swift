@@ -17,6 +17,8 @@ final class Store {
     private(set) var hasActiveSubscription = false
     /// Called whenever the verified tier changes.
     @ObservationIgnored var onTierChange: ((Bool) -> Void)?
+    /// Keeps the trial-end reminder in step with the entitlements; nil in tests that don't need it.
+    @ObservationIgnored var trialReminder: TrialReminder?
 
     @ObservationIgnored private let defaults: UserDefaults
     /// Debug builds only: forces premium (seeded UI tests with three places).
@@ -93,13 +95,27 @@ final class Store {
         var entitlements: [Entitlement] = []
         for await result in Transaction.currentEntitlements {
             guard case .verified(let t) = result else { continue }
+            var willAutoRenew = true
+            if let status = await t.subscriptionStatus, case .verified(let renewal) = status.renewalInfo {
+                willAutoRenew = renewal.willAutoRenew
+            }
             entitlements.append(Entitlement(productID: t.productID,
                                             ownership: t.ownershipType == .familyShared ? .familyShared : .purchased,
-                                            revocationDate: t.revocationDate, expirationDate: t.expirationDate))
+                                            revocationDate: t.revocationDate, expirationDate: t.expirationDate,
+                                            introductoryOffer: t.offerType == .introductory,
+                                            willAutoRenew: willAutoRenew))
         }
         let now = now()
         hasActiveSubscription = Entitlement.activeSubscription(entitlements, now: now)
         set(premium: Entitlement.grantsPremium(entitlements, now: now) || forcePremium)
+        await updateTrialReminder(Entitlement.renewingTrial(entitlements, now: now), now: now)
+    }
+
+    private func updateTrialReminder(_ trial: Entitlement?, now: Date) async {
+        guard let trialReminder else { return }
+        if trial != nil && products.isEmpty { try? await loadProducts() }
+        let price = trial.flatMap { t in products.first { $0.id == t.productID }?.displayPrice }
+        await trialReminder.update(trialEnd: trial?.expirationDate, price: price, now: now)
     }
 
     /// Follows renewals, refunds and purchases made elsewhere while the app runs.
@@ -131,6 +147,10 @@ struct Entitlement: Equatable {
     var ownership: Ownership
     var revocationDate: Date?
     var expirationDate: Date?
+    /// Bought with the introductory offer (the free trial).
+    var introductoryOffer = false
+    /// False once the person turned off renewal (cancelled during the trial).
+    var willAutoRenew = true
 
     /// The renewable products: only these have something to manage in the subscription sheet.
     static let subscriptionIDs: Set<String> = ["askyaway.premium.yearly", "askyaway.premium.monthly"]
@@ -138,6 +158,14 @@ struct Entitlement: Equatable {
     static func activeSubscription(_ entitlements: [Entitlement], now: Date) -> Bool {
         entitlements.contains { e in
             subscriptionIDs.contains(e.productID) && e.revocationDate == nil && (e.expirationDate.map { $0 > now } ?? false)
+        }
+    }
+
+    /// The free trial that is running and will turn into a paid subscription, if any.
+    static func renewingTrial(_ entitlements: [Entitlement], now: Date) -> Entitlement? {
+        entitlements.first { e in
+            e.introductoryOffer && e.willAutoRenew && subscriptionIDs.contains(e.productID) && e.revocationDate == nil
+                && (e.expirationDate.map { $0 > now } ?? false)
         }
     }
 

@@ -423,9 +423,12 @@ pricing:
       display: shown first, as default
       introductory_offer: 14-day free trial, yearly only (Apple allows one introductory offer per person per subscription group)
       trial_terms: >-
-        The paywall shows the trial length and the price after it ("14 days free, then €9.99 a year. Cancel any
-        time in Settings.") and a local notification reminds the user 2 days before the trial ends. Both need new
-        copy (owner approval); the trial is switched on in StoreKit and App Store Connect once that copy exists.
+        With yearly selected and the trial still available, the paywall shows pay.trial ("Free for 14 days, then
+        €9.99 a year.") and pay.trial_note ("Cancel before the trial ends and you won't be charged. Renews yearly
+        until you cancel in Settings."). A local notification (trial.ends_soon) fires 2 days before a trial that
+        will renew ends, and is removed when the person cancels. It never says "cancel any time", which reads
+        as a refund promise. Copy owner-approved 2026-12-11; the trial is on in the StoreKit file and still has
+        to be created in App Store Connect.
     - id: askyaway.premium.lifetime
       price: 24.99
       type: non-consumable
