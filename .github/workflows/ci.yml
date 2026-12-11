@@ -49,6 +49,8 @@ jobs:
       - run: npm test
       - name: Sky fixtures are regenerated without diff
         run: npx tsx tools/gen-sky-fixtures.ts --check
+      - name: Sky scenes (iOS golden SVGs) are regenerated without diff
+        run: npx tsx tools/gen-sky-scenes.ts --check
       # Placeholder gate: informational only until the dependency policy (spec section 9) lands.
       - name: Dependency audit (non-blocking)
         run: npm audit --audit-level=high

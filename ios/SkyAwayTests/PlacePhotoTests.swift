@@ -151,7 +151,9 @@ final class PlacePhotoTests: XCTestCase {
         let height: CGFloat = 200
         let d = SkyPhotoLayer.diameter(forSkyHeight: height)
         let bottom = height - SkyPhotoLayer.bottomInset(forSkyHeight: height)
-        let hillTop = height * (1 - SkyAssets.shared.hill.height)
+        // The hills arc where the window sits (bottom trailing, about 85% across a wide card).
+        let wide = SkyShape.wide.height
+        let hillTop = height * SkyScene.groundY(art: .shared, shape: .wide, x: 0.85 * SkyScene.width) / wide
         XCTAssertGreaterThan(bottom, hillTop, "the window's lower edge is on the hill")
         XCTAssertLessThan(bottom - d, hillTop, "and most of it is in the sky")
     }

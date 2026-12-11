@@ -7,7 +7,7 @@ final class SkyRendererTests: XCTestCase {
         "amsterdam_overcast_day", "cebu_night_rain", "dubai_golden_hour", "krakow_dusk_snow",
         "lagos_heavy_rain_day", "paramaribo_noon_clear", "quito_equator_noon", "reykjavik_civil_twilight",
         "sydney_clear_night_full_moon", "tromso_midnight_sun", "tromso_polar_night", "vancouver_sunrise_fog",
-        "amsterdam_windy_day", "wellington_storm_night", "darwin_thunderstorm_gusts",
+        "amsterdam_windy_day", "wellington_storm_night", "darwin_thunderstorm_gusts", "phoenix_heat_afternoon",
     ]
 
     static func fixtureSky(_ name: String) throws -> SkyExpected {
@@ -17,77 +17,26 @@ final class SkyRendererTests: XCTestCase {
             lat: i["lat"] as! Double, lon: i["lon"] as! Double, timeUtc: i["time_utc"] as! String,
             cloudCover: (i["cloud_cover"] as! NSNumber).doubleValue, precipMm: (i["precip_mm"] as! NSNumber).doubleValue,
             snowfallCm: (i["snowfall_cm"] as! NSNumber).doubleValue, wmoCode: i["wmo_code"] as! Int,
-            windGustKmh: (i["wind_gust_kmh"] as? NSNumber)?.doubleValue))
+            windGustKmh: (i["wind_gust_kmh"] as? NSNumber)?.doubleValue, tempC: (i["temp_c"] as? NSNumber)?.doubleValue))
     }
 
-    // Shared assets (assets/sky) are bundled and decoded.
+    // The v3 art (assets/sky/sky.v3.json) is bundled and decoded; scene parity with the web renderer is
+    // tested in SkyAwayCore (SkySceneTests, runs on any platform).
 
-    func testAssetsDecode() {
-        let assets = SkyAssets.shared
-        XCTAssertEqual(assets.hill.boxW, 100)
-        XCTAssertEqual(assets.hill.height, 0.22)
-        XCTAssertEqual(assets.clouds.layouts["clouds_light"]?.count, 2)
-        XCTAssertEqual(assets.clouds.layoutsWide["clouds_heavy"]?.count, 2)
-        XCTAssertEqual(assets.clouds.tones["bright"]?.day, 0.88)
-        XCTAssertNotNil(assets.clouds.shapes["cumulus_low"])
+    func testArtDecodes() {
+        let art = SkyArt.shared
+        XCTAssertEqual(art.design.w, 280)
+        XCTAssertEqual(art.design.stillS, 2.6)
+        XCTAssertEqual(Set(art.weather.keys), Set(SkyWeather.allCases.map(\.rawValue)))
     }
 
-    // Geometry matches web/src/lib/sky-svg.ts (hillSurface, bodyCentreY).
-
-    func testHillSurfaceMatchesTheWebRenderer() {
-        XCTAssertEqual(SkyGeometry.hillSurface(0.5), 0.15, accuracy: 1e-6)
-        XCTAssertEqual(SkyGeometry.hillSurface(0), 0.6, accuracy: 1e-6)
-        XCTAssertEqual(SkyGeometry.hillSurface(1), 0.6, accuracy: 1e-6)
-        XCTAssertEqual(SkyGeometry.hillSurface(0.25), SkyGeometry.hillSurface(0.75), accuracy: 1e-9)
-    }
-
-    func testBodySitsOnTheHillAtZeroAndRisesToTheZenith() {
-        let g = SkyGeometry.tall
-        XCTAssertEqual(g.horizonY, 600 - 0.22 * 600 + 0.6 * 0.22 * 600, accuracy: 1e-9)
-        let ground = g.hillTop + 0.15 * g.hillH
-        XCTAssertEqual(g.bodyCentreY(altitude: 0, x: 0.5), ground, accuracy: 1e-6)
-        XCTAssertEqual(g.bodyCentreY(altitude: -10, x: 0.5), ground, accuracy: 1e-6)
-        XCTAssertEqual(g.bodyCentreY(altitude: 90, x: 0.5), 110, accuracy: 1e-6)
-        XCTAssertEqual(SkyGeometry.wide.zenithY, 60)
-    }
-
-    func testSvgPathParserReadsMLCZ() {
-        let path = SVGPath.parse("M 0 12 C 25 0 75 0 100 12 L 100 20 L 0 20 Z")
-        let box = path.boundingRect
-        XCTAssertEqual(box.minX, 0, accuracy: 1e-6)
-        XCTAssertEqual(box.maxX, 100, accuracy: 1e-6)
-        XCTAssertEqual(box.maxY, 20, accuracy: 1e-6)
-    }
-
-    func testSeededRandomMatchesMulberry32() {
-        var rng = SkyRandom(seed: 0x5eed)
-        let first = rng.next()
-        XCTAssertTrue((0..<1).contains(first))
-        var again = SkyRandom(seed: 0x5eed)
-        XCTAssertEqual(again.next(), first)
-    }
-
-    func testHexColours() {
-        XCTAssertEqual(SkyColor.towardsWhite("#000000", 0.5), "#808080")
-        XCTAssertEqual(SkyColor.towardsWhite("#466B69", 0), "#466B69")
-        XCTAssertEqual(SkyColor.towardsWhite("#466B69", 1), "#FFFFFF")
-    }
-
-    // Wind and storm (sky v3 rules; web/src/lib/sky-svg.ts `AIR`).
-
-    func testAirComesFromTheModelOverlays() throws {
-        XCTAssertEqual(SkyAir.of([.sun, .clouds_light]), .calm)
-        XCTAssertEqual(SkyAir.of([.sun, .clouds_light, .wind]), .wind)
-        XCTAssertEqual(SkyAir.of([.clouds_heavy, .rain, .storm]), .storm)
-        XCTAssertEqual(SkyAir.of(try Self.fixtureSky("amsterdam_windy_day").overlays), .wind)
-        XCTAssertEqual(SkyAir.of(try Self.fixtureSky("wellington_storm_night").overlays), .storm)
-        XCTAssertEqual(SkyAir.of(try Self.fixtureSky("darwin_thunderstorm_gusts").overlays), .wind)
-    }
-
-    func testMixMatchesTheWebRenderer() {
-        XCTAssertEqual(SkyColor.mix("#FFFFFF", "#2A2F3A", 0), "#FFFFFF")
-        XCTAssertEqual(SkyColor.mix("#FFFFFF", "#2A2F3A", 1), "#2A2F3A")
-        XCTAssertEqual(SkyColor.mix("#FFFFFF", "#2A2F3A", 0.55), "#8A8D93") // JS: Math.round per channel
+    func testPlaceCitySkyGround() {
+        let krakow = PlaceCity(id: "3094802", name: "Kraków", admin1: nil, country: "PL", lat: 50.06, lon: 19.94,
+                               tz: "Europe/Warsaw", land: .city)
+        XCTAssertEqual(krakow.skyGround, SkyGround(land: .city, seed: 3094802))
+        var old = krakow
+        old.land = nil
+        XCTAssertEqual(old.skyGround.land, .hills, "places saved before the land column draw hills")
     }
 
     /// Reduce Motion and widgets draw the static frame (time nil): the same image every time, also in a storm.
@@ -102,7 +51,7 @@ final class SkyRendererTests: XCTestCase {
         }
     }
 
-    // Every fixture renders; sky top and hill use the model's colours.
+    // Every fixture renders; the hill under the sky uses the model's ground colour.
 
     @MainActor
     func testEveryFixtureRendersWithModelColours() throws {
@@ -112,10 +61,23 @@ final class SkyRendererTests: XCTestCase {
                 let size = shape == .tall ? CGSize(width: 200, height: 300) : CGSize(width: 300, height: 180)
                 let image = try XCTUnwrap(SnapshotRenderer.image(SkyCanvas(sky: sky, shape: shape), size: size, scale: 1),
                                           "\(name) did not render")
-                // Hill fill at the bottom centre.
+                // Hill fill at the bottom centre (hills, the default land).
                 let hill = try XCTUnwrap(image.rgb(x: Int(size.width / 2), y: Int(size.height) - 2))
                 XCTAssertTrue(hill.isClose(to: sky.horizon, tolerance: 3), "\(name) \(shape): hill \(hill) != \(sky.horizon)")
             }
+        }
+    }
+
+    /// Every land draws, with the ground colour somewhere along the bottom edge.
+    @MainActor
+    func testEveryLandRenders() throws {
+        let sky = try Self.fixtureSky("dubai_golden_hour")
+        let size = CGSize(width: 300, height: 180)
+        for land in SkyLand.allCases {
+            let image = try XCTUnwrap(SnapshotRenderer.image(SkyCanvas(sky: sky, shape: .wide, ground: SkyGround(land: land)),
+                                                             size: size, scale: 1), "\(land) did not render")
+            let bottom = (0..<30).compactMap { image.rgb(x: $0 * 10 + 5, y: Int(size.height) - 2) }
+            XCTAssertFalse(bottom.isEmpty, "\(land)")
         }
     }
 

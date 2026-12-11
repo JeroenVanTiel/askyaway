@@ -61,6 +61,8 @@ struct TheirDayModel {
     var tiles: [Tile]
     var comingUpTitle: String
     var comingUp: [DayRow]
+    /// Landscape and seed of the city's sky (header and tiles).
+    var ground: SkyGround = .default
 
     static func make(name: String, city: PlaceCity, file: PlaceFile?, now: Date, unit: TemperatureUnit,
                      homeTimeZone: TimeZone, homeHours: WakingHours, placeHours: WakingHours,
@@ -140,7 +142,8 @@ struct TheirDayModel {
             sky: panel.sky, headerAccessibilityLabel: panel.accessibilityLabel,
             band: band, ticks: ticks, sunrise: sunrise, sunset: sunset, theirTimeCaption: theirCaption,
             yourTimeCaption: Copy.optional(Copy.Keys.yourTime), callWindowSpan: span, callLine: callLine, offsetLine: offsetLine,
-            tiles: tiles, comingUpTitle: Copy.text("day.coming_up"), comingUp: rows)
+            tiles: tiles, comingUpTitle: Copy.text("day.coming_up"), comingUp: rows,
+            ground: city.skyGround)
     }
 
     /// The hourly temperature at a tile time; nil when the file does not cover it (within 90 min).

@@ -56,7 +56,7 @@ struct TheirDayContent: View {
                     .accessibilityAddTraits(.isHeader)
             }
             DaylightCard(day: day)
-            ForecastTilesRow(tiles: day.tiles)
+            ForecastTilesRow(tiles: day.tiles, ground: day.ground)
             SuppressedMomentsSlot(moments: quietMoments, onOpen: onOpenMoment)
             if !day.comingUp.isEmpty {
                 ComingUpList(title: day.comingUpTitle, rows: day.comingUp)
@@ -106,9 +106,9 @@ struct TheirDayHeader: View {
         .frame(maxWidth: .infinity)
         .background {
             if animated {
-                AnimatedSky(sky: day.sky, shape: .wide, scrim: true)
+                AnimatedSky(sky: day.sky, shape: .wide, ground: day.ground, scrim: true)
             } else {
-                SkyCanvas(sky: day.sky, shape: .wide, scrim: true)
+                SkyCanvas(sky: day.sky, shape: .wide, ground: day.ground, scrim: true)
             }
             SkyPhotoLayer(photo: day.photo)
         }
@@ -274,6 +274,7 @@ struct CallWindowBar: View {
 
 struct ForecastTilesRow: View {
     var tiles: [TheirDayModel.Tile]
+    var ground: SkyGround = .default
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -295,7 +296,7 @@ struct ForecastTilesRow: View {
     private func cell(_ tile: TheirDayModel.Tile) -> some View {
         VStack(spacing: 8) {
             Text(verbatim: tile.time).font(.subheadline).monospacedDigit().foregroundStyle(Theme.inkSecondary)
-            SkyCanvas(sky: tile.sky, shape: .tall)
+            SkyCanvas(sky: tile.sky, shape: .tall, ground: ground)
                 .frame(width: 44, height: 44)
                 .clipShape(Circle())
             if let temperature = tile.temperature {

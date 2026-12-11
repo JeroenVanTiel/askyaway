@@ -12,8 +12,7 @@
 		AA0000000000000000000062 /* SkyAwayWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000022 /* SkyAwayWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		AA0000000000000000000063 /* city-index.v1.json.gz in Resources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000002B /* city-index.v1.json.gz */; };
 		AA0000000000000000000064 /* SkyAwayCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000091 /* SkyAwayCore */; };
-		AA0000000000000000000065 /* clouds.v1.json in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000029 /* clouds.v1.json */; };
-		AA0000000000000000000066 /* horizon.v1.json in Resources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000002A /* horizon.v1.json */; };
+		AA00000000000000000000C6 /* sky.v3.json in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C5 /* sky.v3.json */; };
 		AA0000000000000000000067 /* SkyAwayKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000021 /* SkyAwayKit.framework */; };
 		AA0000000000000000000068 /* SkyAwayKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000021 /* SkyAwayKit.framework */; };
 		AA0000000000000000000069 /* SkyAwayKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000021 /* SkyAwayKit.framework */; };
@@ -113,8 +112,7 @@
 		AA0000000000000000000026 /* SkyAway.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SkyAway.entitlements; sourceTree = "<group>"; };
 		AA0000000000000000000027 /* SkyAwayWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SkyAwayWidget.entitlements; sourceTree = "<group>"; };
 		AA0000000000000000000028 /* SkyAwayWidget-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "SkyAwayWidget-Info.plist"; sourceTree = "<group>"; };
-		AA0000000000000000000029 /* clouds.v1.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = clouds.v1.json; path = ../assets/sky/clouds.v1.json; sourceTree = SOURCE_ROOT; };
-		AA000000000000000000002A /* horizon.v1.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = horizon.v1.json; path = ../assets/sky/horizon.v1.json; sourceTree = SOURCE_ROOT; };
+		AA00000000000000000000C5 /* sky.v3.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = sky.v3.json; path = ../assets/sky/sky.v3.json; sourceTree = SOURCE_ROOT; };
 		AA000000000000000000002B /* city-index.v1.json.gz */ = {isa = PBXFileReference; lastKnownFileType = archive.gzip; name = "city-index.v1.json.gz"; path = "../data/city-index.v1.json.gz"; sourceTree = SOURCE_ROOT; };
 		AB0000000000000000000043 /* cebu.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "cebu.json"; path = "../fixtures/place-files/cebu.json"; sourceTree = SOURCE_ROOT; };
 		AB0000000000000000000044 /* krakow.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "krakow.json"; path = "../fixtures/place-files/krakow.json"; sourceTree = SOURCE_ROOT; };
@@ -283,8 +281,7 @@
 		AA0000000000000000000005 /* Shared Resources */ = {
 			isa = PBXGroup;
 			children = (
-				AA0000000000000000000029 /* clouds.v1.json */,
-				AA000000000000000000002A /* horizon.v1.json */,
+				AA00000000000000000000C5 /* sky.v3.json */,
 				AA000000000000000000002B /* city-index.v1.json.gz */,
 				AB0000000000000000000043 /* cebu.json */,
 				AB0000000000000000000044 /* krakow.json */,
@@ -543,8 +540,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				AA0000000000000000000065 /* clouds.v1.json in Resources */,
-				AA0000000000000000000066 /* horizon.v1.json in Resources */,
+				AA00000000000000000000C6 /* sky.v3.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

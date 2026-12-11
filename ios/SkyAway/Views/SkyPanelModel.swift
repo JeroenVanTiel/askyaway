@@ -22,6 +22,8 @@ struct SkyPanelModel: Identifiable, Equatable {
     var accessibilityLabel: String
     /// The place photo, drawn on the hill (REQ-PLC-006); nil draws the sky as before.
     var photo: Data? = nil
+    /// Landscape and seed of the city's sky.
+    var ground: SkyGround = .default
 
     static func make(id: UUID = UUID(), name: String, city: PlaceCity, file: PlaceFile?, now: Date,
                      unit: TemperatureUnit, homeTimeZone: TimeZone, homeHours: WakingHours,
@@ -54,7 +56,7 @@ struct SkyPanelModel: Identifiable, Equatable {
         return SkyPanelModel(id: id, name: name, city: city.name, time: time,
                              temperature: tempC.map { TemperatureFormat.string(celsius: $0, unit: unit) },
                              summary: summary, badge: badge, staleLabel: staleLabel, isStale: stale, sky: sky,
-                             accessibilityLabel: spoken, photo: photo)
+                             accessibilityLabel: spoken, photo: photo, ground: city.skyGround)
     }
 
     /// The sky model only throws for an unparseable time, which `PlaceSky.isoString` never produces.

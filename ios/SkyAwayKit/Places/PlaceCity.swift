@@ -35,4 +35,21 @@ public struct PlaceCity: Codable, Equatable, Hashable, Sendable {
     public var skyLand: SkyLand { land ?? .hills }
 
     public var timeZone: TimeZone { TimeZone(identifier: tz) ?? .gmt }
+
+    /// Landscape and seed for this city's sky, as the web draws it (seed = the numeric city id).
+    public var skyGround: SkyGround { SkyGround(land: skyLand, seed: Int(id) ?? 1) }
+}
+
+/// What lies under a sky and how its stars, clouds and rain are scattered: the same city always draws
+/// the same sky, on the web and on iOS.
+public struct SkyGround: Equatable, Hashable, Sendable {
+    public var land: SkyLand
+    public var seed: Int
+
+    public init(land: SkyLand = .hills, seed: Int = 1) {
+        self.land = land
+        self.seed = seed
+    }
+
+    public static let `default` = SkyGround()
 }

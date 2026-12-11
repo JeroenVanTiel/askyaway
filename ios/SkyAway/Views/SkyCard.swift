@@ -20,6 +20,8 @@ struct SkyCardModel {
     var defaultLine: String
     /// REQ-MOM-006: "For information only…" on storm, earthquake and hazard_alert cards; nil otherwise.
     var warningNote: String? = nil
+    /// Landscape and seed of the city's sky.
+    var ground: SkyGround = .default
 
     static func make(type: String, place: Place, file: PlaceFile?, now: Date, unit: TemperatureUnit) -> SkyCardModel {
         let city = place.city
@@ -34,7 +36,8 @@ struct SkyCardModel {
             cardTitle: Copy.optional(Copy.Keys.cardTitle(type)),
             signature: Copy.optional(Copy.Keys.cardSignature),
             defaultLine: Copy.optional(Copy.Keys.cardDefaultLine) ?? "",
-            warningNote: MomentText.isWarning(type) ? Copy.optional(MomentText.warningNoteKey) : nil)
+            warningNote: MomentText.isWarning(type) ? Copy.optional(MomentText.warningNoteKey) : nil,
+            ground: city.skyGround)
     }
 
     /// Every string drawn into the shared image.
@@ -80,7 +83,7 @@ struct SkyCardImage: View {
                 .shadow(color: Theme.skyTextShadow, radius: 6)
                 .padding(24)
             }
-            .background(SkyCanvas(sky: model.sky, shape: .wide, scrim: true))
+            .background(SkyCanvas(sky: model.sky, shape: .wide, ground: model.ground, scrim: true))
             VStack(alignment: .leading, spacing: 6) {
                 if !message.isEmpty {
                     Text(verbatim: message).font(.title3).foregroundStyle(Theme.onSky).lineLimit(3)

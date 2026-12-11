@@ -1,5 +1,5 @@
 /// Landscapes drawn under the sky (sky art v3), by the land code in column 9 of the city index.
-public enum SkyLand: String, CaseIterable, Equatable, Codable {
+public enum SkyLand: String, CaseIterable, Equatable, Codable, Sendable {
     // Declaration order is the land code of city-index.v1.
     case hills, mountains, coast, dunes, city
 

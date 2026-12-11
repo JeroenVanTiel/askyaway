@@ -81,7 +81,7 @@ public struct WidgetSkyBackground: View {
     public var body: some View {
         if let sky = model.frame?.sky ?? WidgetTimeline.backdropSky(at: model.date, home: home) {
             // The scrim keeps the white text at AA, the empty state's invitation included.
-            SkyCanvas(sky: sky, shape: shape, scrim: true)
+            SkyCanvas(sky: sky, shape: shape, ground: model.place?.city.skyGround ?? .default, scrim: true)
                 .overlay { if style == .night { Color.black.opacity(style.dimming) } }
                 // Small, medium and StandBy only: lock-screen families never draw this background.
                 .overlay { SkyPhotoLayer(photo: photo, scale: photoScale) }
