@@ -14,8 +14,8 @@ const SKY_DEFAULTS = {
   tone: { white: 0, light: 0.3, medium: 0.55, dark: 0.8 },
   // up / low: the clouds in the upper (far, slow) and lower (near, faster) lane.
   // Kinds: single, stacked, stair (staircase pair), band. size: cloud scale; speed: × lane speed.
-  // rain: [gap between lines px, dash length px, seconds per fall]; under: light rain falls only under its cloud.
-  // snow: [grid gap px, seconds per row pair, dot size].
+  // Weather falls from the top of the card, drawn as in v2. rain: [streaks, streak length px, seconds per fall];
+  // snow: [flakes, seconds per fall]; flake: smallest flake radius; snowWind: flakes blown sideways.
   weather: {
     clear:    { label: "Clear",         note: "sun with a halo; grey moon and a dot grid of stars" },
     partly:   { label: "Partly cloudy", note: "a single pill and a stacked cloud (Opa)", up: ["single"], low: ["stacked"], tone: "white", size: 1 },
@@ -23,17 +23,17 @@ const SKY_DEFAULTS = {
     overcast: { label: "Overcast",      note: "long bands in both lanes; the sky stays covered", up: ["band", "band"], low: ["band", "band"], tone: "light", size: 1.8, speed: 0.3, desat: 0.4, hideBodies: true },
     mist:     { label: "Mist",          note: "a thin band over the horizon and one over the land (Daan)", fog: 1, desat: 0.1 },
     fog:      { label: "Fog",           note: "hazy sky, three bands, pale sun", fog: 2, desat: 0.3 },
-    drizzle:  { label: "Drizzle",       note: "light clouds; short dashes under each cloud", up: ["single"], low: ["stacked"], tone: "light", size: 1, desat: 0.3, rain: [12, 3, 1.6], under: true, hideBodies: true },
-    rain:     { label: "Rain",          note: "staircase cloud raining as it goes (Mama)", up: ["stair"], low: ["single"], tone: "medium", size: 1.05, desat: 0.35, darken: 0.08, rain: [8, 8, 0.9], under: true, hideBodies: true },
-    downpour: { label: "Downpour",      note: "two staircases; dense rain over the whole width", up: ["stair"], low: ["stair"], tone: "medium", size: 1.1, desat: 0.4, darken: 0.18, rain: [6, 14, 0.5], hideBodies: true },
-    thunder:  { label: "Thunderstorm",  note: "dark staircases; bolt and flash", up: ["stair"], low: ["stair"], tone: "dark", size: 1.15, desat: 0.4, darken: 0.28, rain: [8, 11, 0.6], flash: true, hideBodies: true },
-    snow:     { label: "Snow",          note: "a dot grid drifting down; no clouds (Lena)", snow: [17, 5, 1.2], desat: 0.1, snowGround: true, hideBodies: true },
-    blizzard: { label: "Heavy snow",    note: "grey staircases; a dense grid blown sideways", up: ["stair"], low: ["stair"], tone: "medium", size: 1.15, desat: 0.45, snow: [11, 2.5, 1.1], snowWind: true, snowGround: true, hideBodies: true },
-    sleet:    { label: "Sleet",         note: "rain lines and wet dots together", up: ["stair"], low: ["single"], tone: "medium", size: 1.05, desat: 0.4, rain: [13, 7, 0.9], snow: [22, 4, 1.5], hideBodies: true },
-    freezing: { label: "Freezing rain", note: "rain; an icy edge on the land", up: ["stair"], low: ["single"], tone: "medium", size: 1.05, desat: 0.45, rain: [10, 8, 0.9], glaze: true, hideBodies: true },
-    hail:     { label: "Hail",          note: "dark staircases; big dots falling fast, some on the ground", up: ["stair"], low: ["stair"], tone: "dark", size: 1.1, desat: 0.35, darken: 0.12, hail: true, hideBodies: true },
+    drizzle:  { label: "Drizzle",       note: "light clouds; sparse, slow drizzle", up: ["single"], low: ["stacked"], tone: "light", size: 1, desat: 0.3, rain: [21, 5, 2], hideBodies: true },
+    rain:     { label: "Rain",          note: "a staircase cloud and steady rain (Mama)", up: ["stair"], low: ["single"], tone: "medium", size: 1.05, desat: 0.35, darken: 0.08, rain: [55, 9, 0.9], hideBodies: true },
+    downpour: { label: "Downpour",      note: "two staircases; dense, fast rain", up: ["stair"], low: ["stair"], tone: "medium", size: 1.1, desat: 0.4, darken: 0.18, rain: [120, 14, 0.5], hideBodies: true },
+    thunder:  { label: "Thunderstorm",  note: "dark staircases; bolt and flash", up: ["stair"], low: ["stair"], tone: "dark", size: 1.15, desat: 0.4, darken: 0.28, rain: [65, 11, 0.6], flash: true, hideBodies: true },
+    snow:     { label: "Snow",          note: "two light clouds; slow flakes (Lena)", up: ["single"], low: ["stacked"], tone: "light", size: 1, snow: [45, 6], desat: 0.1, snowGround: true, hideBodies: true },
+    blizzard: { label: "Heavy snow",    note: "grey staircases; dense flakes blown sideways", up: ["stair"], low: ["stair"], tone: "medium", size: 1.15, desat: 0.45, snow: [110, 3.5], flake: 1, snowWind: true, snowGround: true, hideBodies: true },
+    sleet:    { label: "Sleet",         note: "rain and wet flakes together", up: ["stair"], low: ["single"], tone: "medium", size: 1.05, desat: 0.4, rain: [24, 8, 0.9], snow: [24, 5], flake: 1.6, hideBodies: true },
+    freezing: { label: "Freezing rain", note: "rain; an icy edge on the land", up: ["stair"], low: ["single"], tone: "medium", size: 1.05, desat: 0.45, rain: [50, 9, 0.9], glaze: true, hideBodies: true },
+    hail:     { label: "Hail",          note: "dark staircases; icy pellets that bounce, some on the ground", up: ["stair"], low: ["stair"], tone: "dark", size: 1.1, desat: 0.35, darken: 0.12, hail: true, hideBodies: true },
     windy:    { label: "Windy",         note: "long thin pills moving fast", up: ["single"], low: ["single", "single"], tone: "white", size: 1, wind: true },
-    rainwind: { label: "Rain + wind",   note: "rain slanted further, faster clouds", up: ["stair"], low: ["single"], tone: "medium", size: 1.05, desat: 0.35, darken: 0.08, rain: [8, 9, 0.7], wind: true, hideBodies: true },
+    rainwind: { label: "Rain + wind",   note: "rain slanted further, faster clouds", up: ["stair"], low: ["single"], tone: "medium", size: 1.05, desat: 0.35, darken: 0.08, rain: [55, 9, 1.2], wind: true, hideBodies: true },
     heat:     { label: "Heat",          note: "≥ 35 °C; bigger sun, two halos, shimmer", heat: true },
   },
   clouds: {
@@ -51,15 +51,15 @@ const SKY_DEFAULTS = {
   // The lanes still move at different speeds: they swing in opposite directions, one hurrying while the other
   // lingers. swing is the share of the room between neighbours the swing may use (it never uses more, so clouds
   // never overlap); contrast is the biggest speed difference between the lanes, as a share of the speed.
-  lanes: { top: 0.3, split: 0.62, bottom: 0.86, gap: -0.08, drift: 0.2, upScale: 0.88, speed: 2.8, swing: 0.8, contrast: 0.6, windSpeed: 22 },
+  lanes: { top: 0.24, split: 0.53, bottom: 0.8, gap: -0.14, drift: 0.1, upScale: 0.88, speed: 2.8, swing: 0.8, contrast: 0.6, windSpeed: 22 },
   bodies: { sun: "#FFE7A0", sunGolden: "#FFD08A", sunDawn: "#FFDDA8", sunHeat: "#FFF6DA", sunR: 0.12, halo: 1.6, haloOpacity: 0.25, moon: "#878788", moonR: 0.1, stars: 26, starOpacity: 0.85 },
-  rain: { opacity: 0.5, width: 1, slant: 0.28, windSlant: 0.6, gapRatio: 1.6 },
-  snow: { opacity: 0.85, small: 0.65 },
+  rain: { opacity: 0.55, width: 1, slant: 0.12, windSlant: 0.55 },
+  snow: { opacity: 0.88, blow: 0.5 },
   quiet: 0.1,
   fog: { haze: 0.38, mistOpacity: 0.55, fogOpacity: 0.75, sunDim: 0.55, day: "#F4F2F2", dawn: "#E9DFE2", night: "#5A6282" },
   thunder: { bolt: "#FFDD5C", boltScale: 0.55, flash: 0.4 },
-  hail: { gap: 26, size: 2.2, secs: 0.8, resting: 8, colour: "#EEF3FF" },
-  heat: { shimmer: 0.55, haze: 0.3 },
+  hail: { count: 16, size: 1.8, resting: 8, colour: "#F4F7FF", edge: "#A9BCD4" },
+  heat: { shimmer: 0.55, haze: 0.3, y: 0.76 },
   snowGround: { day: "#DCE4EC", night: "#7D86A0" },
   glaze: "#CFE8FF",
 };
@@ -117,26 +117,31 @@ function cloudShape(kind, k, c, w, grey) {
   return { w: Math.max(wb, fx + wf), h: fy + hf, draw: (x, y) => pill(x, y, wb, hb, back) + pill(x + fx, y + fy, wf, hf, c) };
 }
 
-// Rain as evenly spaced slanted dashes in a box, falling at the weather's speed.
-function hatch(x0, y0, x1, y1, w, id) {
-  const R = P.rain, [gap, dash, secs] = w.rain, s = w.wind ? R.windSlant : R.slant, hh = y1 - y0, period = dash * (1 + R.gapRatio);
-  let out = `<clipPath id="${id}"><rect x="${f(x0)}" y="${f(y0)}" width="${f(x1 - x0)}" height="${f(hh)}"/></clipPath><g clip-path="url(#${id})" stroke="#FFFFFF" stroke-width="${R.width}" stroke-linecap="round" opacity="${R.opacity}" stroke-dasharray="${f(dash)} ${f(dash * R.gapRatio)}">`;
-  for (let x = x0 - 4, i = 0; x < x1 + s * hh + 4; x += gap, i++) {
-    const off = ((i * 0.618) % 1) * period;
-    out += `<line x1="${f(x)}" y1="${f(y0)}" x2="${f(x - s * hh)}" y2="${f(y1)}" stroke-dashoffset="${f(off)}"><animate attributeName="stroke-dashoffset" values="${f(off)};${f(off - period)}" dur="${secs}s" repeatCount="indefinite"/></line>`;
+// Weather as in v2: rain streaks, swaying flakes and bouncing hail, all falling from the top of the card.
+function precipitation(w, r) {
+  const R = P.rain, S = P.snow, Hl = P.hail, out = [];
+  if (w.rain) {
+    const [count, len, secs] = w.rain, slant = w.wind ? R.windSlant : R.slant;
+    for (let i = 0; i < count; i++) {
+      const x = r() * (W + 60) - 10, y = r() * H;
+      out.push(`<line x1="${f(x)}" y1="${f(y - H)}" x2="${f(x - slant * len)}" y2="${f(y - H + len)}" stroke="#FFFFFF" stroke-width="${R.width}" stroke-linecap="round" opacity="${R.opacity}">`
+        + `<animateTransform attributeName="transform" type="translate" values="0 0;${f(-slant * H)} ${H}" dur="${secs}s" begin="-${(r() * secs).toFixed(2)}s" repeatCount="indefinite"/></line>`);
+    }
   }
-  return out + `</g>`;
-}
-
-// A staggered dot grid in two sizes, moving one row pair down per cycle (and one column sideways in wind).
-function dotGrid(gap, size, secs, colour, opacity, drift, yMax = H) {
-  let out = `<g fill="${colour}" opacity="${opacity}">`;
-  const cx = gap * 1.25;
-  for (let row = -2; row * gap < yMax + gap; row++)
-    for (let x = (row % 2 ? cx / 2 : 0) - cx; x < W + cx * 2; x += cx)
-      out += `<circle cx="${f(x)}" cy="${f(row * gap)}" r="${(row % 2 ? size * P.snow.small : size).toFixed(2)}"/>`;
-  const dx = drift ? -cx : 0;
-  return out + `<animateTransform attributeName="transform" type="translate" values="0 0;${f(dx / 2 + (drift ? 0 : 2))} ${f(gap)};${f(dx)} ${f(gap * 2)}" dur="${secs}s" repeatCount="indefinite"/></g>`;
+  if (w.snow) {
+    const [count, secs] = w.snow, blow = w.snowWind ? S.blow * H : 0;
+    for (let i = 0; i < count; i++) {
+      const x = r() * (W + 40 + blow), y = r() * H, sway = 6 + r() * 6;
+      out.push(`<circle cx="${f(x)}" cy="${f(y - H)}" r="${((w.flake || 0.9) + r() * 1.2).toFixed(2)}" fill="#FFFFFF" opacity="${S.opacity}">`
+        + `<animateTransform attributeName="transform" type="translate" values="0 0;${f(sway - blow / 2)} ${H / 2};${f(-blow)} ${H}" dur="${secs}s" begin="-${(r() * secs).toFixed(2)}s" repeatCount="indefinite"/></circle>`);
+    }
+  }
+  if (w.hail) for (let i = 0; i < Hl.count; i++) {
+    const x = r() * W, rr = Hl.size + r() * 1.2, secs = 0.7 + r() * 0.3;
+    out.push(`<circle cx="${f(x)}" cy="0" r="${rr.toFixed(2)}" fill="${Hl.colour}" stroke="${Hl.edge}" stroke-width="0.8">`
+      + `<animate attributeName="cy" values="0;${f(H * 0.86)};${f(H * 0.8)};${f(H * 0.86)}" keyTimes="0;0.7;0.85;1" dur="${secs.toFixed(2)}s" begin="-${(r() * secs).toFixed(2)}s" repeatCount="indefinite"/></circle>`);
+  }
+  return out.join("");
 }
 
 function sky(light, w, seed, land = "hills") {
@@ -184,11 +189,8 @@ function sky(light, w, seed, land = "hills") {
   if (w.fog > 1) out.push(band(0.5, 0.1, F.fogOpacity * 0.7, 40, 12, 36), band(0.68, 0.1, F.fogOpacity, -30, -10, 32));
 
   // Precipitation that fills the width, behind the clouds; quieter around the time and the temperature.
-  const pre = [];
-  if (w.rain && !w.under) pre.push(hatch(0, H * A.top, W, H, w, `r${seed}`));
-  if (w.snow) pre.push(dotGrid(w.snow[0], w.snow[2], w.snow[1], "#FFFFFF", P.snow.opacity, w.snowWind));
-  if (w.hail) pre.push(dotGrid(P.hail.gap, P.hail.size, P.hail.secs, P.hail.colour, 0.95, false, H * 0.85));
-  if (pre.length) out.push(`<g mask="url(#q${seed})">${pre.join("")}</g>`);
+  const pre = precipitation(w, r);
+  if (pre) out.push(`<g mask="url(#q${seed})">${pre}</g>`);
 
   // Clouds: one loop for all of them, upper and lower clouds taking turns around it. They glide right to left
   // and come back in on the right. The still frame (widgets, the PNG at 2.6 s) shows the laid-out position.
@@ -241,9 +243,8 @@ function sky(light, w, seed, land = "hills") {
     const lh = lanes[li].lh, xi = xs[k];
     const free = Math.max(0, lh - s.h - H * gap / 2), away = r() * A.drift * free;
     const y = li ? H * (A.split + gap / 2) + away : H * (A.split - gap / 2) - s.h - away;
-    // Light rain falls under its own cloud and travels with it.
     // The cloud is drawn twice, one loop apart, so one copy is always coming in while the other leaves.
-    const body = id => (w.rain && w.under ? hatch(xi + s.w * 0.12, y + s.h - 3, xi + s.w * 0.88, H, w, `u${seed}${li}${i}${id}`) : "") + s.draw(xi, y);
+    const body = () => s.draw(xi, y);
     const glide = `<animateTransform data-glide="1" attributeName="transform" type="translate" values="0 0;${f(-D)} 0" dur="${f(dur)}s" begin="${f(STILL - dur)}s" repeatCount="indefinite"/>`;
     (li && inFront ? frontOut : cloudsOut).push(`<g><g>${body("a")}<g transform="translate(${f(D)} 0)">${body("b")}</g>${glide}</g>${sway(li)}</g>`);
     // Thunder: one simple bolt under the first near cloud, in front of the land, travelling with the cloud.
@@ -266,8 +267,8 @@ function sky(light, w, seed, land = "hills") {
   if (w.fog === 1) out.push(band(0.86, 0.08, F.mistOpacity * 1.2, W * 0.17, 8, 34));
   if (w.fog > 1) out.push(band(0.8, 0.14, F.fogOpacity, W * 0.1, 8, 34));
   if (w.glaze && land === "hills") out.push(`<path d="M 0 ${f(H * ARC[0])} Q ${W / 2} ${f(H * ARC[1])} ${W} ${f(H * ARC[0])}" stroke="${P.glaze}" stroke-width="2" fill="none" opacity="0.85"/>`);
-  if (w.hail) for (let i = 0; i < P.hail.resting; i++) { const x = W * (0.06 + i / P.hail.resting + (r() - 0.5) * 0.04); out.push(`<circle cx="${f(x)}" cy="${f(arcY(x) + 2.5)}" r="${(P.hail.size * 0.8).toFixed(2)}" fill="${P.hail.colour}"/>`); }
-  if (w.heat) for (let i = 0; i < 3; i++) { const y = H * (0.68 + i * 0.035); out.push(`<path d="M 10 ${f(y)} q 15 -3 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" fill="none" opacity="${Math.max(0, P.heat.shimmer - i * 0.13).toFixed(2)}"><animateTransform attributeName="transform" type="translate" values="0 0;-15 0;0 0" dur="4s" repeatCount="indefinite"/></path>`); }
+  if (w.hail) for (let i = 0; i < P.hail.resting; i++) { const x = W * (0.06 + i / P.hail.resting + (r() - 0.5) * 0.04); out.push(`<circle cx="${f(x)}" cy="${f(arcY(x) + 2.5)}" r="${(P.hail.size * 0.8).toFixed(2)}" fill="${P.hail.colour}" stroke="${P.hail.edge}" stroke-width="0.8"/>`); }
+  if (w.heat) for (let i = 0; i < 3; i++) { const y = H * (P.heat.y + i * 0.035); out.push(`<path d="M 10 ${f(y)} q 15 -3 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" fill="none" opacity="${Math.max(0, P.heat.shimmer - i * 0.13).toFixed(2)}"><animateTransform attributeName="transform" type="translate" values="0 0;-15 0;0 0" dur="4s" repeatCount="indefinite"/></path>`); }
   out.push(boltOut);
 
   // Time and temperature, to check legibility.

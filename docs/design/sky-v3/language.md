@@ -9,8 +9,9 @@ the mockups, the mockups win.
 1. **Flat and calm.** Solid fills and a three-stop vertical sky gradient. No outlines, textures or blur.
 2. **Everything is a pill or a circle.** Clouds and fog bands are pills. The sun, moon, stars, snow and hail
    are circles. Rain is the only line. The ground is one shallow arc or a flat silhouette.
-3. **Rhythm, not noise.** Rain is evenly spaced parallel hatching. Snow and stars sit on a staggered dot
-   grid with two dot sizes.
+3. **Recognisable weather.** Rain, snow and hail come in from the top of the card, drawn as in v2: the
+   abstract hatching and dot grids of the first v3 draft read too much like a pattern. Stars still sit on a
+   staggered grid.
 4. **Few, large shapes.** At most three clouds. Clouds may run off the edge of the card.
 5. **Quiet at night.** Night clouds are only a little lighter than the sky. The moon is a flat grey disc,
    not a crescent, and may sit partly behind a cloud.
@@ -38,10 +39,11 @@ behind it, which adds depth.
 
 ## Weather marks
 
-- **Rain:** thin white lines (opacity ≈ 0.4) slanted like `/`, evenly spaced, as falling dashes.
-  - Light rain falls under each cloud and travels with it, as in the Mama hero.
-  - Heavy rain fills the whole width below the clouds.
-- **Snow:** a staggered grid of white dots in two sizes over the whole sky, drifting down (Lena).
+- **Rain:** short white streaks (opacity ≈ 0.55), slightly slanted, falling at random from the top of the
+  card behind the clouds. Drizzle is sparse and slow, a downpour dense and fast; wind slants it further.
+- **Snow:** white flakes of a few sizes, falling from the top and swaying as they go; heavy snow is blown
+  sideways. Snow has two light clouds.
+- **Hail:** icy pellets with a blue edge that fall fast and bounce once; a few lie on the ground.
 - **Sun:** pale yellow disc `#FFE7A0` with one soft see-through halo ring.
 - **Moon:** flat grey disc `#878788`.
 - **Fog:** crisp see-through bands. One crosses the low sun at the horizon, one lies over the land (Daan).

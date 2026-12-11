@@ -85,7 +85,8 @@
 
 <script src="sky.js"></script>
 <script>
-const STORE = "askyaway-sky-tuner-v3";
+// v3.1: rain and snow numbers changed meaning (counts, not spacing), so earlier saved changes start fresh.
+const STORE = "askyaway-sky-tuner-v3.1";
 const $ = id => document.getElementById(id);
 const get = (o, path) => path.split(".").reduce((v, k) => v == null ? v : v[k], o);
 const set = (o, path, val) => { const ks = path.split("."), last = ks.pop(); const t = ks.reduce((v, k) => v[k] ??= {}, o); t[last] = val; };
@@ -134,8 +135,8 @@ const GLOBAL = [
   ]],
   ["Rain and snow", [
     ["rain.opacity", "Rain opacity", 0.15, 1, 0.01], ["rain.width", "Rain line width", 0.5, 2.5, 0.1],
-    ["rain.slant", "Slant", 0, 0.6, 0.01], ["rain.windSlant", "Slant in wind", 0.2, 1.2, 0.05], ["rain.gapRatio", "Gap between dashes (× dash)", 0.3, 4, 0.1],
-    ["snow.opacity", "Snow opacity", 0.3, 1, 0.02], ["snow.small", "Small dots (× big)", 0.3, 1, 0.05], ["quiet", "Strength near the time", 0, 1, 0.05],
+    ["rain.slant", "Slant", 0, 0.6, 0.01], ["rain.windSlant", "Slant in wind", 0.2, 1.2, 0.05],
+    ["snow.opacity", "Snow opacity", 0.3, 1, 0.02], ["snow.blow", "Heavy snow: blown sideways", 0, 1.2, 0.05], ["quiet", "Strength near the time", 0, 1, 0.05],
   ]],
   ["Mist and fog", [
     ["fog.haze", "Fog: sky haze", 0, 0.8, 0.01], ["fog.mistOpacity", "Mist: band strength", 0.1, 1, 0.05], ["fog.fogOpacity", "Fog: band strength", 0.2, 1, 0.05],
@@ -143,8 +144,9 @@ const GLOBAL = [
   ]],
   ["Thunder, hail, heat, ice", [
     ["thunder.bolt", "Bolt", "colour"], ["thunder.boltScale", "Bolt size", 0.3, 1.6, 0.05], ["thunder.flash", "Sky flash strength", 0, 0.8, 0.05],
-    ["hail.gap", "Hail spacing", 14, 50, 1], ["hail.size", "Hail size", 1.2, 4.5, 0.1], ["hail.secs", "Hail: seconds per fall", 0.3, 2, 0.05],
-    ["hail.resting", "Hail on the ground", 0, 20, 1], ["hail.colour", "Hail colour", "colour"], ["heat.shimmer", "Heat shimmer", 0, 1, 0.05],
+    ["hail.count", "Hailstones", 4, 40, 1], ["hail.size", "Hail size", 1.2, 4.5, 0.1],
+    ["hail.resting", "Hail on the ground", 0, 20, 1], ["hail.colour", "Hail colour", "colour"], ["hail.edge", "Hail edge", "colour"],
+    ["heat.y", "Heat shimmer height (top line)", 0.6, 0.85, 0.01], ["heat.shimmer", "Heat shimmer", 0, 1, 0.05],
     ["heat.haze", "Heat haze near the horizon", 0, 0.7, 0.05], ["snowGround.day", "Snow on the ground, day", "colour"],
     ["snowGround.night", "Snow on the ground, night", "colour"], ["glaze", "Freezing-rain ice edge", "colour"],
   ]],
@@ -157,8 +159,8 @@ const WEATHER_ROWS = id => {
   const w = SKY_DEFAULTS.weather[id], rows = [];
   if (w.up || w.low) rows.push([`weather.${id}.tone`, "Tone", "tone"], [`weather.${id}.size`, "Cloud size", 0.5, 2.2, 0.05], [`weather.${id}.speed`, "Cloud speed (× normal)", 0, 3, 0.05]);
   rows.push([`weather.${id}.desat`, "Sky greyness", 0, 0.8, 0.01], [`weather.${id}.darken`, "Sky darkness", 0, 0.6, 0.01]);
-  if (w.rain) rows.push([`weather.${id}.rain.0`, "Space between rain lines", 3, 30, 0.5], [`weather.${id}.rain.1`, "Dash length", 1, 26, 0.5], [`weather.${id}.rain.2`, "Seconds per fall (lower = faster)", 0.25, 3, 0.05]);
-  if (w.snow) rows.push([`weather.${id}.snow.0`, "Space between dots", 6, 40, 0.5], [`weather.${id}.snow.1`, "Seconds per fall", 0.5, 12, 0.25], [`weather.${id}.snow.2`, "Dot size", 0.5, 3, 0.1]);
+  if (w.rain) rows.push([`weather.${id}.rain.0`, "Rain streaks", 5, 200, 1], [`weather.${id}.rain.1`, "Streak length", 2, 24, 0.5], [`weather.${id}.rain.2`, "Seconds per fall (lower = faster)", 0.25, 3, 0.05]);
+  if (w.snow) rows.push([`weather.${id}.snow.0`, "Snowflakes", 5, 200, 1], [`weather.${id}.snow.1`, "Seconds per fall", 1, 12, 0.25]);
   return rows;
 };
 // Which kind of cloud sits in each lane: shown as text, changed by editing the weather in sky.js.
