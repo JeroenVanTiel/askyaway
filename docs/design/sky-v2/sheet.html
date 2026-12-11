@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sky art v2: design sheet (draft)</title>
+<style>
+  body { margin: 0; padding: 32px; background: #ECEDF2; font-family: -apple-system, "Segoe UI", Inter, sans-serif; color: #1c1d22; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+  h2 { font-size: 17px; font-weight: 600; margin: 36px 0 12px; }
+  p.note { margin: 0 0 20px; color: #5b5e6b; font-size: 13px; max-width: 980px; line-height: 1.5; }
+  table { border-collapse: separate; border-spacing: 10px 10px; margin-left: -10px; }
+  th { font-size: 12px; font-weight: 600; color: #5b5e6b; text-align: left; padding: 0 2px; }
+  td.label { font-size: 13px; font-weight: 600; width: 130px; vertical-align: middle; }
+  td.label span { display: block; font-weight: 400; color: #6b6e7b; font-size: 11px; margin-top: 2px; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<h1>Sky art v2 · design sheet (draft for owner review)</h1>
+<p class="note">Rows are weather states, columns are the light (sun altitude band from spec §8.2). Clouds are
+soft bands with a lit top edge, placed per tile from a seed (city and hour in the app), and kept clear of the
+time and temperature. The second table shows the landscape types that replace the single hill. Shapes and colours
+are a direction to approve, not final art.</p>
+<div id="weather"></div>
+<h2>Landscapes (chosen per city when the city index is built)</h2>
+<div id="land"></div>
+<script>
+const W = 280, H = 140;
+const LIGHTS = {
+  day:      { label: "Day",       stops: ["#1B63B8", "#4E9BE0", "#B9DDF4"], ground: "#35664A", cloud: "#EEF3F8", lit: "#FFFFFF", time: "12:40" },
+  golden:   { label: "Golden hour", stops: ["#4E7DB8", "#E2A87A", "#F6D6A8"], ground: "#4B4A3C", cloud: "#E7C9B4", lit: "#FFE6C8", time: "18:10" },
+  twilight: { label: "Twilight",  stops: ["#51668F", "#B08E9A", "#F1C9A4"], ground: "#3A3A4E", cloud: "#9C8FA3", lit: "#F2CDB6", time: "06:55" },
+  night:    { label: "Night",     stops: ["#0A0F24", "#1A2346", "#2B3458"], ground: "#121521", cloud: "#2F3653", lit: "#46507A", time: "23:40" },
+};
+const COLS = ["day", "golden", "twilight", "night"];
+
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const toHex = c => "#" + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+const mix = (a, b, t) => toHex(hex(a).map((v, i) => v + (hex(b)[i] - v) * t));
+const desat = (c, t) => { const [r, g, b] = hex(c); const l = 0.3 * r + 0.59 * g + 0.11 * b; return toHex([r, g, b].map(v => v + (l - v) * t)); };
+const darken = (c, t) => mix(c, "#000000", t);
+const lighten = (c, t) => mix(c, "#FFFFFF", t);
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// Weather states. cover: cloud amount; tone: 0 light .. 1 storm-dark.
+const WEATHER = [
+  { id: "clear",    label: "Clear",            note: "sun or moon, stars",       cover: 0 },
+  { id: "partly",   label: "Partly cloudy",    note: "30–70 % cover",            cover: 2, tone: 0 },
+  { id: "cloudy",   label: "Cloudy",           note: "70–90 %",                  cover: 4, tone: 0.2, desat: 0.25 },
+  { id: "overcast", label: "Overcast",         note: "≥ 90 %, a grey veil",      cover: 5, tone: 0.35, desat: 0.5, veil: 0.45, hideBodies: true },
+  { id: "mist",     label: "Mist",             note: "WMO 45, thin",             cover: 1, tone: 0.1, fog: 2, desat: 0.2 },
+  { id: "fog",      label: "Fog",              note: "WMO 45/48, layered",       cover: 0, fog: 5, desat: 0.45, hideBodies: true, paleSun: true },
+  { id: "drizzle",  label: "Drizzle",          note: "WMO 51–55",                cover: 4, tone: 0.3, desat: 0.4, veil: 0.25, rain: "drizzle", hideBodies: true },
+  { id: "rain",     label: "Rain",             note: "WMO 61–63",                cover: 4, tone: 0.5, desat: 0.4, darken: 0.15, rain: "rain", hideBodies: true },
+  { id: "downpour", label: "Downpour",         note: "WMO 65, 80–82",            cover: 5, tone: 0.75, desat: 0.5, darken: 0.3, veil: 0.3, rain: "downpour", hideBodies: true },
+  { id: "thunder",  label: "Thunderstorm",     note: "WMO 95–99",                cover: 3, tone: 0.95, desat: 0.4, darken: 0.4, tint: "#4A3B6B", rain: "rain", anvil: true, bolt: true, hideBodies: true },
+  { id: "snow",     label: "Snow",             note: "WMO 71–73, 85",            cover: 4, tone: 0.25, desat: 0.35, snow: "snow", snowGround: true, hideBodies: true },
+  { id: "blizzard", label: "Heavy snow",       note: "WMO 75, 86 + gusts",       cover: 5, tone: 0.4, desat: 0.6, veil: 0.4, snow: "blizzard", wind: 0.9, snowGround: true, hideBodies: true },
+  { id: "sleet",    label: "Sleet",            note: "rain and snow mixed",      cover: 4, tone: 0.45, desat: 0.45, darken: 0.1, rain: "sleet", snow: "few", hideBodies: true },
+  { id: "freezing", label: "Freezing rain",    note: "WMO 56, 57, 66, 67",       cover: 4, tone: 0.45, desat: 0.5, darken: 0.1, rain: "rain", glaze: true, hideBodies: true },
+  { id: "hail",     label: "Hail",             note: "WMO 96, 99",               cover: 4, tone: 0.8, desat: 0.4, darken: 0.25, hail: true, hideBodies: true },
+  { id: "windy",    label: "Windy",            note: "gusts ≥ 50 km/h",          cover: 2, tone: 0.05, stretch: true, wind: 1, streaks: true },
+  { id: "heat",     label: "Heat",             note: "≥ 35 °C",                  cover: 0, heat: true },
+];
+
+function sky(light, w, seed, land = "hills") {
+  const L = LIGHTS[light], r = rng(seed), out = [];
+  let [top, mid, bot] = L.stops;
+  const adj = c => { if (w.desat) c = desat(c, w.desat); if (w.darken) c = darken(c, w.darken); if (w.tint) c = mix(c, w.tint, 0.25); return c; };
+  top = adj(top); mid = adj(mid); bot = adj(bot);
+  if (w.heat) { bot = lighten(bot, 0.35); mid = lighten(mid, 0.15); }
+  if (w.snowGround) bot = lighten(bot, 0.1);
+  const id = "g" + seed;
+  out.push(`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="0.55" stop-color="${mid}"/><stop offset="1" stop-color="${bot}"/></linearGradient>
+    <clipPath id="c${seed}"><rect width="${W}" height="${H}" rx="18"/></clipPath></defs>`);
+  out.push(`<g clip-path="url(#c${seed})"><rect width="${W}" height="${H}" fill="url(#${id})"/>`);
+
+  const night = light === "night";
+  // Stars
+  if (night && !w.hideBodies && w.cover <= 2 && !w.fog) for (let i = 0; i < 26; i++)
+    out.push(`<circle cx="${(r() * W).toFixed(1)}" cy="${(r() * H * 0.7).toFixed(1)}" r="${(0.5 + r() * 0.9).toFixed(2)}" fill="#fff" opacity="${(0.35 + r() * 0.5).toFixed(2)}"/>`);
+  // Sun / moon
+  if (!w.hideBodies || w.paleSun) {
+    const bx = W * (light === "day" ? 0.55 : light === "golden" ? 0.72 : light === "twilight" ? 0.3 : 0.62);
+    const by = H * (light === "day" ? 0.36 : light === "golden" ? 0.62 : light === "twilight" ? 0.74 : 0.34);
+    if (night) {
+      out.push(`<circle cx="${bx}" cy="${by}" r="11" fill="#E9ECF5"/><circle cx="${bx + 5}" cy="${by - 3}" r="10" fill="${mid}"/>`);
+    } else if (light !== "twilight" || w.heat) {
+      const sunC = w.heat ? "#FFF7E0" : light === "golden" ? "#FFD08A" : "#FFE68F";
+      if (w.paleSun) out.push(`<circle cx="${bx}" cy="${by}" r="12" fill="#FFFFFF" opacity="0.55"/>`);
+      else {
+        if (w.heat) [34, 26, 19].forEach((rr, i) => out.push(`<circle cx="${bx}" cy="${by}" r="${rr}" fill="#FFFFFF" opacity="${0.08 + i * 0.06}"/>`));
+        else out.push(`<circle cx="${bx}" cy="${by}" r="19" fill="#FFFFFF" opacity="0.18"/>`);
+        out.push(`<circle cx="${bx}" cy="${by}" r="${w.heat ? 15 : 12}" fill="${sunC}"/>`);
+      }
+    }
+  }
+  // Veil (overcast deck)
+  if (w.veil) out.push(`<defs><linearGradient id="v${seed}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${desat(mix(L.cloud, "#000", w.tone * 0.5), 0.5)}" stop-opacity="${w.veil}"/><stop offset="0.75" stop-color="${desat(mix(L.cloud, "#000", w.tone * 0.5), 0.5)}" stop-opacity="${w.veil * 0.35}"/><stop offset="1" stop-color="${desat(L.cloud, 0.5)}" stop-opacity="0"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#v${seed})"/>`);
+  // Anvil (thunderstorm)
+  if (w.anvil) {
+    const c = night ? "#1C1F33" : darken(desat(L.cloud, 0.6), 0.55), lit = night ? "#2E3352" : mix(c, L.lit, 0.25);
+    out.push(`<path d="M ${W * 0.30} ${H * 0.66} C ${W * 0.32} ${H * 0.42} ${W * 0.40} ${H * 0.30} ${W * 0.44} ${H * 0.22} C ${W * 0.36} ${H * 0.19} ${W * 0.38} ${H * 0.10} ${W * 0.52} ${H * 0.11} C ${W * 0.66} ${H * 0.09} ${W * 0.84} ${H * 0.12} ${W * 0.92} ${H * 0.18} C ${W * 0.80} ${H * 0.22} ${W * 0.72} ${H * 0.24} ${W * 0.70} ${H * 0.32} C ${W * 0.76} ${H * 0.44} ${W * 0.80} ${H * 0.56} ${W * 0.82} ${H * 0.66} Z" fill="${c}"/>`);
+    out.push(`<path d="M ${W * 0.40} ${H * 0.16} C ${W * 0.52} ${H * 0.10} ${W * 0.70} ${H * 0.11} ${W * 0.86} ${H * 0.16}" stroke="${lit}" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.7"/>`);
+  }
+  // Cloud bands
+  if (w.cover) {
+    // A cloud is a wide soft pill with a smaller pill on top (as in the original UI example),
+    // far clouds smaller, lower and fainter; never in the time (top left) or temperature (top right) zone.
+    const n = { 1: 1, 2: 2, 3: 2, 4: 3, 5: 4 }[w.cover];
+    const base = desat(mix(L.cloud, night ? "#0B0E1C" : "#3A4150", w.tone || 0), (w.desat || 0) * 0.6);
+    const lit = mix(base, L.lit, night ? 0.45 : 0.6);
+    const pill = (x, y, bw, h, fill) => `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${(h / 2).toFixed(1)}" fill="${fill}"/>`;
+    const slots = [0.08, 0.5, 0.28, 0.62].sort(() => r() - 0.5);
+    for (let i = 0; i < n; i++) {
+      const d = n === 1 ? 1 : i / (n - 1);            // 0 = far, 1 = near
+      const h = H * (0.09 + d * 0.07) * (w.stretch ? 0.55 : 1);
+      const bw = W * (0.26 + r() * 0.16) * (w.stretch ? 1.7 : 1) * (w.cover >= 4 ? 1.3 : 1);
+      const y = H * (0.6 - d * 0.22) + (r() - 0.5) * H * 0.04;
+      const x = W * slots[i % slots.length] + (r() - 0.5) * W * 0.08 - (w.cover >= 4 ? W * 0.06 : 0);
+      const topW = bw * (0.45 + r() * 0.15), topX = x + bw * (0.15 + r() * 0.3), topH = h * 0.85;
+      out.push(`<g opacity="${(0.6 + d * 0.4).toFixed(2)}">`
+        + pill(x, y, bw, h, base)
+        + (w.stretch ? "" : pill(topX, y - topH * 0.55, topW, topH, base))
+        + pill(w.stretch ? x + h : topX + topH * 0.3, (w.stretch ? y : y - topH * 0.55) + 1.5, (w.stretch ? bw - 2 * h : topW - topH * 0.6), Math.max(2, h * 0.22), lit)
+        + `</g>`);
+    }
+  }
+  // Lightning
+  if (w.bolt) {
+    const x0 = W * 0.6, y0 = H * 0.62;
+    const pts = [[x0, y0], [x0 - 9, y0 + 15], [x0 - 1, y0 + 16], [x0 - 12, y0 + 38]].map(p => p.join(",")).join(" ");
+    out.push(`<rect width="${W}" height="${H}" fill="#C9C2FF" opacity="0.10"/><polyline points="${pts}" fill="none" stroke="#FFF6C8" stroke-width="6" opacity="0.3" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${pts}" fill="none" stroke="#FFF9DD" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`);
+  }
+  // Fog bands
+  if (w.fog) for (let i = 0; i < w.fog; i++) {
+    const y = H * (0.88 - i * 0.075) - r() * 4, x = -20 + r() * 60 - (i % 2) * 40, bw = W * (0.8 + r() * 0.5);
+    out.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${(7 + r() * 5).toFixed(1)}" rx="6" fill="${night ? "#59607E" : "#F2F3F6"}" opacity="${(0.32 + (w.fog > 3 ? 0.18 : 0)).toFixed(2)}"/>`);
+  }
+  // Precipitation
+  const wind = w.wind || 0.25;
+  const lines = (count, len, op, width, color = "#FFFFFF", y0 = 0.38) => {
+    for (let i = 0; i < count; i++) {
+      const x = r() * (W + 40), y = H * y0 + r() * H * (1 - y0);
+      out.push(`<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x - wind * len).toFixed(1)}" y2="${(y + len).toFixed(1)}" stroke="${color}" stroke-width="${width}" stroke-linecap="round" opacity="${op}"/>`);
+    }
+  };
+  if (w.rain === "drizzle") lines(70, 4, 0.45, 0.8);
+  if (w.rain === "rain") lines(55, 10, 0.5, 1);
+  if (w.rain === "downpour") lines(120, 16, 0.55, 1.1, "#FFFFFF", 0.3);
+  if (w.rain === "sleet") lines(30, 9, 0.5, 1);
+  const dots = (count, rmin, rmax, op, y0 = 0.38) => {
+    for (let i = 0; i < count; i++) out.push(`<circle cx="${(r() * W).toFixed(1)}" cy="${(H * y0 + r() * H * (1 - y0)).toFixed(1)}" r="${(rmin + r() * (rmax - rmin)).toFixed(2)}" fill="#FFFFFF" opacity="${op}"/>`);
+  };
+  if (w.snow === "snow") dots(55, 0.9, 2.1, 0.85);
+  if (w.snow === "few") dots(22, 1, 1.8, 0.85);
+  if (w.snow === "blizzard") { dots(110, 0.7, 1.8, 0.8, 0.2); lines(25, 14, 0.35, 0.8, "#FFFFFF", 0.2); }
+  if (w.hail) { lines(20, 8, 0.3, 0.9); for (let i = 0; i < 26; i++) { const cx = r() * W, cy = H * 0.45 + r() * H * 0.38, rr = 2.2 + r() * 1.4; out.push(`<line x1="${cx.toFixed(1)}" y1="${(cy - 7).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(cy - rr).toFixed(1)}" stroke="#FFFFFF" stroke-width="1" opacity="0.35"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rr.toFixed(2)}" fill="#F4F7FF" stroke="#B9C7E3" stroke-width="0.8"/>`); } }
+  if (w.streaks) for (let i = 0; i < 7; i++) { const x = r() * W * 0.8, y = H * (0.25 + r() * 0.5), l = 30 + r() * 50; out.push(`<path d="M ${x.toFixed(1)} ${y.toFixed(1)} q ${(l / 2).toFixed(1)} -4 ${l.toFixed(1)} 0" stroke="#FFFFFF" stroke-width="1.2" fill="none" stroke-linecap="round" opacity="0.55"/>`); }
+
+  // Ground
+  let g = L.ground;
+  if (w.desat) g = desat(g, w.desat * 0.7);
+  if (w.snowGround) g = night ? "#7D86A0" : light === "day" ? "#DCE4EC" : mix("#E8E2E4", L.stops[2], 0.3);
+  const far = mix(g, bot, 0.5);
+  out.push(ground(land, g, far, light, r));
+  if (w.glaze) out.push(`<path d="M 0 ${H * 0.86} C ${W * 0.25} ${H * 0.765} ${W * 0.75} ${H * 0.765} ${W} ${H * 0.86}" stroke="#CFE8FF" stroke-width="2" fill="none" opacity="0.8"/>`);
+  if (w.hail) for (let i = 0; i < 22; i++) out.push(`<circle cx="${(r() * W).toFixed(1)}" cy="${(H * 0.86 + r() * H * 0.12).toFixed(1)}" r="1.4" fill="#F4F7FF" opacity="0.85"/>`);
+  if (w.heat) for (let i = 0; i < 3; i++) { const y = H * (0.72 + i * 0.035); out.push(`<path d="M 10 ${y} q 15 -3 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0" stroke="#FFFFFF" stroke-width="1" fill="none" opacity="${0.35 - i * 0.08}"/>`); }
+
+  // Time and temperature, to check legibility
+  out.push(`<text x="16" y="38" font-size="28" font-weight="300" fill="#fff" style="paint-order:stroke" stroke="rgba(0,0,0,.12)" stroke-width="2">${L.time}</text>`);
+  out.push(`<text x="${W - 16}" y="34" font-size="17" text-anchor="end" fill="#fff" style="paint-order:stroke" stroke="rgba(0,0,0,.12)" stroke-width="2">${w.heat ? "38°" : w.snowGround || w.id === "freezing" || w.id === "sleet" ? "−1°" : "14°"}</text>`);
+  out.push(`</g>`);
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${out.join("")}</svg>`;
+}
+
+function ground(land, g, far, light, r) {
+  const night = light === "night";
+  switch (land) {
+    case "mountains":
+      return `<path d="M 0 ${H * 0.78} L ${W * 0.16} ${H * 0.52} L ${W * 0.27} ${H * 0.66} L ${W * 0.42} ${H * 0.44} L ${W * 0.6} ${H * 0.7} L ${W * 0.75} ${H * 0.5} L ${W} ${H * 0.72} L ${W} ${H} L 0 ${H} Z" fill="${far}" stroke-linejoin="round"/>`
+        + `<path d="M ${W * 0.42} ${H * 0.44} L ${W * 0.385} ${H * 0.49} L ${W * 0.42} ${H * 0.475} L ${W * 0.455} ${H * 0.49} Z" fill="#FFFFFF" opacity="0.6"/>`
+        + `<path d="M 0 ${H * 0.86} L ${W * 0.22} ${H * 0.72} L ${W * 0.4} ${H * 0.82} L ${W * 0.62} ${H * 0.7} L ${W * 0.86} ${H * 0.84} L ${W} ${H * 0.8} L ${W} ${H} L 0 ${H} Z" fill="${g}"/>`;
+    case "coast": {
+      const sea = mix(far, night ? "#1B2A4A" : "#2D5C86", 0.35);
+      let s = `<path d="M ${W * 0.62} ${H * 0.8} C ${W * 0.72} ${H * 0.68} ${W * 0.9} ${H * 0.66} ${W} ${H * 0.7} L ${W} ${H * 0.82} Z" fill="${far}"/>`
+        + `<rect y="${H * 0.8}" width="${W}" height="${H * 0.2}" fill="${sea}"/>`;
+      for (let i = 0; i < 9; i++) { const x = r() * W, y = H * (0.83 + r() * 0.14); s += `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x + 8 + r() * 14).toFixed(1)}" y2="${y.toFixed(1)}" stroke="#FFFFFF" stroke-width="1" opacity="${night ? 0.25 : 0.45}"/>`; }
+      return s + `<path d="M 0 ${H * 0.9} C ${W * 0.12} ${H * 0.86} ${W * 0.26} ${H * 0.88} ${W * 0.34} ${H} L 0 ${H} Z" fill="${g}"/>`;
+    }
+    case "flat": {
+      let s = "";
+      for (let x = -4; x < W; x += 7 + r() * 6) s += `<ellipse cx="${x.toFixed(1)}" cy="${H * 0.83}" rx="${(4 + r() * 4).toFixed(1)}" ry="${(3 + r() * 4).toFixed(1)}" fill="${far}"/>`;
+      return s + `<rect y="${H * 0.83}" width="${W}" height="${H * 0.17}" fill="${far}"/><rect y="${H * 0.86}" width="${W}" height="${H * 0.14}" fill="${g}"/>`;
+    }
+    case "dunes": {
+      const sand = mix(g, night ? "#3B3446" : "#C79A5B", 0.6), sandFar = mix(sand, far, 0.45);
+      return `<path d="M 0 ${H * 0.8} C ${W * 0.2} ${H * 0.7} ${W * 0.38} ${H * 0.74} ${W * 0.55} ${H * 0.8} C ${W * 0.7} ${H * 0.72} ${W * 0.88} ${H * 0.7} ${W} ${H * 0.76} L ${W} ${H} L 0 ${H} Z" fill="${sandFar}"/>`
+        + `<path d="M 0 ${H * 0.92} C ${W * 0.3} ${H * 0.78} ${W * 0.5} ${H * 0.8} ${W * 0.72} ${H * 0.9} C ${W * 0.84} ${H * 0.86} ${W * 0.94} ${H * 0.86} ${W} ${H * 0.88} L ${W} ${H} L 0 ${H} Z" fill="${sand}"/>`;
+    }
+    case "city": {
+      g = desat(mix(g, night ? "#141826" : "#3C4658", 0.7), 0.5); far = mix(g, far, 0.55);
+      let s = "", x = -2;
+      while (x < W) { const bw = 10 + r() * 16, bh = H * (0.08 + r() * 0.14); s += `<rect x="${x.toFixed(1)}" y="${(H * 0.84 - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bh + 2).toFixed(1)}" fill="${far}"/>`; x += bw + 1; }
+      x = -4;
+      while (x < W) {
+        const bw = 14 + r() * 20, bh = H * (0.04 + r() * 0.09), y = H * 0.9 - bh;
+        s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${(bh + H * 0.1).toFixed(1)}" fill="${g}"/>`;
+        if (night || light === "twilight") for (let k = 0; k < 4; k++) if (r() < 0.55) s += `<rect x="${(x + 3 + r() * (bw - 6)).toFixed(1)}" y="${(y + 3 + r() * (bh - 4)).toFixed(1)}" width="2" height="2" fill="#FFD98A" opacity="0.85"/>`;
+        x += bw + 2;
+      }
+      return s;
+    }
+    default:
+      return `<path d="M 0 ${H * 0.86} C ${W * 0.25} ${H * 0.765} ${W * 0.75} ${H * 0.765} ${W} ${H * 0.86} L ${W} ${H} L 0 ${H} Z" fill="${g}"/>`;
+  }
+}
+
+function table(rows, rowLabel, cell) {
+  const head = `<tr><th></th>${COLS.map(c => `<th>${LIGHTS[c].label}</th>`).join("")}</tr>`;
+  return `<table>${head}${rows.map((row, i) => `<tr><td class="label">${rowLabel(row)}</td>${COLS.map((c, j) => `<td>${cell(row, c, i * 10 + j + 1)}</td>`).join("")}</tr>`).join("")}</table>`;
+}
+document.getElementById("weather").innerHTML = table(WEATHER, w => `${w.label}<span>${w.note}</span>`, (w, c, s) => sky(c, w, s));
+const LANDS = [
+  { id: "hills", label: "Hills", note: "default" },
+  { id: "mountains", label: "Mountains", note: "elevation, relief" },
+  { id: "coast", label: "Coast", note: "near the sea" },
+  { id: "flat", label: "Flat land", note: "low, open" },
+  { id: "dunes", label: "Desert", note: "arid climate" },
+  { id: "city", label: "City", note: "large population" },
+];
+const partly = WEATHER.find(w => w.id === "partly");
+document.getElementById("land").innerHTML = table(LANDS, l => `${l.label}<span>${l.note}</span>`, (l, c, s) => sky(c, partly, 500 + s, l.id));
+</script>
+</body>
+</html>
