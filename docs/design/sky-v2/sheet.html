@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Sky art v2: design sheet (draft 2)</title>
+<title>Sky art v2: design sheet (draft 3)</title>
 <style>
   body { margin: 0; padding: 32px; background: #ECEDF2; font-family: -apple-system, "Segoe UI", Inter, sans-serif; color: #1c1d22; }
   h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
@@ -16,7 +16,7 @@
 </style>
 </head>
 <body>
-<h1>Sky art v2 · design sheet (draft 2)</h1>
+<h1>Sky art v2 · design sheet (draft 3)</h1>
 <p class="note">Simplicity with a little flow: clouds are plain pills (no bumps, no outlines), never more than 3 per sky; the weather shows in their size and colour,
 drifting slowly. Rain falls at a speed that matches its strength. Mist and fog are long soft bands low over the land,
 as in the Daan example. Wind is not a picture of its own: it makes the clouds drift faster and the rain slant.
@@ -28,9 +28,9 @@ Open this file in a browser to see the motion; the PNG is a still.</p>
 const W = 280, H = 140;
 const LIGHTS = {
   day:      { label: "Day",         stops: ["#1B63B8", "#4E9BE0", "#B9DDF4"], ground: "#35664A", white: "#FFFFFF", time: "12:40" },
-  golden:   { label: "Golden hour", stops: ["#4E7DB8", "#E2A87A", "#F6D6A8"], ground: "#4B4A3C", white: "#FFF1E4", time: "18:10" },
+  golden:   { label: "Golden hour", stops: ["#4E7DB8", "#E2A87A", "#F6D6A8"], ground: "#4E3A3C", white: "#FFF1E4", time: "18:10" },
   twilight: { label: "Twilight",    stops: ["#51668F", "#B08E9A", "#F1C9A4"], ground: "#3A3A4E", white: "#EADCE6", time: "06:55" },
-  night:    { label: "Night",       stops: ["#0A0F24", "#1A2346", "#2B3458"], ground: "#121521", white: "#4A5478", time: "23:40" },
+  night:    { label: "Night",       stops: ["#0A0F24", "#1A2346", "#2B3458"], ground: "#121521", white: "#66709A", time: "23:40" },
 };
 const COLS = ["day", "golden", "twilight", "night"];
 
@@ -48,22 +48,22 @@ const TONE = { white: 0, light: 0.28, medium: 0.48, dark: 0.68 };
 const WEATHER = [
   { id: "clear",    label: "Clear",          note: "sun or moon, stars" },
   { id: "partly",   label: "Partly cloudy",  note: "2 small white pills",           pills: 2, tone: "white", size: 0.85, },
-  { id: "cloudy",   label: "Cloudy",         note: "3 white pills",           pills: 3, tone: "white", size: 1.1, desat: 0.15 },
+  { id: "cloudy",   label: "Cloudy",         note: "3 white pills; sun half behind one",           pills: 3, tone: "white", size: 1.1, desat: 0.15, tuck: true },
   { id: "overcast", label: "Overcast",       note: "3 wide light-grey pills",     pills: 3, tone: "light", wide: true, size: 1.2, desat: 0.45, hideBodies: true },
-  { id: "mist",     label: "Mist",           note: "one soft band (Daan)",        fog: 1, desat: 0.15 },
-  { id: "fog",      label: "Fog",            note: "two bands, sun behind (Daan)", fog: 2, desat: 0.35 },
-  { id: "drizzle",  label: "Drizzle",        note: "3 light-grey pills; sparse, slow",                pills: 3, tone: "light", size: 1, desat: 0.35, rain: [28, 5, 1.6], hideBodies: true },
+  { id: "mist",     label: "Mist",           note: "soft bands; sun stays clear",        fog: 1, desat: 0.15 },
+  { id: "fog",      label: "Fog",            note: "hazy sky, thick bands, pale sun", fog: 2, desat: 0.35 },
+  { id: "drizzle",  label: "Drizzle",        note: "3 light-grey pills; sparse, slow",                pills: 3, tone: "light", size: 1, desat: 0.35, rain: [42, 6, 1.6], hideBodies: true },
   { id: "rain",     label: "Rain",           note: "3 grey pills; steady",              pills: 3, tone: "medium", size: 1.15, desat: 0.4, darken: 0.1, rain: [55, 9, 0.9], hideBodies: true },
   { id: "downpour", label: "Downpour",       note: "3 large grey pills; dense, fast",                 pills: 3, tone: "medium", size: 1.35, desat: 0.45, darken: 0.2, rain: [120, 14, 0.5], hideBodies: true },
-  { id: "thunder",  label: "Thunderstorm",   note: "3 large dark pills; sky flash",     pills: 3, tone: "dark", size: 1.35, desat: 0.45, darken: 0.3, rain: [65, 11, 0.6], flash: true, hideBodies: true },
+  { id: "thunder",  label: "Thunderstorm",   note: "3 large dark pills; bolt and flash",     pills: 3, tone: "dark", size: 1.35, desat: 0.45, darken: 0.3, rain: [65, 11, 0.6], flash: true, hideBodies: true },
   { id: "snow",     label: "Snow",           note: "3 light-grey pills; slow flakes",                 pills: 3, tone: "light", size: 1.05, desat: 0.3, snow: [45, 6], snowGround: true, hideBodies: true },
   { id: "blizzard", label: "Heavy snow",     note: "3 large grey pills; dense",               pills: 3, tone: "medium", size: 1.35, desat: 0.5, snow: [110, 3.5], snowGround: true, hideBodies: true },
-  { id: "sleet",    label: "Sleet",          note: "3 grey pills; rain and flakes",             pills: 3, tone: "medium", size: 1.1, desat: 0.45, rain: [16, 8, 0.9], snow: [14, 5], hideBodies: true },
+  { id: "sleet",    label: "Sleet",          note: "3 grey pills; rain and wet flakes",          pills: 3, tone: "medium", size: 1.1, desat: 0.45, rain: [24, 8, 0.9], snow: [24, 5], flake: 1.6, hideBodies: true },
   { id: "freezing", label: "Freezing rain",  note: "3 grey pills; icy hill edge",         pills: 3, tone: "medium", size: 1.1, desat: 0.5, rain: [50, 9, 0.9], glaze: true, hideBodies: true },
-  { id: "hail",     label: "Hail",           note: "3 dark pills; bouncing pellets",         pills: 3, tone: "dark", size: 1.2, desat: 0.4, darken: 0.15, hail: true, hideBodies: true },
+  { id: "hail",     label: "Hail",           note: "3 dark pills; icy pellets, some on the ground",         pills: 3, tone: "dark", size: 1.2, desat: 0.4, darken: 0.15, hail: true, hideBodies: true },
   { id: "windy",    label: "Windy",          note: "modifier: fast drift, slant", pills: 2, tone: "white", size: 0.85, wind: true },
   { id: "rainwind", label: "Rain + wind",    note: "the modifier on rain",        pills: 3, tone: "medium", size: 1.15, desat: 0.4, darken: 0.1, rain: [55, 9, 0.7], wind: true, hideBodies: true },
-  { id: "heat",     label: "Heat",           note: "≥ 35 °C",                     heat: true },
+  { id: "heat",     label: "Heat",           note: "≥ 35 °C; big sun, shimmer",                     heat: true },
 ];
 
 function sky(light, w, seed, land = "hills") {
@@ -73,6 +73,8 @@ function sky(light, w, seed, land = "hills") {
   top = adj(top); mid = adj(mid); bot = adj(bot);
   if (w.heat) { bot = lighten(bot, 0.35); mid = lighten(mid, 0.15); }
   if (w.snowGround) bot = lighten(bot, 0.1);
+  if (w.fog) { const haze = night ? "#3A4060" : "#E8E6E6", t = w.fog > 1 ? 0.4 : 0.18; top = mix(top, haze, t); mid = mix(mid, haze, t); bot = mix(bot, haze, t * 1.4); }
+  if (w.heat && !night) bot = mix(bot, "#FFE2B0", 0.3);
   out.push(`<defs><linearGradient id="g${seed}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="0.55" stop-color="${mid}"/><stop offset="1" stop-color="${bot}"/></linearGradient>
     <clipPath id="c${seed}"><rect width="${W}" height="${H}" rx="18"/></clipPath></defs>`);
   out.push(`<g clip-path="url(#c${seed})"><rect width="${W}" height="${H}" fill="url(#g${seed})"/>`);
@@ -84,6 +86,7 @@ function sky(light, w, seed, land = "hills") {
   const bx = W * (light === "day" ? 0.56 : light === "golden" ? 0.72 : light === "twilight" ? 0.3 : 0.62);
   const by = H * (light === "day" ? 0.36 : light === "golden" ? 0.62 : light === "twilight" ? 0.74 : 0.34);
   if (!w.hideBodies) {
+    out.push(`<g opacity="${w.fog > 1 ? 0.5 : 1}">`);
     if (night) out.push(`<circle cx="${bx}" cy="${by}" r="11" fill="#E9ECF5"/><circle cx="${bx + 5}" cy="${by - 3}" r="10" fill="${mid}"/>`);
     else if (light !== "twilight" || w.heat) {
       const sunC = w.heat ? "#FFF7E0" : light === "golden" ? "#FFD08A" : "#FFE68F";
@@ -91,6 +94,7 @@ function sky(light, w, seed, land = "hills") {
       else out.push(`<circle cx="${bx}" cy="${by}" r="19" fill="#FFFFFF" opacity="0.18"/>`);
       out.push(`<circle cx="${bx}" cy="${by}" r="${w.heat ? 15 : 12}" fill="${sunC}"/>`);
     }
+    out.push(`</g>`);
   }
 
   // Precipitation: falls from the top, behind the clouds and the text. Two soft quiet zones around the time
@@ -110,22 +114,25 @@ function sky(light, w, seed, land = "hills") {
     const [count, secs] = w.snow;
     for (let i = 0; i < count; i++) {
       const x = r() * (W + 40), y = r() * H, sway = 6 + r() * 6;
-      out.push(`<circle cx="${x.toFixed(1)}" cy="${(y - H).toFixed(1)}" r="${(0.9 + r() * 1.2).toFixed(2)}" fill="#FFFFFF" opacity="0.88">`
+      out.push(`<circle cx="${x.toFixed(1)}" cy="${(y - H).toFixed(1)}" r="${((w.flake || 0.9) + r() * 1.2).toFixed(2)}" fill="#FFFFFF" opacity="0.88">`
         + `<animateTransform attributeName="transform" type="translate" values="0 0;${sway.toFixed(1)} ${H / 2};0 ${H}" dur="${secs}s" begin="-${(r() * secs).toFixed(2)}s" repeatCount="indefinite"/></circle>`);
     }
   }
-  if (w.hail) for (let i = 0; i < 22; i++) {
-    const x = r() * W, rr = 1.8 + r() * 1.2, secs = 0.7 + r() * 0.3;
-    out.push(`<circle cx="${x.toFixed(1)}" cy="0" r="${rr.toFixed(2)}" fill="#F4F7FF">`
+  if (w.hail) for (let i = 0; i < 16; i++) {
+    const x = r() * W, rr = 2.4 + r() * 1.2, secs = 0.7 + r() * 0.3;
+    out.push(`<circle cx="${x.toFixed(1)}" cy="0" r="${rr.toFixed(2)}" fill="#F4F7FF" stroke="#A9BCD4" stroke-width="0.8">`
       + `<animate attributeName="cy" values="0;${(H * 0.86).toFixed(1)};${(H * 0.8).toFixed(1)};${(H * 0.86).toFixed(1)}" keyTimes="0;0.7;0.85;1" dur="${secs.toFixed(2)}s" begin="-${(r() * secs).toFixed(2)}s" repeatCount="indefinite"/></circle>`);
   }
 
   out.push(`</g>`);
 
   // Cloud pills: plain rounded bars, far ones smaller, lower and fainter. They drift slowly back and forth
-  // (wind: faster and further). Never in the time or temperature zone, and well above the hills: 0.34–0.5 H.
+  // (wind: faster and further). They stay below the time (from 0.37 H) and above the hills. A pill never
+  // grazes the sun or moon: it keeps clear of it, or (cloudy) the near pill covers its lower half on purpose.
+  const bodyShown = !w.hideBodies && (night || light !== "twilight" || w.heat);
+  const pillOut = []; let near = null;
   if (w.pills) {
-    let c = mix(L.white, night ? "#20263D" : "#6E7684", TONE[w.tone]);
+    let c = mix(L.white, night ? "#2A3150" : "#6E7684", TONE[w.tone]);
     if (w.desat) c = desat(c, w.desat * 0.5);
     const n = w.pills, slots = [0.06, 0.56, 0.32].slice(0, n).sort(() => r() - 0.5), k = w.size || 1;
     for (let i = 0; i < n; i++) {
@@ -134,21 +141,40 @@ function sky(light, w, seed, land = "hills") {
       let bw = W * (0.2 + d * 0.14 + r() * 0.06) * k;
       if (w.wide) bw = W * (0.48 + r() * 0.14) * k;
       if (w.wind) bw *= 1.4;
-      const y = H * (0.5 - d * 0.16) + (r() - 0.5) * H * 0.03;
-      const x = w.wide ? W * (i % 2 ? 0.38 : -0.08) + (r() - 0.5) * W * 0.1 : W * slots[i] + (r() - 0.5) * W * 0.06;
+      let y = Math.max(H * (0.5 - d * 0.16) + (r() - 0.5) * H * 0.03, H * 0.37);
+      let x = w.wide ? W * (i % 2 ? 0.38 : -0.08) + (r() - 0.5) * W * 0.1 : W * slots[i] + (r() - 0.5) * W * 0.06;
+      if (bodyShown) {
+        if (w.tuck && d === 1) { x = bx - bw * 0.42; y = by - h * 0.1; }
+        else if (x < bx + 30 && x + bw > bx - 30 && y < by + 26 && y + h > by - 26) x = x + bw / 2 < bx ? bx - 32 - bw - (w.wind ? 26 : 14) : bx + 32;  // drift only moves right
+      }
+      if (d === 1) near = { x, y, bw, h };
       const drift = (w.wind ? 26 : 8 + r() * 6) * (0.5 + d * 0.5), dur = (w.wind ? 5 : 24) + r() * (w.wind ? 2 : 10);
-      out.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${(h / 2).toFixed(1)}" fill="${c}" opacity="${(0.62 + d * 0.38).toFixed(2)}">`
+      pillOut.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${(h / 2).toFixed(1)}" fill="${c}" opacity="${(0.62 + d * 0.38).toFixed(2)}">`
         + `<animateTransform attributeName="transform" type="translate" values="0 0;${drift.toFixed(1)} 0;0 0" dur="${dur.toFixed(1)}s" repeatCount="indefinite"/></rect>`);
     }
   }
 
-  // Thunder: the whole sky brightens briefly every few seconds; no drawn bolt.
-  if (w.flash) out.push(`<rect width="${W}" height="${H}" fill="#E6E2FF" opacity="0"><animate attributeName="opacity" values="0;0;0.55;0.12;0.4;0;0" keyTimes="0;0.4;0.42;0.45;0.47;0.55;1" dur="6s" repeatCount="indefinite"/></rect>`);
+  // Thunder: one simple bolt with softened corners drops from behind the nearest cloud, together with a
+  // brief brightening of the sky. Widgets show the frame with the bolt.
+  const flashT = `values="0;0;1;0.3;1;0;0" keyTimes="0;0.4;0.42;0.45;0.47;0.55;1" dur="6s" repeatCount="indefinite"`;
+  if (w.flash && near) {
+    const bx0 = near.x + near.bw * 0.58, by0 = near.y + near.h * 0.45;
+    const bolt = `M 6 0 L 22 0 L 13 19 L 26 19 L 1 58 L 7 31 L -5 31 Z`;
+    out.push(`<defs><filter id="bg${seed}" x="-100%" y="-50%" width="300%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs>`
+      + `<g transform="translate(${bx0.toFixed(1)} ${by0.toFixed(1)})" opacity="0"><animate attributeName="opacity" ${flashT}/>`
+      + `<path d="${bolt}" fill="#FFD54A" filter="url(#bg${seed})" opacity="0.8"/>`
+      + `<path d="${bolt}" fill="#FFDD5C" stroke="#FFDD5C" stroke-width="2" stroke-linejoin="round"/></g>`);
+  }
+  out.push(pillOut.join(""));
+  if (w.flash) out.push(`<rect width="${W}" height="${H}" fill="#E6E2FF" opacity="0"><animate attributeName="opacity" values="0;0;0.4;0.1;0.3;0;0" keyTimes="0;0.4;0.42;0.45;0.47;0.55;1" dur="6s" repeatCount="indefinite"/></rect>`);
 
 
-  // Fog and mist (Daan): long soft bands. One crosses the lower sky (over the sun), one lies in front of the land.
-  const fogC = night ? "#59607E" : mix("#F4F2F2", L.white, 0.4);
-  if (w.fog) out.push(`<rect x="-30" y="${(H * 0.64).toFixed(1)}" width="${(W * 1.25).toFixed(1)}" height="${(H * (w.fog > 1 ? 0.11 : 0.08)).toFixed(1)}" rx="${(H * 0.055).toFixed(1)}" fill="${fogC}" opacity="${w.fog > 1 ? 0.55 : 0.4}"><animateTransform attributeName="transform" type="translate" values="0 0;-14 0;0 0" dur="30s" repeatCount="indefinite"/></rect>`);
+  // Fog and mist (Daan): long soft bands. Mist: thin bands, the sun stays clear. Fog: a hazy sky, thick bands over the land, a pale sun.
+  const fogC = night ? "#5A6282" : mix("#F4F2F2", L.white, 0.4);
+  const band = (y, hh, op, dx, dur) => `<rect x="-40" y="${(H * y).toFixed(1)}" width="${W + 80}" height="${(H * hh).toFixed(1)}" rx="${(H * hh / 2).toFixed(1)}" fill="${fogC}" opacity="${op}" filter="url(#fb${seed})"><animateTransform attributeName="transform" type="translate" values="0 0;${dx} 0;0 0" dur="${dur}s" repeatCount="indefinite"/></rect>`;
+  if (w.fog) out.push(`<defs><filter id="fb${seed}" x="-10%" y="-100%" width="120%" height="300%"><feGaussianBlur stdDeviation="3"/></filter></defs>`);
+  if (w.fog === 1) out.push(band(0.6, 0.09, 0.55, -14, 30), band(0.71, 0.06, 0.45, 10, 36));
+  if (w.fog > 1) out.push(band(0.5, 0.12, 0.6, -12, 32), band(0.63, 0.14, 0.75, 10, 38));
 
   // Ground
   let g = L.ground;
@@ -156,9 +182,12 @@ function sky(light, w, seed, land = "hills") {
   if (w.snowGround) g = night ? "#7D86A0" : light === "day" ? "#DCE4EC" : mix("#E8E2E4", L.stops[2], 0.3);
   const far = mix(g, bot, 0.5);
   out.push(ground(land, g, far, light, r));
-  if (w.fog > 1) out.push(`<rect x="${(W * 0.18).toFixed(1)}" y="${(H * 0.82).toFixed(1)}" width="${(W * 1.0).toFixed(1)}" height="${(H * 0.12).toFixed(1)}" rx="${(H * 0.06).toFixed(1)}" fill="${fogC}" opacity="0.6"><animateTransform attributeName="transform" type="translate" values="0 0;10 0;0 0" dur="36s" repeatCount="indefinite"/></rect>`);
+  if (w.fog === 1) out.push(band(0.84, 0.08, 0.5, 8, 34));
+  if (w.fog > 1) out.push(band(0.78, 0.18, 0.85, 8, 34));
   if (w.glaze) out.push(`<path d="M 0 ${H * 0.86} C ${W * 0.25} ${H * 0.765} ${W * 0.75} ${H * 0.765} ${W} ${H * 0.86}" stroke="#CFE8FF" stroke-width="2" fill="none" opacity="0.8"/>`);
-  if (w.heat) for (let i = 0; i < 2; i++) { const y = H * (0.73 + i * 0.04); out.push(`<path d="M 10 ${y} q 15 -3 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0" stroke="#FFFFFF" stroke-width="1" fill="none" opacity="${0.3 - i * 0.1}"><animateTransform attributeName="transform" type="translate" values="0 0;-15 0;0 0" dur="4s" repeatCount="indefinite"/></path>`); }
+  if (w.hail) for (let i = 0; i < 10; i++) { const t = 0.04 + i * 0.1 + (r() - 0.5) * 0.04; out.push(`<circle cx="${(W * t).toFixed(1)}" cy="${(H * (0.86 - 0.285 * t * (1 - t)) + 2.5).toFixed(1)}" r="${(1.6 + r() * 0.8).toFixed(2)}" fill="#F4F7FF" stroke="#A9BCD4" stroke-width="0.6"/>`); }
+  // Heat: three clear shimmer lines over the land.
+  if (w.heat) for (let i = 0; i < 3; i++) { const y = H * (0.69 + i * 0.035); out.push(`<path d="M 10 ${y} q 15 -3 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" fill="none" opacity="${(0.55 - i * 0.13).toFixed(2)}"><animateTransform attributeName="transform" type="translate" values="0 0;-15 0;0 0" dur="4s" repeatCount="indefinite"/></path>`); }
 
   // Time and temperature, to check legibility
   out.push(`<text x="16" y="38" font-size="28" font-weight="300" fill="#fff" style="paint-order:stroke" stroke="rgba(0,0,0,.12)" stroke-width="2">${L.time}</text>`);
