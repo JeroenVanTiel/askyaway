@@ -103,7 +103,7 @@ function merge(t, s) { for (const k of Object.keys(s)) { if (s[k] && typeof s[k]
 const GLOBAL = [
   ["Clouds", [
     ["clouds.ratio", "Cloud thickness (height ÷ width)", 0.15, 0.45, 0.01], ["clouds.topWidth", "Top pill width", 0.3, 0.9, 0.01],
-    ["clouds.topRise", "Top pill: part above the base", 0.2, 1, 0.02], ["clouds.baseOpacity", "Base pill opacity (top is 1)", 0.4, 1, 0.02],
+    ["clouds.topRise", "Top pill: part above the base", 0.2, 1, 0.02], ["clouds.pillOpacity", "Pill opacity (overlap shows brighter)", 0.5, 1, 0.01],
     ["clouds.minGap", "Height difference between clouds", 0, 0.2, 0.01],
     ["clouds.width", "Far cloud width", 0.1, 0.4, 0.01], ["clouds.widthNear", "Extra width, near cloud", 0, 0.3, 0.01],
     ["clouds.height", "Overcast: far band height", 0.04, 0.16, 0.005], ["clouds.heightNear", "Overcast: extra height, near band", 0, 0.12, 0.005],

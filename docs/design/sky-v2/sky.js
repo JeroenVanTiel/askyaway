@@ -39,7 +39,7 @@ const SKY_DEFAULTS = {
     ratio: 0.27,        // base pill height ÷ width (the mockup's cloud is about 3.8 : 1)
     topWidth: 0.62,     // top pill width, share of the base pill; it has the same height ÷ width ratio
     topRise: 0.6,       // how much of the top pill shows above the base pill, share of its height
-    baseOpacity: 0.8,   // the base pill is a little more transparent than the top pill, so you see both
+    pillOpacity: 0.95,  // both pills of a cloud, as in the first mockup; their overlap shows a little brighter
     minGap: 0.08,       // clouds in one sky are never at the same height: at least this far apart (share of H)
     width: 0.2,         // far cloud width (share of W)
     widthNear: 0.12,    // extra width for the nearest cloud
@@ -195,7 +195,7 @@ function sky(light, w, seed, land = "hills") {
       if (bodyShown && !q.tuck && q.x < bx + gap && q.x + q.bw > bx - gap && q.y - q.rise < by + gap - 4 && q.y + q.h > by - gap + 4)
         q.x = q.x + q.bw / 2 < bx ? bx - gap - 2 - q.bw : bx + gap + 2;
     }
-    for (const [ci, { d, bw, h, th, tOff, tW, rise, x, y }] of cl.entries()) {
+    for (const { d, bw, h, th, tOff, tW, rise, x, y } of cl) {
       let shape = "", bolt = "";
       // Thunder: one simple bolt with softened corners, in front of the nearest cloud and the land, travelling with the cloud.
       if (w.flash && d === 1) {
@@ -205,11 +205,10 @@ function sky(light, w, seed, land = "hills") {
           + `<path d="${path}" fill="${T.glow}" filter="url(#bg${seed})" opacity="0.8"/>`
           + `<path d="${path}" fill="${T.bolt}" stroke="${T.bolt}" stroke-width="2" stroke-linejoin="round"/></g>`;
       }
-      // The top pill sits behind the base pill: the part the base covers is masked out, so the base's edge
-      // runs across it (same colour, so otherwise the overlap would read as one bright shape in front).
-      if (stacked) shape += `<mask id="tm${seed}_${ci}" maskUnits="userSpaceOnUse" x="-${W}" y="0" width="${3 * W}" height="${H}"><rect x="-${W}" width="${3 * W}" height="${H}" fill="#fff"/><rect x="${(x + 0.6).toFixed(1)}" y="${(y + 0.6).toFixed(1)}" width="${(bw - 1.2).toFixed(1)}" height="${(h - 1.2).toFixed(1)}" rx="${(h / 2 - 0.6).toFixed(1)}" fill="#000"/></mask>`;
-      if (stacked) shape += `<rect mask="url(#tm${seed}_${ci})" x="${(x + bw * tOff).toFixed(1)}" y="${(y - rise).toFixed(1)}" width="${(bw * tW).toFixed(1)}" height="${th.toFixed(1)}" rx="${(th / 2).toFixed(1)}" fill="${c}"/>`;
-      shape += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${(h / 2).toFixed(1)}" fill="${c}"${stacked ? ` fill-opacity="${C.baseOpacity}"` : ""}/>`;
+      // As in the first mockup: both pills are slightly see-through (about 95 %), so where they overlap the
+      // cloud is a little brighter.
+      if (stacked) shape += `<rect x="${(x + bw * tOff).toFixed(1)}" y="${(y - rise).toFixed(1)}" width="${(bw * tW).toFixed(1)}" height="${th.toFixed(1)}" rx="${(th / 2).toFixed(1)}" fill="${c}" fill-opacity="${C.pillOpacity}"/>`;
+      shape += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${(h / 2).toFixed(1)}" fill="${c}"${stacked ? ` fill-opacity="${C.pillOpacity}"` : ""}/>`;
       if (d === 1) near = { x, y, bw, h };
       // Glide: left until fully out, jump to just past the right edge, glide back to the laid-out spot.
       const m = 10, left = x + bw + m, D = W + bw + 2 * m, t1 = (left / D).toFixed(4);
