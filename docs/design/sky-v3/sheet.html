@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sky art v3: design sheet (draft 1)</title>
+<style>
+  body { margin: 0; padding: 32px; background: #ECEDF2; font-family: -apple-system, "Segoe UI", Inter, sans-serif; color: #1c1d22; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+  h2 { font-size: 17px; font-weight: 600; margin: 36px 0 12px; }
+  p.note { margin: 0 0 20px; color: #5b5e6b; font-size: 13px; max-width: 980px; line-height: 1.5; }
+  table { border-collapse: separate; border-spacing: 10px 10px; margin-left: -10px; }
+  th { font-size: 12px; font-weight: 600; color: #5b5e6b; text-align: left; padding: 0 2px; }
+  td.label { font-size: 13px; font-weight: 600; width: 130px; vertical-align: middle; }
+  td.label span { display: block; font-weight: 400; color: #6b6e7b; font-size: 11px; margin-top: 2px; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<h1>Sky art v3 · design sheet (draft 1)</h1>
+<p class="note">Drawn in the language of the first mockups (language.md): flat shapes, everything a pill or a circle, rhythm
+instead of noise. Clouds come in four kinds (a single pill, the stacked cloud, the staircase pair and the long band) and move in
+two lanes that never overlap, so clouds never overlap each other; each lane has its own speed. Rain is evenly spaced hatching,
+snow and stars a dot grid. Open this file in a browser to see the motion, or tuner.html to change it; the PNG is a still.</p>
+<div id="weather"></div>
+<h2>Landscapes (chosen per city when the city index is built)</h2>
+<div id="land"></div>
+<script src="sky.js"></script>
+<script>
+document.getElementById("weather").innerHTML = skyTable(weatherList(), w => `${w.label}<span>${w.note}</span>`, (w, c, s) => sky(c, w, s));
+const partly = weatherList().find(w => w.id === "partly");
+document.getElementById("land").innerHTML = skyTable(LANDS, l => `${l.label}<span>${l.note}</span>`, (l, c, s) => sky(c, partly, 500 + s, l.id));
+</script>
+</body>
+</html>
