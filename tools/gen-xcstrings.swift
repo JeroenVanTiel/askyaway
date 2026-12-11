@@ -1,4 +1,4 @@
-// Generates ios/MeanwhileKit/Localizable.xcstrings from docs/strings/<locale>.json (NFR-007).
+// Generates ios/SkyAwayKit/Localizable.xcstrings from docs/strings/<locale>.json (NFR-007).
 // The catalog is generated, never hand-edited. Placeholders such as {name} stay literal; the app
 // fills them by name (L10n.swift), so locales may order them freely.
 //
@@ -19,7 +19,7 @@ var root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingL
 if let i = CommandLine.arguments.firstIndex(of: "--root"), i + 1 < CommandLine.arguments.count {
     root = URL(fileURLWithPath: CommandLine.arguments[i + 1])
 }
-let output = root.appendingPathComponent("ios/MeanwhileKit/Localizable.xcstrings")
+let output = root.appendingPathComponent("ios/SkyAwayKit/Localizable.xcstrings")
 let stringsDir = root.appendingPathComponent("docs/strings")
 
 func fail(_ message: String) -> Never {

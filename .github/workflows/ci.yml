@@ -85,5 +85,5 @@ jobs:
       - name: Decompress the city index for the Swift tests
         run: npm run city-index:raw
       - name: swift test
-        working-directory: ios/MeanwhileCore
+        working-directory: ios/SkyAwayCore
         run: swift test

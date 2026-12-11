@@ -1,0 +1,1282 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AA0000000000000000000060 /* SkyAwayKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000021 /* SkyAwayKit.framework */; };
+		AA0000000000000000000061 /* SkyAwayKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000021 /* SkyAwayKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		AA0000000000000000000062 /* SkyAwayWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000022 /* SkyAwayWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		AA0000000000000000000063 /* city-index.v1.json.gz in Resources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000002B /* city-index.v1.json.gz */; };
+		AA0000000000000000000064 /* SkyAwayCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000091 /* SkyAwayCore */; };
+		AA0000000000000000000065 /* clouds.v1.json in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000029 /* clouds.v1.json */; };
+		AA0000000000000000000066 /* horizon.v1.json in Resources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000002A /* horizon.v1.json */; };
+		AA0000000000000000000067 /* SkyAwayKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000021 /* SkyAwayKit.framework */; };
+		AA0000000000000000000068 /* SkyAwayKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000021 /* SkyAwayKit.framework */; };
+		AA0000000000000000000069 /* SkyAwayKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000021 /* SkyAwayKit.framework */; };
+		AB0000000000000000000040 /* cebu.json in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000043 /* cebu.json */; };
+		AB0000000000000000000046 /* cebu.json in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000043 /* cebu.json */; };
+		AB0000000000000000000041 /* krakow.json in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000044 /* krakow.json */; };
+		AB0000000000000000000047 /* krakow.json in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000044 /* krakow.json */; };
+		AB0000000000000000000042 /* tromso-polar-night.json in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000045 /* tromso-polar-night.json */; };
+		AB0000000000000000000048 /* tromso-polar-night.json in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000045 /* tromso-polar-night.json */; };
+		AB0000000000000000000013 /* SkyAwayKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000021 /* SkyAwayKit.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		AA0000000000000000000071 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA0000000000000000000031;
+			remoteInfo = SkyAwayKit;
+		};
+		AA0000000000000000000073 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA0000000000000000000032;
+			remoteInfo = SkyAwayWidgetExtension;
+		};
+		AA0000000000000000000075 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA0000000000000000000031;
+			remoteInfo = SkyAwayKit;
+		};
+		AA0000000000000000000077 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA0000000000000000000030;
+			remoteInfo = SkyAway;
+		};
+		AA0000000000000000000079 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA0000000000000000000030;
+			remoteInfo = SkyAway;
+		};
+		AA000000000000000000007B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA0000000000000000000030;
+			remoteInfo = SkyAway;
+		};
+		AB0000000000000000000016 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA0000000000000000000030;
+			remoteInfo = SkyAway;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		AA0000000000000000000043 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				AA0000000000000000000062 /* SkyAwayWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0000000000000000000044 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				AA0000000000000000000061 /* SkyAwayKit.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		AA0000000000000000000020 /* SkyAway.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SkyAway.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000000021 /* SkyAwayKit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = SkyAwayKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000000022 /* SkyAwayWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SkyAwayWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000000023 /* SkyAwayTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SkyAwayTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000000024 /* SkyAwayWidgetTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SkyAwayWidgetTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000000025 /* SkyAwayUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SkyAwayUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000000026 /* SkyAway.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SkyAway.entitlements; sourceTree = "<group>"; };
+		AA0000000000000000000027 /* SkyAwayWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SkyAwayWidget.entitlements; sourceTree = "<group>"; };
+		AA0000000000000000000028 /* SkyAwayWidget-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "SkyAwayWidget-Info.plist"; sourceTree = "<group>"; };
+		AA0000000000000000000029 /* clouds.v1.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = clouds.v1.json; path = ../assets/sky/clouds.v1.json; sourceTree = SOURCE_ROOT; };
+		AA000000000000000000002A /* horizon.v1.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = horizon.v1.json; path = ../assets/sky/horizon.v1.json; sourceTree = SOURCE_ROOT; };
+		AA000000000000000000002B /* city-index.v1.json.gz */ = {isa = PBXFileReference; lastKnownFileType = archive.gzip; name = "city-index.v1.json.gz"; path = "../data/city-index.v1.json.gz"; sourceTree = SOURCE_ROOT; };
+		AB0000000000000000000043 /* cebu.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "cebu.json"; path = "../fixtures/place-files/cebu.json"; sourceTree = SOURCE_ROOT; };
+		AB0000000000000000000044 /* krakow.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "krakow.json"; path = "../fixtures/place-files/krakow.json"; sourceTree = SOURCE_ROOT; };
+		AB0000000000000000000045 /* tromso-polar-night.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "tromso-polar-night.json"; path = "../fixtures/place-files/tromso-polar-night.json"; sourceTree = SOURCE_ROOT; };
+		AB0000000000000000000002 /* SkyAwayPerformanceTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SkyAwayPerformanceTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		AC0000000000000000000001 /* Exceptions for "SkyAway" folder in "SkyAway" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				SkyAway.storekit,
+			);
+			target = AA0000000000000000000030 /* SkyAway */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		AA0000000000000000000010 /* SkyAway */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				AC0000000000000000000001 /* Exceptions for "SkyAway" folder in "SkyAway" target */,
+			);
+			path = SkyAway;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000011 /* SkyAwayKit */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SkyAwayKit;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000012 /* SkyAwayWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SkyAwayWidget;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000013 /* SkyAwayTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SkyAwayTests;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000014 /* SkyAwayWidgetTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SkyAwayWidgetTests;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000015 /* SkyAwayUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SkyAwayUITests;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000016 /* TestSupport */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TestSupport;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000017 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		AB0000000000000000000001 /* SkyAwayPerformanceTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = SkyAwayPerformanceTests; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AA0000000000000000000041 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000000000000000000060 /* SkyAwayKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0000000000000000000046 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000000000000000000064 /* SkyAwayCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0000000000000000000049 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000000000000000000067 /* SkyAwayKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA000000000000000000004C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000000000000000000068 /* SkyAwayKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA000000000000000000004F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000000000000000000069 /* SkyAwayKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0000000000000000000052 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AB0000000000000000000012 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB0000000000000000000013 /* SkyAwayKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AA0000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000010 /* SkyAway */,
+				AA0000000000000000000011 /* SkyAwayKit */,
+				AA0000000000000000000012 /* SkyAwayWidget */,
+				AA0000000000000000000013 /* SkyAwayTests */,
+				AA0000000000000000000014 /* SkyAwayWidgetTests */,
+				AA0000000000000000000015 /* SkyAwayUITests */,
+				AA0000000000000000000016 /* TestSupport */,
+				AA0000000000000000000017 /* Shared */,
+				AB0000000000000000000001 /* SkyAwayPerformanceTests */,
+				AA0000000000000000000004 /* Config */,
+				AA0000000000000000000005 /* Shared Resources */,
+				AA0000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000020 /* SkyAway.app */,
+				AA0000000000000000000021 /* SkyAwayKit.framework */,
+				AA0000000000000000000022 /* SkyAwayWidgetExtension.appex */,
+				AA0000000000000000000023 /* SkyAwayTests.xctest */,
+				AA0000000000000000000024 /* SkyAwayWidgetTests.xctest */,
+				AA0000000000000000000025 /* SkyAwayUITests.xctest */,
+				AB0000000000000000000002 /* SkyAwayPerformanceTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000004 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000026 /* SkyAway.entitlements */,
+				AA0000000000000000000027 /* SkyAwayWidget.entitlements */,
+				AA0000000000000000000028 /* SkyAwayWidget-Info.plist */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000005 /* Shared Resources */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000029 /* clouds.v1.json */,
+				AA000000000000000000002A /* horizon.v1.json */,
+				AA000000000000000000002B /* city-index.v1.json.gz */,
+				AB0000000000000000000043 /* cebu.json */,
+				AB0000000000000000000044 /* krakow.json */,
+				AB0000000000000000000045 /* tromso-polar-night.json */,
+			);
+			name = "Shared Resources";
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AA0000000000000000000030 /* SkyAway */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA00000000000000000000B3 /* Build configuration list for PBXNativeTarget "SkyAway" */;
+			buildPhases = (
+				AA0000000000000000000040 /* Sources */,
+				AA0000000000000000000041 /* Frameworks */,
+				AA0000000000000000000042 /* Resources */,
+				AA0000000000000000000043 /* Embed Foundation Extensions */,
+				AA0000000000000000000044 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AA0000000000000000000070 /* PBXTargetDependency */,
+				AA0000000000000000000072 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				AA0000000000000000000010 /* SkyAway */,
+				AA0000000000000000000017 /* Shared */,
+			);
+			name = SkyAway;
+			packageProductDependencies = (
+			);
+			productName = SkyAway;
+			productReference = AA0000000000000000000020 /* SkyAway.app */;
+			productType = "com.apple.product-type.application";
+		};
+		AA0000000000000000000031 /* SkyAwayKit */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA00000000000000000000B6 /* Build configuration list for PBXNativeTarget "SkyAwayKit" */;
+			buildPhases = (
+				AA0000000000000000000045 /* Sources */,
+				AA0000000000000000000046 /* Frameworks */,
+				AA0000000000000000000047 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				AA0000000000000000000011 /* SkyAwayKit */,
+			);
+			name = SkyAwayKit;
+			packageProductDependencies = (
+				AA0000000000000000000091 /* SkyAwayCore */,
+			);
+			productName = SkyAwayKit;
+			productReference = AA0000000000000000000021 /* SkyAwayKit.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+		AA0000000000000000000032 /* SkyAwayWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA00000000000000000000B9 /* Build configuration list for PBXNativeTarget "SkyAwayWidgetExtension" */;
+			buildPhases = (
+				AA0000000000000000000048 /* Sources */,
+				AA0000000000000000000049 /* Frameworks */,
+				AA000000000000000000004A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AA0000000000000000000074 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				AA0000000000000000000012 /* SkyAwayWidget */,
+				AA0000000000000000000017 /* Shared */,
+			);
+			name = SkyAwayWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = SkyAwayWidgetExtension;
+			productReference = AA0000000000000000000022 /* SkyAwayWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		AA0000000000000000000033 /* SkyAwayTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA00000000000000000000BC /* Build configuration list for PBXNativeTarget "SkyAwayTests" */;
+			buildPhases = (
+				AA000000000000000000004B /* Sources */,
+				AA000000000000000000004C /* Frameworks */,
+				AA000000000000000000004D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AA0000000000000000000076 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				AA0000000000000000000013 /* SkyAwayTests */,
+				AA0000000000000000000016 /* TestSupport */,
+			);
+			name = SkyAwayTests;
+			packageProductDependencies = (
+			);
+			productName = SkyAwayTests;
+			productReference = AA0000000000000000000023 /* SkyAwayTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		AA0000000000000000000034 /* SkyAwayWidgetTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA00000000000000000000BF /* Build configuration list for PBXNativeTarget "SkyAwayWidgetTests" */;
+			buildPhases = (
+				AA000000000000000000004E /* Sources */,
+				AA000000000000000000004F /* Frameworks */,
+				AA0000000000000000000050 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AA0000000000000000000078 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				AA0000000000000000000014 /* SkyAwayWidgetTests */,
+				AA0000000000000000000016 /* TestSupport */,
+			);
+			name = SkyAwayWidgetTests;
+			packageProductDependencies = (
+			);
+			productName = SkyAwayWidgetTests;
+			productReference = AA0000000000000000000024 /* SkyAwayWidgetTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		AA0000000000000000000035 /* SkyAwayUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA00000000000000000000C2 /* Build configuration list for PBXNativeTarget "SkyAwayUITests" */;
+			buildPhases = (
+				AA0000000000000000000051 /* Sources */,
+				AA0000000000000000000052 /* Frameworks */,
+				AA0000000000000000000053 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AA000000000000000000007A /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				AA0000000000000000000015 /* SkyAwayUITests */,
+			);
+			name = SkyAwayUITests;
+			packageProductDependencies = (
+			);
+			productName = SkyAwayUITests;
+			productReference = AA0000000000000000000025 /* SkyAwayUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		AB0000000000000000000010 /* SkyAwayPerformanceTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AB0000000000000000000020 /* Build configuration list for PBXNativeTarget "SkyAwayPerformanceTests" */;
+			buildPhases = (
+				AB0000000000000000000011 /* Sources */,
+				AB0000000000000000000012 /* Frameworks */,
+				AB0000000000000000000014 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AB0000000000000000000015 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				AB0000000000000000000001 /* SkyAwayPerformanceTests */,
+			);
+			name = SkyAwayPerformanceTests;
+			packageProductDependencies = (
+			);
+			productName = SkyAwayPerformanceTests;
+			productReference = AB0000000000000000000002 /* SkyAwayPerformanceTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AA0000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					AA0000000000000000000030 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					AA0000000000000000000031 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					AA0000000000000000000032 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					AA0000000000000000000033 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = AA0000000000000000000030;
+					};
+					AA0000000000000000000034 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = AA0000000000000000000030;
+					};
+					AA0000000000000000000035 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = AA0000000000000000000030;
+					};
+					AB0000000000000000000010 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = AA0000000000000000000030;
+					};
+				};
+			};
+			buildConfigurationList = AA00000000000000000000B0 /* Build configuration list for PBXProject "SkyAway" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				nl,
+				Base,
+			);
+			mainGroup = AA0000000000000000000002;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				AA0000000000000000000090 /* XCLocalSwiftPackageReference "SkyAwayCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = AA0000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AA0000000000000000000030 /* SkyAway */,
+				AA0000000000000000000031 /* SkyAwayKit */,
+				AA0000000000000000000032 /* SkyAwayWidgetExtension */,
+				AA0000000000000000000033 /* SkyAwayTests */,
+				AA0000000000000000000034 /* SkyAwayWidgetTests */,
+				AA0000000000000000000035 /* SkyAwayUITests */,
+				AB0000000000000000000010 /* SkyAwayPerformanceTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AA0000000000000000000042 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000000000000000000063 /* city-index.v1.json.gz in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0000000000000000000047 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000000000000000000065 /* clouds.v1.json in Resources */,
+				AA0000000000000000000066 /* horizon.v1.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA000000000000000000004A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA000000000000000000004D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0000000000000000000050 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0000000000000000000053 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB0000000000000000000040 /* cebu.json in Resources */,
+				AB0000000000000000000041 /* krakow.json in Resources */,
+				AB0000000000000000000042 /* tromso-polar-night.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AB0000000000000000000014 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB0000000000000000000046 /* cebu.json in Resources */,
+				AB0000000000000000000047 /* krakow.json in Resources */,
+				AB0000000000000000000048 /* tromso-polar-night.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AA0000000000000000000040 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0000000000000000000045 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0000000000000000000048 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA000000000000000000004B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA000000000000000000004E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0000000000000000000051 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AB0000000000000000000011 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		AA0000000000000000000070 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA0000000000000000000031 /* SkyAwayKit */;
+			targetProxy = AA0000000000000000000071 /* PBXContainerItemProxy */;
+		};
+		AA0000000000000000000072 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA0000000000000000000032 /* SkyAwayWidgetExtension */;
+			targetProxy = AA0000000000000000000073 /* PBXContainerItemProxy */;
+		};
+		AA0000000000000000000074 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA0000000000000000000031 /* SkyAwayKit */;
+			targetProxy = AA0000000000000000000075 /* PBXContainerItemProxy */;
+		};
+		AA0000000000000000000076 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA0000000000000000000030 /* SkyAway */;
+			targetProxy = AA0000000000000000000077 /* PBXContainerItemProxy */;
+		};
+		AA0000000000000000000078 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA0000000000000000000030 /* SkyAway */;
+			targetProxy = AA0000000000000000000079 /* PBXContainerItemProxy */;
+		};
+		AA000000000000000000007A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA0000000000000000000030 /* SkyAway */;
+			targetProxy = AA000000000000000000007B /* PBXContainerItemProxy */;
+		};
+		AB0000000000000000000015 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA0000000000000000000030 /* SkyAway */;
+			targetProxy = AB0000000000000000000016 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		AA00000000000000000000B1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = L3MZ4CAYUF;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		AA00000000000000000000B2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = L3MZ4CAYUF;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		AA00000000000000000000B4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CODE_SIGN_ENTITLEMENTS = Config/SkyAway.entitlements;
+				INFOPLIST_FILE = "Config/SkyAway-Info.plist";
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "A Sky Away";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.askyaway.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		AA00000000000000000000B5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CODE_SIGN_ENTITLEMENTS = Config/SkyAway.entitlements;
+				INFOPLIST_FILE = "Config/SkyAway-Info.plist";
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "A Sky Away";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.askyaway.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		AA00000000000000000000B7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = NO;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_MODULE_VERIFIER = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.askyaway.ios.kit;
+				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		AA00000000000000000000B8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = NO;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_MODULE_VERIFIER = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.askyaway.ios.kit;
+				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		AA00000000000000000000BA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/SkyAwayWidget.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/SkyAwayWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "A Sky Away";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.askyaway.ios.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		AA00000000000000000000BB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/SkyAwayWidget.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/SkyAwayWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "A Sky Away";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.askyaway.ios.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		AA00000000000000000000BD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.askyaway.ios.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SkyAway.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SkyAway";
+			};
+			name = Debug;
+		};
+		AA00000000000000000000BE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.askyaway.ios.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SkyAway.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SkyAway";
+			};
+			name = Release;
+		};
+		AA00000000000000000000C0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.askyaway.ios.widgettests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SkyAway.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SkyAway";
+			};
+			name = Debug;
+		};
+		AA00000000000000000000C1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.askyaway.ios.widgettests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SkyAway.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SkyAway";
+			};
+			name = Release;
+		};
+		AA00000000000000000000C3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.askyaway.ios.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = SkyAway;
+			};
+			name = Debug;
+		};
+		AA00000000000000000000C4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.askyaway.ios.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = SkyAway;
+			};
+			name = Release;
+		};
+		AB0000000000000000000030 /* Performance */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = L3MZ4CAYUF;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "PERF_SEED $(inherited)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Performance;
+		};
+		AB0000000000000000000031 /* Performance */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CODE_SIGN_ENTITLEMENTS = Config/SkyAway.entitlements;
+				INFOPLIST_FILE = "Config/SkyAway-Info.plist";
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "A Sky Away";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.askyaway.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Performance;
+		};
+		AB0000000000000000000032 /* Performance */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = NO;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_MODULE_VERIFIER = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.askyaway.ios.kit;
+				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Performance;
+		};
+		AB0000000000000000000033 /* Performance */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/SkyAwayWidget.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/SkyAwayWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "A Sky Away";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.askyaway.ios.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Performance;
+		};
+		AB0000000000000000000034 /* Performance */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.askyaway.ios.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SkyAway.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SkyAway";
+			};
+			name = Performance;
+		};
+		AB0000000000000000000035 /* Performance */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.askyaway.ios.widgettests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SkyAway.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SkyAway";
+			};
+			name = Performance;
+		};
+		AB0000000000000000000036 /* Performance */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.askyaway.ios.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = SkyAway;
+			};
+			name = Performance;
+		};
+		AB0000000000000000000021 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.askyaway.ios.perftests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SkyAway.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SkyAway";
+			};
+			name = Debug;
+		};
+		AB0000000000000000000022 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.askyaway.ios.perftests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SkyAway.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SkyAway";
+			};
+			name = Release;
+		};
+		AB0000000000000000000023 /* Performance */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.askyaway.ios.perftests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SkyAway.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SkyAway";
+			};
+			name = Performance;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		AA00000000000000000000B0 /* Build configuration list for PBXProject "SkyAway" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA00000000000000000000B1 /* Debug */,
+				AA00000000000000000000B2 /* Release */,
+				AB0000000000000000000030 /* Performance */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA00000000000000000000B3 /* Build configuration list for PBXNativeTarget "SkyAway" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA00000000000000000000B4 /* Debug */,
+				AA00000000000000000000B5 /* Release */,
+				AB0000000000000000000031 /* Performance */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA00000000000000000000B6 /* Build configuration list for PBXNativeTarget "SkyAwayKit" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA00000000000000000000B7 /* Debug */,
+				AA00000000000000000000B8 /* Release */,
+				AB0000000000000000000032 /* Performance */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA00000000000000000000B9 /* Build configuration list for PBXNativeTarget "SkyAwayWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA00000000000000000000BA /* Debug */,
+				AA00000000000000000000BB /* Release */,
+				AB0000000000000000000033 /* Performance */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA00000000000000000000BC /* Build configuration list for PBXNativeTarget "SkyAwayTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA00000000000000000000BD /* Debug */,
+				AA00000000000000000000BE /* Release */,
+				AB0000000000000000000034 /* Performance */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA00000000000000000000BF /* Build configuration list for PBXNativeTarget "SkyAwayWidgetTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA00000000000000000000C0 /* Debug */,
+				AA00000000000000000000C1 /* Release */,
+				AB0000000000000000000035 /* Performance */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA00000000000000000000C2 /* Build configuration list for PBXNativeTarget "SkyAwayUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA00000000000000000000C3 /* Debug */,
+				AA00000000000000000000C4 /* Release */,
+				AB0000000000000000000036 /* Performance */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AB0000000000000000000020 /* Build configuration list for PBXNativeTarget "SkyAwayPerformanceTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AB0000000000000000000021 /* Debug */,
+				AB0000000000000000000022 /* Release */,
+				AB0000000000000000000023 /* Performance */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		AA0000000000000000000090 /* XCLocalSwiftPackageReference "SkyAwayCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = SkyAwayCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		AA0000000000000000000091 /* SkyAwayCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SkyAwayCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = AA0000000000000000000001 /* Project object */;
+}

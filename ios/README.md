@@ -4,40 +4,40 @@ The iOS app (spec section 4). Built with Xcode 16+ on macOS; the deployment targ
 
 | Folder | Target | What |
 |--------|--------|------|
-| `MeanwhileCore/` | Swift package | Foundation-only sky model, city search, place-file cache (builds on Windows too) |
-| `MeanwhileKit/` | framework | Code shared by app and widget: app group, place store, strings, sky renderer |
-| `Meanwhile/` | app | SwiftUI app |
-| `MeanwhileWidget/` | widget extension | WidgetKit widgets |
-| `MeanwhileTests/`, `MeanwhileWidgetTests/`, `MeanwhileUITests/` | tests | unit and UI tests |
+| `SkyAwayCore/` | Swift package | Foundation-only sky model, city search, place-file cache (builds on Windows too) |
+| `SkyAwayKit/` | framework | Code shared by app and widget: app group, place store, strings, sky renderer |
+| `SkyAway/` | app | SwiftUI app |
+| `SkyAwayWidget/` | widget extension | WidgetKit widgets |
+| `SkyAwayTests/`, `SkyAwayWidgetTests/`, `SkyAwayUITests/` | tests | unit and UI tests |
 | `TestSupport/` | (both unit test targets) | repo-root lookup, snapshot helper |
 | `Config/` | | entitlements, widget Info.plist |
 
 The project uses folder-synchronised groups: add a Swift file to a folder and it joins that target,
 with no `project.pbxproj` edit.
 
-App group: `group.app.meanwhile.ios` (placeholder bundle ids `app.meanwhile.ios*` until the domain
+App group: `group.app.askyaway.ios` (placeholder bundle ids `app.askyaway.ios*` until the domain
 is decided, OQ-01). Place files are cached in the group's `Library/Caches/PlaceFiles`; the place
 store is in `Library/Application Support/Places.store`.
 
 ## Run the tests
 
 ```bash
-gunzip -k data/city-index.v1.json.gz          # for MeanwhileCore's city tests
-(cd ios/MeanwhileCore && swift test)
+gunzip -k data/city-index.v1.json.gz          # for SkyAwayCore's city tests
+(cd ios/SkyAwayCore && swift test)
 swift tools/gen-xcstrings.swift --check       # string catalog is up to date
-cd ios && xcodebuild test -project Meanwhile.xcodeproj -scheme Meanwhile \
+cd ios && xcodebuild test -project SkyAway.xcodeproj -scheme SkyAway \
   -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
 Device measurements (T067 cold start, T102 city search, T072 widget memory) run in the
-`MeanwhilePerformance` scheme; it uses the optimised Performance configuration. See "Running the
-device measurements" in `docs/nfr-results.md`. The main `Meanwhile` scheme skips them.
+`SkyAwayPerformance` scheme; it uses the optimised Performance configuration. See "Running the
+device measurements" in `docs/nfr-results.md`. The main `SkyAway` scheme skips them.
 
 ## Purchases (StoreKit)
 
-`Meanwhile/Meanwhile.storekit` holds the three products from spec §6.5 (EUR, storefront NLD):
-`meanwhile.premium.yearly` 19.99, `meanwhile.premium.monthly` 2.99 and `meanwhile.premium.lifetime`
-49.99. The Meanwhile scheme's Run action uses it, so purchases work in the simulator without App
+`SkyAway/SkyAway.storekit` holds the three products from spec §6.5 (EUR, storefront NLD):
+`askyaway.premium.yearly` 19.99, `askyaway.premium.monthly` 2.99 and `askyaway.premium.lifetime`
+49.99. The SkyAway scheme's Run action uses it, so purchases work in the simulator without App
 Store Connect; `StoreTests` load it with `SKTestSession`. The products must also be created in App
 Store Connect with the same ids before TestFlight (owner step). Verification is on device
 (`Transaction` verification); there is no server.

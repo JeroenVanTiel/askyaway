@@ -47,8 +47,8 @@ jobs:
           xcrun simctl list devices available | grep -E "iPhone 17 " || true
       - name: Decompress the city index for the Swift tests
         run: gunzip -k data/city-index.v1.json.gz
-      - name: MeanwhileCore tests on macOS
-        working-directory: ios/MeanwhileCore
+      - name: SkyAwayCore tests on macOS
+        working-directory: ios/SkyAwayCore
         run: swift test
       - name: String Catalog is up to date with docs/strings
         run: swift tools/gen-xcstrings.swift --check
@@ -68,18 +68,18 @@ jobs:
         working-directory: ios
         # Per-test timeouts: a hung test fails after its allowance instead of blocking the job.
         run: >
-          xcodebuild test -project Meanwhile.xcodeproj -scheme Meanwhile
+          xcodebuild test -project SkyAway.xcodeproj -scheme SkyAway
           -destination "platform=iOS Simulator,id=$SIM_UDID"
           -parallel-testing-enabled NO
           -test-timeouts-enabled YES
           -default-test-execution-time-allowance 120
           -maximum-test-execution-time-allowance 300
-          -resultBundlePath "$RUNNER_TEMP/Meanwhile.xcresult"
+          -resultBundlePath "$RUNNER_TEMP/SkyAway.xcresult"
           CODE_SIGNING_ALLOWED=YES
       - name: Upload the test results
         if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: ios-xcresult
-          path: ${{ runner.temp }}/Meanwhile.xcresult
+          path: ${{ runner.temp }}/SkyAway.xcresult
           retention-days: 7
