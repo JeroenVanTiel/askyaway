@@ -67,29 +67,29 @@ struct TheirDayContent: View {
     }
 }
 
-/// Wide sky card with text over the sky, as the web SkyCard: name, city and country, the big local
-/// time, then "weekday · temperature · weather" along the bottom.
+/// Wide sky card with text over the sky, as the web SkyCard: name with city and country top left, the
+/// big local time top right, then "weekday · temperature · weather" along the bottom. The card is 3:2
+/// so the clock and a two-line city clear the cloud band. At accessibility text sizes the clock moves
+/// under the name and city.
 struct TheirDayHeader: View {
     var day: TheirDayModel
     var animated: Bool
 
     @ScaledMetric(relativeTo: .largeTitle) private var timeSize: CGFloat = 84
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        MinimumAspectLayout(ratio: 5.0 / 3.0) {
+        MinimumAspectLayout(ratio: 3.0 / 2.0) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: day.name)
-                    .font(.title.bold())
-                    .lineLimit(2)
-                Text(verbatim: day.cityLine)
-                    .font(.body)
-                    .lineLimit(2)
-                Text(verbatim: day.time)
-                    .font(.system(size: timeSize, weight: .regular))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.4)
-                    .padding(.top, 4)
+                if typeSize.isAccessibilitySize {
+                    nameAndCity
+                    clock.padding(.top, 4)
+                } else {
+                    HStack(alignment: .top, spacing: 12) {
+                        nameAndCity.frame(maxWidth: .infinity, alignment: .leading)
+                        clock.layoutPriority(1)
+                    }
+                }
                 Spacer(minLength: 8)
                 Text(verbatim: day.bottomLine)
                     .font(.body)
@@ -117,6 +117,25 @@ struct TheirDayHeader: View {
         .accessibilityLabel(Text(verbatim: day.headerAccessibilityLabel))
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("theirday.header")
+    }
+
+    private var nameAndCity: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: day.name)
+                .font(.title.bold())
+                .lineLimit(2)
+            Text(verbatim: day.cityLine)
+                .font(.body)
+                .lineLimit(2)
+        }
+    }
+
+    private var clock: some View {
+        Text(verbatim: day.time)
+            .font(.system(size: timeSize, weight: .regular))
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.4)
     }
 }
 
