@@ -117,7 +117,9 @@ final class PlaceStoreTests: XCTestCase {
 
     func testPlaceCityFromSearchResult() {
         let result = CityResult(id: 6173331, name: "Vancouver", admin1: "British Columbia", country: "CA",
-                                lat: 49.2497, lon: -123.1193, tz: "America/Vancouver", population: 600000)
-        XCTAssertEqual(PlaceCity(result), vancouver)
+                                lat: 49.2497, lon: -123.1193, tz: "America/Vancouver", population: 600000, land: .coast)
+        var expected = vancouver
+        expected.land = .coast
+        XCTAssertEqual(PlaceCity(result), expected, "the search result's land is kept for the sky")
     }
 }

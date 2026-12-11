@@ -32,6 +32,11 @@ final class SkyPanelTests: XCTestCase {
         .init(fixture: "tromso_midnight_sun", name: "Ingrid", city: city("Tromsø", "NO", 0, 0, "Europe/Oslo"), tempC: 12, summaryKey: "wx.clear.none.day"),
         .init(fixture: "tromso_polar_night", name: "Ole", city: city("Tromsø", "NO", 0, 0, "Europe/Oslo"), tempC: -4, summaryKey: "wx.overcast.none.night"),
         .init(fixture: "vancouver_sunrise_fog", name: "Daan", city: city("Vancouver", "CA", 0, 0, "America/Vancouver"), tempC: 6, summaryKey: "wx.fog.none.day"),
+        // Sky art v3 fixtures: wind gusts, a storm night, a thunderstorm and desert heat.
+        .init(fixture: "amsterdam_windy_day", name: "Sam", city: city("Amsterdam", "NL", 0, 0, "Europe/Amsterdam"), tempC: 14, summaryKey: "wx.partly_cloudy.none.day"),
+        .init(fixture: "wellington_storm_night", name: "Mere", city: city("Wellington", "NZ", 0, 0, "Pacific/Auckland"), tempC: 9, summaryKey: "wx.rain.moderate.night"),
+        .init(fixture: "darwin_thunderstorm_gusts", name: "Kylie", city: city("Darwin", "AU", 0, 0, "Australia/Darwin"), tempC: 29, summaryKey: "wx.thunderstorm.none.day"),
+        .init(fixture: "phoenix_heat_afternoon", name: "Rosa", city: city("Phoenix", "US", 0, 0, "America/Phoenix"), tempC: 43, summaryKey: "wx.clear.none.day"),
     ]
 
     static let amsterdam = TimeZone(identifier: "Europe/Amsterdam")!
@@ -61,7 +66,7 @@ final class SkyPanelTests: XCTestCase {
 
     // MARK: Model
 
-    func testTwelveFixturePlaces() {
+    func testEveryFixturePlaceHasAPanel() {
         XCTAssertEqual(Set(Self.places.map(\.fixture)), Set(SkyRendererTests.fixtureNames))
     }
 
