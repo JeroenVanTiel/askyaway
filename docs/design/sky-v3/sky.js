@@ -192,7 +192,8 @@ function sky(light, w, seed, land = "hills") {
 
   // Clouds: one loop for all of them, upper and lower clouds taking turns around it. They glide right to left
   // and come back in on the right. The still frame (widgets, the PNG at 2.6 s) shows the laid-out position.
-  const STILL = 2.6, cloudsOut = []; let boltOut = "";
+  // On mountains and city skylines the lower clouds pass in front of the land, so peaks and towers don't hide them.
+  const STILL = 2.6, cloudsOut = [], frontOut = [], inFront = land === "mountains" || land === "city"; let boltOut = "";
   let c = mix(L.cloud, L.grey, P.tone[w.tone] ?? 0);
   if (w.desat) c = desat(c, w.desat * 0.5);
   const lanes = [
@@ -244,7 +245,7 @@ function sky(light, w, seed, land = "hills") {
     // The cloud is drawn twice, one loop apart, so one copy is always coming in while the other leaves.
     const body = id => (w.rain && w.under ? hatch(xi + s.w * 0.12, y + s.h - 3, xi + s.w * 0.88, H, w, `u${seed}${li}${i}${id}`) : "") + s.draw(xi, y);
     const glide = `<animateTransform data-glide="1" attributeName="transform" type="translate" values="0 0;${f(-D)} 0" dur="${f(dur)}s" begin="${f(STILL - dur)}s" repeatCount="indefinite"/>`;
-    cloudsOut.push(`<g><g>${body("a")}<g transform="translate(${f(D)} 0)">${body("b")}</g>${glide}</g>${sway(li)}</g>`);
+    (li && inFront ? frontOut : cloudsOut).push(`<g><g>${body("a")}<g transform="translate(${f(D)} 0)">${body("b")}</g>${glide}</g>${sway(li)}</g>`);
     // Thunder: one simple bolt under the first near cloud, in front of the land, travelling with the cloud.
     if (w.flash && li === 1 && i === 0) {
       const T = P.thunder, path = `M 6 0 L 22 0 L 13 19 L 26 19 L 1 58 L 7 31 L -5 31 Z`;
@@ -260,6 +261,8 @@ function sky(light, w, seed, land = "hills") {
   if (w.desat) g = desat(g, w.desat * 0.6);
   if (w.snowGround) g = night ? P.snowGround.night : light === "day" ? P.snowGround.day : mix("#E8E2E4", L.stops[2], 0.3);
   out.push(ground(land, g, mix(g, bot, 0.45), light, r));
+  // Solid in front of the land: see-through pills would show a tower or a ridge through the cloud.
+  out.push(frontOut.join("").replace(/ fill-opacity="[^"]*"/g, ""));
   if (w.fog === 1) out.push(band(0.86, 0.08, F.mistOpacity * 1.2, W * 0.17, 8, 34));
   if (w.fog > 1) out.push(band(0.8, 0.14, F.fogOpacity, W * 0.1, 8, 34));
   if (w.glaze && land === "hills") out.push(`<path d="M 0 ${f(H * ARC[0])} Q ${W / 2} ${f(H * ARC[1])} ${W} ${f(H * ARC[0])}" stroke="${P.glaze}" stroke-width="2" fill="none" opacity="0.85"/>`);

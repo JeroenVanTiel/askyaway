@@ -33,6 +33,8 @@ almost the same height. Clouds glide from right to left without stopping and com
 All clouds share one average speed, so none ever catches up with another. The lanes still move at
 different speeds: they swing in opposite directions, one hurrying while the other lingers, and the swing
 never uses more than the room between two clouds. So clouds never overlap, even at the same height.
+On mountains and city skylines the lower clouds pass solid in front of the land; the upper clouds stay
+behind it, which adds depth.
 
 ## Weather marks
 
