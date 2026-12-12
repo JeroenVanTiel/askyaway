@@ -28,12 +28,16 @@ jobs:
     timeout-minutes: 45
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
-      KEYCHAIN: ${{ runner.temp }}/signing.keychain-db
-      ARCHIVE: ${{ runner.temp }}/SkyAway.xcarchive
       # Every upload needs a higher build number; the run number only goes up.
       BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v7
+
+      # The runner context is not available in job-level env, so the temp paths are set here.
+      - name: Set paths
+        run: |
+          echo "KEYCHAIN=$RUNNER_TEMP/signing.keychain-db" >> "$GITHUB_ENV"
+          echo "ARCHIVE=$RUNNER_TEMP/SkyAway.xcarchive" >> "$GITHUB_ENV"
 
       - name: Select Xcode 27.2
         run: |
