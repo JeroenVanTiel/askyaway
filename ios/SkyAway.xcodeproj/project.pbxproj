@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AC00000000000000000000F3 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = AC00000000000000000000F2 /* FirebaseMessaging */; };
 		AA0000000000000000000060 /* SkyAwayKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000021 /* SkyAwayKit.framework */; };
 		AA0000000000000000000061 /* SkyAwayKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000021 /* SkyAwayKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		AA0000000000000000000062 /* SkyAwayWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000022 /* SkyAwayWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -182,6 +183,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AC00000000000000000000F3 /* FirebaseMessaging in Frameworks */,
 				AA0000000000000000000060 /* SkyAwayKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -315,6 +317,7 @@
 			);
 			name = SkyAway;
 			packageProductDependencies = (
+				AC00000000000000000000F2 /* FirebaseMessaging */,
 			);
 			productName = SkyAway;
 			productReference = AA0000000000000000000020 /* SkyAway.app */;
@@ -510,6 +513,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				AA0000000000000000000090 /* XCLocalSwiftPackageReference "SkyAwayCore" */,
+				AC00000000000000000000F1 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = AA0000000000000000000003 /* Products */;
@@ -1273,7 +1277,23 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		AC00000000000000000000F1 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.3.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
+		AC00000000000000000000F2 /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AC00000000000000000000F1 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
+		};
 		AA0000000000000000000091 /* SkyAwayCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SkyAwayCore;
