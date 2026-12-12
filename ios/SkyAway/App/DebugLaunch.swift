@@ -15,10 +15,18 @@ enum DebugLaunch {
     static var arguments: [String] { ProcessInfo.processInfo.arguments }
     static var resetStore: Bool { arguments.contains("-resetStore") }
     static var seedFixtures: Bool { arguments.contains("-seedFixtures") }
+    /// `-seedDemoWorld` (DEBUG): the owner demo's people around the world (`DemoWorld`).
+    static var seedDemoWorld: Bool {
+        #if DEBUG
+        arguments.contains("-seedDemoWorld")
+        #else
+        false
+        #endif
+    }
     /// Premium without a purchase: `-premium`, and by default with -seedFixtures (three places);
     /// `-free` keeps the free tier for lock-state checks.
     static var premium: Bool {
-        !arguments.contains("-free") && (arguments.contains("-premium") || seedFixtures)
+        !arguments.contains("-free") && (arguments.contains("-premium") || seedFixtures || seedDemoWorld)
     }
     /// Use the real notification center even when seeding (permission UI tests).
     static var systemNotifications: Bool { arguments.contains("-systemNotifications") }
@@ -46,6 +54,14 @@ enum DebugLaunch {
 
     @MainActor
     static func seedIfRequested(_ model: AppModel, now: Date = Date()) {
+        #if DEBUG
+        if seedDemoWorld {
+            DemoWorld.seed(model, now: now)
+            model.reload()
+            WidgetReloader.placesOrDataChanged()
+            return
+        }
+        #endif
         guard seedFixtures else { return }
         // Lands as data/city-index.v1.json.gz has them for these cities.
         let seeds: [(name: String, file: String, land: SkyLand)] = [
