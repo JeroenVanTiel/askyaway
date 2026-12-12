@@ -41,7 +41,9 @@ struct PlaceForm: View {
                 .padding(.bottom, 16)
             }
             .scrollDismissesKeyboard(.interactively)
-            .safeAreaInset(edge: .bottom) { footer }
+            // While results show, the footer would ride above the keyboard and cover them; its
+            // button is disabled then anyway (picking a city closes the list).
+            .safeAreaInset(edge: .bottom) { if cities.results.isEmpty { footer } }
         }
         .background(Theme.background.ignoresSafeArea())
         .task {
