@@ -156,6 +156,19 @@ describe("summary_key", () => {
     }
   });
 
+  it("names wind and storm for dry weather at the sky's gust thresholds", () => {
+    expect(summaryKey(0, true, 49.9)).toBe("wx.clear.none.day");
+    expect(summaryKey(0, true, 50)).toBe("wx.windy.none.day");
+    expect(summaryKey(2, false, 70)).toBe("wx.windy.none.night");
+    expect(summaryKey(3, true, 89.9)).toBe("wx.windy.none.day");
+    expect(summaryKey(3, false, 90)).toBe("wx.storm.none.night");
+    expect(summaryKey(1, true, undefined)).toBe("wx.clear.none.day");
+    for (const [code, key] of [[45, "fog"], [63, "rain"], [73, "snow"], [95, "thunderstorm"]] as const) {
+      expect(summaryKey(code, true, 120)).toContain(`wx.${key}.`);
+    }
+    for (const gust of [60, 100]) for (const isDay of [true, false]) expect(en[summaryKey(0, isDay, gust)]).toBeTypeOf("string");
+  });
+
   it("maps representative codes", () => {
     expect(summaryKey(0, true)).toBe("wx.clear.none.day");
     expect(summaryKey(1, false)).toBe("wx.clear.none.night");

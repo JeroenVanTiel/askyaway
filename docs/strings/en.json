@@ -53,6 +53,10 @@
   "wx.snow.heavy.night": "Heavy snow tonight",
   "wx.thunderstorm.none.day": "Thunderstorm",
   "wx.thunderstorm.none.night": "Thunderstorm tonight",
+  "wx.windy.none.day": "Windy",
+  "wx.windy.none.night": "Windy tonight",
+  "wx.storm.none.day": "Stormy",
+  "wx.storm.none.night": "Stormy tonight",
 
   "moment.first_snow.title": "First snow in {city}",
   "moment.first_snow.body": "It has started to snow where {name} is.",

@@ -1,8 +1,10 @@
 // summary_key: wx.<condition>.<intensity>.<day|night> (docs/strings/README.md). The key is chosen
 // here; clients only look it up. Intensity comes from the WMO code (the weather codes already
-// distinguish light, moderate and heavy), day/night from is_day.
+// distinguish light, moderate and heavy), day/night from is_day. Dry weather with strong gusts reads
+// as windy or stormy, at the same thresholds as the sky (docs/sky-model.md, decision 9).
+import { STORM_GUST_KMH, WIND_GUST_KMH } from "@askyaway/sky-model";
 
-type Condition = "clear" | "partly_cloudy" | "overcast" | "fog" | "drizzle" | "rain" | "snow" | "thunderstorm";
+type Condition = "clear" | "partly_cloudy" | "overcast" | "fog" | "drizzle" | "rain" | "snow" | "thunderstorm" | "windy" | "storm";
 type Intensity = "none" | "light" | "moderate" | "heavy";
 type Entry = readonly [Condition, Intensity];
 
@@ -50,7 +52,12 @@ function family(code: number): Entry {
   return ["overcast", "none"]; // 4-9 haze and dust, 20-39 recent weather and storms, out of range
 }
 
-export function summaryKey(wmoCode: number, isDay: boolean): string {
-  const [condition, intensity] = CODES[wmoCode] ?? family(wmoCode);
+/** Conditions the wind may take over: no rain, snow, fog or thunder to name instead. */
+const DRY: ReadonlySet<Condition> = new Set(["clear", "partly_cloudy", "overcast"]);
+
+/** `gustKmh` is `now.wind_gust_kmh`; missing means calm, as in the sky model. */
+export function summaryKey(wmoCode: number, isDay: boolean, gustKmh = 0): string {
+  let [condition, intensity] = CODES[wmoCode] ?? family(wmoCode);
+  if (DRY.has(condition) && gustKmh >= WIND_GUST_KMH) [condition, intensity] = [gustKmh >= STORM_GUST_KMH ? "storm" : "windy", "none"];
   return `wx.${condition}.${intensity}.${isDay ? "day" : "night"}`;
 }

@@ -53,6 +53,10 @@
   "wx.snow.heavy.night": "Zware sneeuwval",
   "wx.thunderstorm.none.day": "Onweer",
   "wx.thunderstorm.none.night": "Onweer",
+  "wx.windy.none.day": "Winderig",
+  "wx.windy.none.night": "Winderig",
+  "wx.storm.none.day": "Stormachtig",
+  "wx.storm.none.night": "Stormachtig",
 
   "moment.first_snow.title": "Eerste sneeuw in {city}",
   "moment.first_snow.body": "Het is gaan sneeuwen bij {name}.",

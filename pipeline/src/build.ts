@@ -121,7 +121,7 @@ export async function buildPlaceFile(
     city: { id: city.id, name: city.name, country: city.country, ...(city.admin1 ? { admin1: city.admin1 } : {}), lat: city.lat, lon: city.lon, tz: city.tz, ...(city.land ? { land: city.land } : {}) },
     generated_at: isoSeconds(nowMs),
     source: weather.source,
-    now: { ...weather.now, summary_key: summaryKey(weather.now.wmo_code, weather.now.is_day) },
+    now: { ...weather.now, summary_key: summaryKey(weather.now.wmo_code, weather.now.is_day, weather.now.wind_gust_kmh) },
     hourly: weather.hourly,
     sun: sunDays(city, nowMs),
     days,

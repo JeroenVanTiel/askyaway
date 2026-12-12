@@ -3792,6 +3792,40 @@
         }
       }
     },
+    "wx.storm.none.day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stormy"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stormachtig"
+          }
+        }
+      }
+    },
+    "wx.storm.none.night" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stormy tonight"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stormachtig"
+          }
+        }
+      }
+    },
     "wx.thunderstorm.none.day" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3822,6 +3856,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Onweer"
+          }
+        }
+      }
+    },
+    "wx.windy.none.day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Windy"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winderig"
+          }
+        }
+      }
+    },
+    "wx.windy.none.night" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Windy tonight"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winderig"
           }
         }
       }
