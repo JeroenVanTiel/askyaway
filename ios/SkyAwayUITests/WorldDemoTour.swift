@@ -43,6 +43,67 @@ final class WorldDemoTour: XCTestCase {
         for _ in 0..<4 { app.swipeDown(velocity: .fast) }
     }
 
+    /// Adds the rectangular and circular widgets to the lock screen and shows the result. Named
+    /// elements only: the iOS 27 editor puts the widget row near the bottom, and the app sheet's close
+    /// button only goes back to the app list, so the sheet is dragged away before Done.
+    private func lockScreenWidgets() {
+        XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
+        pause(1.5)
+        XCUIDevice.shared.press(.home)
+        pause(2)
+        at(springboard, 0.5, 0.45).press(forDuration: 1.8)
+        pause(2)
+        let customize = springboard.buttons["posterboard-customize-button"]
+        if customize.waitForExistence(timeout: 4) { customize.tap(); pause(2.5) }
+        let reticle = springboard.buttons.matching(identifier: "grouped-widgets-reticle-view").firstMatch
+        if reticle.waitForExistence(timeout: 4) { reticle.tap() }
+        pause(2.5)
+        let appCell = springboard.cells["A Sky Away"].firstMatch
+        if appCell.waitForExistence(timeout: 4) { appCell.tap() }
+        pause(2.5)
+        for family in ["Rectangular", "Circular"] {
+            let tile = springboard.buttons.matching(NSPredicate(format: "value == %@", "Widget, \(family)")).firstMatch
+            if tile.waitForExistence(timeout: 3) { tile.tap() }
+            pause(1.8)
+        }
+        if springboard.buttons["close"].exists { springboard.buttons["close"].tap() }
+        pause(1.5)
+        let grabber = springboard.buttons["Sheet Grabber"].firstMatch
+        if grabber.exists {
+            grabber.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                .press(forDuration: 0.1, thenDragTo: at(springboard, 0.5, 0.98))
+        }
+        pause(2)
+        let done = springboard.buttons["editing-done"].firstMatch
+        if done.waitForExistence(timeout: 3) { done.tap() }
+        pause(2)
+        XCUIDevice.shared.press(.home)   // leave the wallpaper picker
+        pause(1.5)
+        XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
+        pause(1.5)
+        XCUIDevice.shared.press(.home)   // wake to the lock screen with the widgets
+        pause(6)
+        XCUIDevice.shared.press(.home)
+        pause(1)
+    }
+
+    /// Re-records the lock screen chapter on its own, for splicing into the full demo.
+    func testLockScreenChapter() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-resetStore", "-seedDemoWorld"] + english
+        mark("CUT")
+        app.launch()
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "panel").firstMatch.waitForExistence(timeout: 40))
+        pause(3)
+        XCUIDevice.shared.press(.home)
+        pause(1)
+        mark("START")
+        mark("KEEP")
+        mark("CHAPTER Lock screen widgets")
+        lockScreenWidgets()
+        mark("END")
+    }
+
     func testWorldDemo() {
         let app = XCUIApplication()
         let panel = app.descendants(matching: .any).matching(identifier: "panel").firstMatch
@@ -214,31 +275,7 @@ final class WorldDemoTour: XCTestCase {
         pause(3)
 
         mark("CHAPTER Lock screen widgets")
-        XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
-        pause(1.5)
-        XCUIDevice.shared.press(.home)
-        pause(2)
-        at(springboard, 0.5, 0.45).press(forDuration: 1.8)
-        pause(2)
-        let customize = springboard.buttons["posterboard-customize-button"]
-        if customize.waitForExistence(timeout: 4) { customize.tap(); pause(2.5) }
-        let reticle = springboard.buttons["grouped-widgets-reticle-view"]
-        if reticle.waitForExistence(timeout: 4) { reticle.tap() }
-        pause(2.5)
-        at(springboard, 0.35, 0.566).tap()   // A Sky Away, first in the list
-        pause(2.5)
-        at(springboard, 0.61, 0.705).tap()   // rectangular
-        pause(1.5)
-        at(springboard, 0.28, 0.705).tap()   // circular
-        pause(2)
-        if springboard.buttons["close"].exists { springboard.buttons["close"].tap() }
-        pause(2)
-        if springboard.buttons["editing-done"].exists { springboard.buttons["editing-done"].tap() }
-        pause(2)
-        if springboard.buttons["Done"].exists { springboard.buttons["Done"].tap() }
-        pause(4)
-        XCUIDevice.shared.press(.home)
-        pause(1)
+        lockScreenWidgets()
 
         // 8. Large text.
         app.launchArguments = ["-seedDemoWorld", "-UIPreferredContentSizeCategoryName",
