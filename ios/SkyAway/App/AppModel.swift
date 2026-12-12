@@ -289,6 +289,13 @@ final class AppModel {
         notificationInputsChanged()
     }
 
+    /// Links (or with nil, unlinks) the number used by the call buttons on Their day.
+    func setCallNumber(_ number: String?, for place: Place) throws {
+        place.callNumber = number
+        try store.save()
+        reload()
+    }
+
     // MARK: Place photo (REQ-PLC-006)
 
     /// Stores the picked image downscaled (long side 512 px, JPEG, no metadata) and reloads the

@@ -24,6 +24,9 @@ public final class Place {
     public var createdAt: Date
     /// One local notification when the call window opens (REQ-DAY-006). Off by default.
     public var awakeReminder: Bool = false
+    /// The one phone number picked from Contacts for Call, FaceTime and WhatsApp. Nothing else from the
+    /// contact is kept. Nil means no contact is linked.
+    public var callNumber: String? = nil
 
     public init(name: String, city: PlaceCity, photo: Data? = nil, wakingWindow: WakingWindow? = nil,
                 order: Int, createdAt: Date) {

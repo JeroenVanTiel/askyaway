@@ -64,7 +64,7 @@ private struct PlaceRow: View {
     }
 }
 
-/// One place's settings: name, waking hours, awake reminder, photo and "Delete {name}".
+/// One place's settings: name, waking hours, awake reminder, photo, linked contact and "Delete {name}".
 struct PlaceSettingsScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -110,6 +110,8 @@ struct PlaceSettingsScreen: View {
             }
 
             PlacePhotoSection(place: place)
+
+            PlaceContactSection(place: place)
 
             Section {
                 Button(role: .destructive) {
@@ -231,5 +233,47 @@ struct PlacePhotoSection: View {
             .accessibilityIdentifier("set.photo.remove.confirm")
             Button(role: .cancel) {} label: { Text(verbatim: Copy.text("set.cancel")) }
         }
+    }
+}
+
+/// The number behind Call, FaceTime and WhatsApp on Their day: picked once from Contacts, changed or
+/// unlinked here. Only that number is stored.
+struct PlaceContactSection: View {
+    @Environment(AppModel.self) private var model
+    var place: Place
+
+    var body: some View {
+        Section {
+            if let number = place.callNumber {
+                Text(verbatim: number)
+                    .foregroundStyle(Theme.ink)
+                    .accessibilityIdentifier("set.contact.number")
+                Button {
+                    pick()
+                } label: {
+                    Text(verbatim: Copy.text("set.place.contact_change"))
+                }
+                .accessibilityIdentifier("set.contact.change")
+                Button(role: .destructive) {
+                    try? model.setCallNumber(nil, for: place)
+                } label: {
+                    Text(verbatim: Copy.text("set.place.contact_remove"))
+                }
+                .accessibilityIdentifier("set.contact.remove")
+            } else {
+                Button {
+                    pick()
+                } label: {
+                    Text(verbatim: Copy.text("set.place.contact_link"))
+                }
+                .accessibilityIdentifier("set.contact.link")
+            }
+        } footer: {
+            Text(verbatim: Copy.text("set.place.contact_footer"))
+        }
+    }
+
+    private func pick() {
+        ContactPicker.present { try? model.setCallNumber($0, for: place) }
     }
 }
