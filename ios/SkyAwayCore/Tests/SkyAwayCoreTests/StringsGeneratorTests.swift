@@ -16,6 +16,8 @@ final class StringsGeneratorTests: XCTestCase {
         let strings = root.appendingPathComponent("docs/strings")
         try FileManager.default.createDirectory(at: strings, withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: root.appendingPathComponent("ios/SkyAwayKit"), withIntermediateDirectories: true)
+        // The generator also writes ios/SkyAway/AppShortcuts.xcstrings.
+        try FileManager.default.createDirectory(at: root.appendingPathComponent("ios/SkyAway"), withIntermediateDirectories: true)
         for (locale, map) in locales {
             try JSONSerialization.data(withJSONObject: map).write(to: strings.appendingPathComponent("\(locale).json"))
         }
