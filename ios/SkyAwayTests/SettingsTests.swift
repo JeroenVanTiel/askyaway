@@ -63,7 +63,8 @@ final class SettingsTests: XCTestCase {
     func testAttributionListsTheFourSources() {
         XCTAssertEqual(Attribution.all.map(\.name), ["Open-Meteo", "MET Norway", "GeoNames", "Nager.Date"])
         XCTAssertTrue(AppConfig.privacyPolicyURL.host!.hasSuffix(".invalid"))
-        XCTAssertFalse(AppConfig.networkEnabled, "no requests while the data host is a placeholder (OQ-01)")
+        XCTAssertEqual(AppConfig.dataBaseURL.absoluteString, "https://data.askyaway.app")
+        XCTAssertTrue(AppConfig.networkEnabled, "the data host is live (OQ-01)")
     }
 
     func testSettingsCopyComesFromTheCatalogue() {

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 /** Data host used when PUBLIC_DATA_BASE_URL is not set (see src/lib/config.ts). */
-export const DATA_HOST = new URL(process.env.PUBLIC_DATA_BASE_URL ?? "https://data.example.invalid").host;
+export const DATA_HOST = new URL(process.env.PUBLIC_DATA_BASE_URL ?? "https://data.askyaway.app").host;
 
 export const fixturePath = (rel: string): string => fileURLToPath(new URL(`../../fixtures/${rel}`, import.meta.url));
 

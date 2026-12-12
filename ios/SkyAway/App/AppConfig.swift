@@ -1,10 +1,10 @@
 import Foundation
 
-/// Deployment configuration. The data host and site are not decided yet (OQ-01), so the values are
-/// placeholders on the reserved .invalid TLD, as in web/src/lib/config.ts. Change them here only.
+/// Deployment configuration. The data host is the pipeline worker (OQ-01, live 2026-12-12); the site
+/// links stay placeholders on the reserved .invalid TLD until the site is published. Change them here only.
 enum AppConfig {
-    /// Place files live at `<dataBaseURL>/v1/places/<city_id>.json`.
-    static let dataBaseURL = URL(string: "https://data.example.invalid")!
+    /// Place files live at `<dataBaseURL>/v1/places/<city_id>.json` (pipeline/wrangler.toml).
+    static let dataBaseURL = URL(string: "https://data.askyaway.app")!
     /// The public site; a sky card links to `<siteBaseURL>/s/<city_id>` (REQ-MOM-005).
     static let siteBaseURL = URL(string: "https://askyaway.example.invalid")!
     static let privacyPolicyURL = URL(string: "https://askyaway.example.invalid/privacy")!

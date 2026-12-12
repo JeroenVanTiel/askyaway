@@ -1,6 +1,8 @@
 name = "askyaway-pipeline"
 main = "src/index.ts"
 compatibility_date = "2026-07-01"
+# Public data host (custom domain, added 2026-12-12). Kept here so every deploy keeps it.
+routes = [{ pattern = "data.askyaway.app", custom_domain = true }]
 # The city lookup is derived from data/city-index.v1.json.gz before every bundle (T034).
 # `wrangler deploy` and `wrangler dev` run this command first.
 [build]
