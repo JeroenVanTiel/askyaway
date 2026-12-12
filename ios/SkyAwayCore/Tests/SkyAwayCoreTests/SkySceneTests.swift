@@ -129,6 +129,25 @@ final class SkySceneTests: XCTestCase {
         XCTAssertEqual(ey, 50, accuracy: 1e-9)
     }
 
+    func testHighBodyShade() {
+        func view(_ weather: SkyWeather = .clear, with overlays: [Overlay], sun: Double = 0, moon: Double = 0) -> SkyView {
+            SkyView(gradient: ["#2069BC", "#4A96DD", "#8BC1EC"], horizon: "#2C6A4C", overlays: overlays, weather: weather,
+                    light: .day, cloud: "#FFFFFF", cloudGrey: "#CCCCCC", fog: "#DDDDDD", sunX: 0.8, sunAltitudeDeg: sun,
+                    moonX: 0.3, moonAltitudeDeg: moon, moonPhase: 0.5)
+        }
+        let art = Self.art
+        func shade(_ v: SkyView) -> Double { SkyScene.highBodyShade(v, art: art, shape: .wide) }
+        XCTAssertEqual(shade(view(with: [], sun: 60)), 0, "no sun or moon drawn")
+        XCTAssertEqual(shade(view(with: [.sun], sun: 2)), 0, "a low sun stays below the text")
+        XCTAssertEqual(shade(view(with: [.sun], sun: 60)), 1, "a high sun sits behind the text")
+        XCTAssertEqual(shade(view(with: [.moon], moon: 60)), 1, "a high moon counts too")
+        XCTAssertEqual(shade(view(.overcast, with: [.sun], sun: 60)), 0, "the weather hides the sun")
+        let mid = shade(view(with: [.sun], sun: 30))
+        XCTAssertGreaterThan(mid, 0)
+        XCTAssertLessThan(mid, 1)
+        XCTAssertEqual(shade(view(with: [.sun, .moon], sun: 2, moon: 60)), 1, "the highest body decides")
+    }
+
     func testSeedsWrapLikeJavaScript() {
         var a = SkyRandom(seed: 1)
         XCTAssertEqual(String(format: "%.6f", a.next()), "0.627074")

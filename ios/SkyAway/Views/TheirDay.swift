@@ -112,6 +112,11 @@ struct TheirDayHeader: View {
             } else {
                 SkyCanvas(sky: day.sky, shape: .wide, ground: day.ground, scrim: true)
             }
+            // A high sun or moon behind the name or clock: darken the top so the text stays readable.
+            LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.38),
+                                   .init(color: .black.opacity(0), location: 0.62)],
+                           startPoint: .top, endPoint: .bottom)
+                .opacity(0.34 * SkyScene.highBodyShade(SkyView(day.sky), art: .shared, shape: .wide))
             SkyPhotoLayer(photo: day.photo)
         }
         .clipShape(RoundedRectangle(cornerRadius: Theme.panelCorner, style: .continuous))

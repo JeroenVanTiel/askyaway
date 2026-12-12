@@ -170,6 +170,22 @@ public enum SkyScene {
         let g = Geo(H: shape.height, S: art.design.size, art: art)
         return g.bodyCentre(x, altitudeDeg)
     }
+
+    /// How far the highest visible sun or moon has climbed into the top text band: 0 while its centre is
+    /// below half the card height, 1 once it is in the top quarter. The Their day header darkens its top
+    /// by this much so its text stays readable over a high sun (owner decision 2026-12-13).
+    public static func highBodyShade(_ sky: SkyView, art: SkyArt, shape: SkyShape) -> Double {
+        let w = art.weather[sky.weather.rawValue] ?? SkyArt.Weather()
+        guard w.hideBodies != true else { return 0 }
+        let g = Geo(H: shape.height, S: art.design.size, art: art)
+        func centre(_ x: Double, _ altitude: Double) -> Double { g.bodyCentre(g.W * (0.1 + 0.8 * x), altitude) }
+        var ys: [Double] = []
+        if sky.overlays.contains(.sun), let x = sky.sunX { ys.append(centre(x, sky.sunAltitudeDeg)) }
+        if sky.overlays.contains(.moon), let x = sky.moonX { ys.append(centre(x, sky.moonAltitudeDeg)) }
+        guard let y = ys.min() else { return 0 }
+        let from = 0.5 * g.H, to = 0.26 * g.H
+        return min(max((from - y) / (from - to), 0), 1)
+    }
 }
 
 struct Geo {
