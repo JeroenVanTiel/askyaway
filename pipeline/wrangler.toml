@@ -13,11 +13,10 @@ bucket_name = "askyaway-places"
 
 # City registry and holiday cache. Key prefixes: "req:<city_id>" (last_requested_at, date only)
 # and "hol:<CC>:<year>" (Nager.Date response cache).
-# The ids below are placeholders: create the namespace with `wrangler kv namespace create` and paste
-# the real id before the first deploy. They are not secrets.
+# Created with `wrangler kv namespace create REGISTRY`. The id is not a secret.
 [[kv_namespaces]]
 binding = "REGISTRY"
-id = "00000000000000000000000000000000"
+id = "0cd07ba6e2e24fe4a11cb57cb829dec2"
 
 # Stale place files are rebuilt out of band (spec 7.2).
 [[queues.producers]]

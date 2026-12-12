@@ -30,7 +30,7 @@ No other method is routed; POST, PUT, PATCH and DELETE answer 405 without readin
 ## Bindings and secrets
 
 `wrangler.toml` declares R2 `PLACES` (key `places/<id>.json`), KV `REGISTRY` (keys `req:<id>`,
-`hol:<CC>:<year>`) and queue `REBUILD_QUEUE`. The KV id in the file is a placeholder.
+`hol:<CC>:<year>`) and queue `REBUILD_QUEUE`. The KV id is the real namespace.
 
 Secrets are referenced by name only and set with `wrangler secret put`: `OPEN_METEO_KEY` (optional;
 the free endpoint is used when absent) and `FCM_SERVICE_ACCOUNT` (S06). CI runs gitleaks.
