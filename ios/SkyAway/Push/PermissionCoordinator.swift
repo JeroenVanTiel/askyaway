@@ -6,6 +6,8 @@ import Foundation
 @MainActor
 final class PermissionCoordinator {
     private let center: NotificationCenterClient
+    /// Called whenever permission turns out granted: registers for remote notifications (S11).
+    var onAuthorized: (@MainActor () -> Void)?
 
     init(center: NotificationCenterClient) {
         self.center = center
@@ -19,10 +21,13 @@ final class PermissionCoordinator {
     /// Call with a notification in hand. Prompts once (when undetermined); afterwards follows the
     /// user's answer.
     func ensureAuthorized() async -> Bool {
+        let granted: Bool
         switch await center.authorizationStatus() {
-        case .authorized: return true
-        case .denied: return false
-        case .notDetermined: return await center.requestAuthorization()
+        case .authorized: granted = true
+        case .denied: granted = false
+        case .notDetermined: granted = await center.requestAuthorization()
         }
+        if granted { onAuthorized?() }
+        return granted
     }
 }

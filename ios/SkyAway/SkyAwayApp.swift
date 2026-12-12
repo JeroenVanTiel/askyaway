@@ -24,7 +24,9 @@ struct SkyAwayApp: App {
         let model = AppModel(store: PlaceStore(container: container), settings: .shared,
                              cache: AppGroup.placeFileCache(),
                              http: AppConfig.networkEnabled ? URLSessionHTTPClient() : nil,
-                             push: LoggingPushTransport(), notificationCenter: notificationCenter)
+                             push: PushSetup.isEnabled ? FCMPushTransport() : LoggingPushTransport(),
+                             notificationCenter: notificationCenter,
+                             onNotificationsAuthorized: { PushRegistration.register() })
         #if DEBUG || PERF_SEED
         DebugLaunch.seedIfRequested(model)
         #endif

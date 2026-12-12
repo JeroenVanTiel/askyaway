@@ -22,12 +22,13 @@ tests:
 deviations:
   - "Purchases in unit tests are simulated with SKTestSession.buyProduct; Product.purchase() stalls without a UI scene. Store.purchase is exercised manually in the simulator with the scheme's A Sky Away.storekit."
   - "AppStore.sync() is injected in Store so restore is testable without hanging."
-  - "Push uses a PushTransport protocol with a logging stand-in; the FCM adapter waits for owner credentials (see blocked_items)."
+  - "Push uses a PushTransport protocol; FCMPushTransport (FirebaseMessaging) is wired since 2026-12-12 (see resolved_items). The logging stand-in stays for test hosts and test-driven launches."
   - "A stale simulator once hung StoreKit tests for 1.5 h; rebooting the simulator cleared it. Run tests with -test-timeouts-enabled YES."
-blocked_items:
+resolved_items:
   - task: T075-fcm
-    reason: "FCM SDK and Firebase project need owner credentials (GoogleService-Info.plist), the Push Notifications capability and an APNs key"
-    needs: "Owner: create the Firebase project, add the iOS app, upload an APNs auth key, enable Push Notifications for app.askyaway.ios in the developer portal; then add the firebase-ios-sdk Messaging package and an FCMPushTransport behind PushTransport."
+    resolved_at: 2026-12-12
+    how: "Owner set up the Firebase project with an APNs key, Push Notifications on app.askyaway.ios and a regenerated App Store profile. App: FirebaseMessaging only (no Analytics), GoogleService-Info.plist in the app target, aps-environment and UIBackgroundModes remote-notification, FirebaseApp.configure() outside tests, swizzling off with the APNs token handed to Messaging, registration once permission is granted, FCMPushTransport behind PushTransport, topics synced again when the FCM token arrives. The simulator received an APNs token and an FCM registration token."
+blocked_items:
   - task: T080-asc-products
     reason: "Real products live in App Store Connect, which needs the owner's sign-in"
     needs: "Owner: in App Store Connect create the app, a subscription group 'Premium' with askyaway.premium.yearly (EUR 19.99/year) and askyaway.premium.monthly (EUR 2.99/month), and a non-consumable askyaway.premium.lifetime (EUR 49.99); accept the Paid Apps agreement and fill in banking and tax."

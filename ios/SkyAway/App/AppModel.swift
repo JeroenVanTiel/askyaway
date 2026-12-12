@@ -48,7 +48,8 @@ final class AppModel {
 
     init(store: PlaceStore, settings: AppSettings, cache: PlaceFileCache, http: HTTPClient?,
          push: PushTransport = LoggingPushTransport(),
-         notificationCenter: NotificationCenterClient? = nil) {
+         notificationCenter: NotificationCenterClient? = nil,
+         onNotificationsAuthorized: (@MainActor () -> Void)? = nil) {
         self.store = store
         self.settings = settings
         self.cache = cache
@@ -59,6 +60,7 @@ final class AppModel {
         notifications = NotificationPreferences(defaults: settings.defaults)
         moments = MomentCenter(defaults: settings.defaults, notifications: notificationCenter ?? InMemoryNotificationCenter())
         topics = TopicSync(defaults: settings.defaults, transport: push)
+        moments.permission.onAuthorized = onNotificationsAuthorized
         reload()
     }
 
@@ -137,6 +139,12 @@ final class AppModel {
         await topics.sync(cityIds: places.map(\.cityId))
         await moments.processPlaceFiles(context: momentContext())
         await moments.rescheduleReminders(context: momentContext())
+    }
+
+    /// The FCM registration token arrived: topic calls that failed before it (TopicSync keeps only
+    /// the ones that succeeded) are made again.
+    func pushTokenDidArrive() async {
+        await topics.sync(cityIds: places.map(\.cityId))
     }
 
     /// A remote notification (push-payload.v1). Invalid payloads are dropped. A valid one refetches

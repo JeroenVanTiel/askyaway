@@ -27,6 +27,7 @@ log:
   - {at: 2026-12-07T17:30:00Z, feature: T073, result: passing, note: "MomentPolicyTests red first"}
   - {at: 2026-12-07T18:00:00Z, feature: T074, result: passing, note: "MomentPolicy, MomentText; severe moments never tier-gated"}
   - {at: 2026-12-07T19:30:00Z, feature: T075, result: passing, note: "PushTransport protocol with logging stand-in; FCM adapter blocked on owner credentials"}
+  - {at: 2026-12-12T16:45:00Z, feature: T075, result: passing, note: "Unblocked: FCMPushTransport (FirebaseMessaging) behind PushTransport, APNs registration after permission, topic resync on the FCM token; tests in ios/SkyAwayTests/FCMPushTransportTests.swift. Real delivery still needs a device (T075-device-push)."}
   - {at: 2026-12-07T20:00:00Z, feature: T076, result: passing, note: "ReminderPlanner, 60 pending cap, AppModel.clock seam"}
   - {at: 2026-12-07T21:00:00Z, feature: T077, result: passing, note: "PermissionCoordinator; UI tests use InMemoryNotificationCenter unless -systemNotifications"}
   - {at: 2026-12-07T22:00:00Z, feature: T078, result: passing, note: "SkyCard with share sheet; snapshot skycard_krakow"}

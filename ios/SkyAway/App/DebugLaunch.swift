@@ -33,6 +33,11 @@ enum DebugLaunch {
     /// The app is the host process of a unit-test bundle. StoreKit is left alone at launch then: the
     /// first StoreKit call binds the process to an environment, and on a clean simulator that is the
     /// Sandbox, before the tests' SKTestSession can select the .storekit configuration.
+    /// Launched by a UI test, a recording or a seeded run: every such launch passes one of these.
+    static var drivenByTests: Bool {
+        ["-resetStore", "-seedFixtures", "-seedDemoWorld", "-seedPhoto", "-deliverTestMoment", "-premium", "-free"]
+            .contains(where: arguments.contains)
+    }
     static var hostsUnitTests: Bool {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     }

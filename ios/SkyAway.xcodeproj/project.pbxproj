@@ -12,6 +12,7 @@
 		AA0000000000000000000061 /* SkyAwayKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000021 /* SkyAwayKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		AA0000000000000000000062 /* SkyAwayWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000022 /* SkyAwayWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		AA0000000000000000000063 /* city-index.v1.json.gz in Resources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000002B /* city-index.v1.json.gz */; };
+		AC00000000000000000000F5 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = AC00000000000000000000F4 /* GoogleService-Info.plist */; };
 		AA0000000000000000000064 /* SkyAwayCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000091 /* SkyAwayCore */; };
 		AA00000000000000000000C6 /* sky.v3.json in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C5 /* sky.v3.json */; };
 		AA0000000000000000000067 /* SkyAwayKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000021 /* SkyAwayKit.framework */; };
@@ -115,6 +116,7 @@
 		AA0000000000000000000028 /* SkyAwayWidget-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "SkyAwayWidget-Info.plist"; sourceTree = "<group>"; };
 		AA00000000000000000000C5 /* sky.v3.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = sky.v3.json; path = ../assets/sky/sky.v3.json; sourceTree = SOURCE_ROOT; };
 		AA000000000000000000002B /* city-index.v1.json.gz */ = {isa = PBXFileReference; lastKnownFileType = archive.gzip; name = "city-index.v1.json.gz"; path = "../data/city-index.v1.json.gz"; sourceTree = SOURCE_ROOT; };
+		AC00000000000000000000F4 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = SOURCE_ROOT; };
 		AB0000000000000000000043 /* cebu.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "cebu.json"; path = "../fixtures/place-files/cebu.json"; sourceTree = SOURCE_ROOT; };
 		AB0000000000000000000044 /* krakow.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "krakow.json"; path = "../fixtures/place-files/krakow.json"; sourceTree = SOURCE_ROOT; };
 		AB0000000000000000000045 /* tromso-polar-night.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "tromso-polar-night.json"; path = "../fixtures/place-files/tromso-polar-night.json"; sourceTree = SOURCE_ROOT; };
@@ -252,6 +254,7 @@
 				AB0000000000000000000001 /* SkyAwayPerformanceTests */,
 				AA0000000000000000000004 /* Config */,
 				AA0000000000000000000005 /* Shared Resources */,
+				AC00000000000000000000F4 /* GoogleService-Info.plist */,
 				AA0000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -537,6 +540,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA0000000000000000000063 /* city-index.v1.json.gz in Resources */,
+				AC00000000000000000000F5 /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
