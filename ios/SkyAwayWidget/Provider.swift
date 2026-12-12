@@ -9,9 +9,18 @@ struct PlaceEntry: TimelineEntry {
 }
 
 enum PlaceTimeline {
-    static func timeline(for place: WidgetPlace?, source: WidgetTimelineSource = WidgetTimelineSource()) -> Timeline<PlaceEntry> {
-        let plan = source.plan(for: place)
+    static func timeline(for place: WidgetPlace?, family: WidgetFamily = .systemSmall,
+                         source: WidgetTimelineSource = WidgetTimelineSource()) -> Timeline<PlaceEntry> {
+        let plan = source.plan(for: place, surface: surface(for: family))
         return Timeline(entries: plan.entries.map(PlaceEntry.init(model:)), policy: .after(plan.reloadAfter))
+    }
+
+    /// Lock screen families keep a smaller timeline: WidgetKit refuses theirs at 1,440 entries.
+    static func surface(for family: WidgetFamily) -> WidgetSurface {
+        switch family {
+        case .accessoryRectangular, .accessoryCircular, .accessoryInline: .lockScreen
+        default: .homeScreen
+        }
     }
 
     static func entry(for place: WidgetPlace?, source: WidgetTimelineSource = WidgetTimelineSource()) -> PlaceEntry {
@@ -36,6 +45,6 @@ struct Provider: AppIntentTimelineProvider {
     }
 
     func timeline(for configuration: SelectPlaceIntent, in context: Context) async -> Timeline<PlaceEntry> {
-        PlaceTimeline.timeline(for: await place(for: configuration))
+        PlaceTimeline.timeline(for: await place(for: configuration), family: context.family)
     }
 }

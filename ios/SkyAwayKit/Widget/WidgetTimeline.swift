@@ -4,7 +4,9 @@
 // - 96 sky frames at 15-minute steps from one cached place file: the sky (sun, moon, weather from
 //   the nearest hour) is computed per frame with `computeSky`, so it stays correct offline for 24 h.
 // - Entries at 1-minute steps over the same 24 h, each pointing at the latest frame, so the big
-//   HH:mm clock is never stale (a 15-minute entry would show a time up to 14 minutes old).
+//   HH:mm clock is never stale (a 15-minute entry would show a time up to 14 minutes old). The lock
+//   screen families step by the minute for 6 h and then once per frame (WidgetSurface): WidgetKit
+//   refuses their 24 h of minutes as a too large timeline archive.
 // - Reload requested no earlier than 1 hour (WidgetKit budget, about 40-70 a day).
 import Foundation
 
@@ -80,6 +82,32 @@ public struct WidgetEntryModel: Equatable {
     }
 }
 
+/// Where a widget sits, which sets how far ahead its timeline steps by the minute. WidgetKit archives
+/// every entry as its own rendering and refuses a timeline over about 10 MB ("too large timeline
+/// archive"). On the iOS 27.2 simulator the home screen families fit 1,440 minute entries, but the
+/// lock screen ones take about 11-16 KB an entry and were refused at 1,440 (15.4 and 22.7 MB) and,
+/// for the rectangular one, at 768 (12.1 MB). So the lock screen steps by the minute for 6 h, then
+/// by frame: with a reload asked for every hour its clock stays exact, and only after 6 h without
+/// one does it show 15-minute steps.
+public enum WidgetSurface: CaseIterable, Sendable {
+    case homeScreen, lockScreen
+
+    public var minuteHorizon: TimeInterval {
+        switch self {
+        case .homeScreen: 24 * 3600
+        case .lockScreen: 6 * 3600
+        }
+    }
+
+    /// The most entries a plan may hold here: 432 lock screen entries are about 6.8 MB.
+    public var entryBudget: Int {
+        switch self {
+        case .homeScreen: 1440
+        case .lockScreen: 500
+        }
+    }
+}
+
 public struct WidgetTimelinePlan {
     public var frames: [WidgetFrame]
     public var entries: [WidgetEntryModel]
@@ -136,7 +164,8 @@ public enum WidgetTimeline {
         return WidgetMoment(key: key, args: ["city": city])
     }
 
-    public static func plan(place: WidgetPlace?, file: PlaceFile?, now: Date, premium: Bool) -> WidgetTimelinePlan {
+    public static func plan(place: WidgetPlace?, file: PlaceFile?, now: Date, premium: Bool,
+                            surface: WidgetSurface = .homeScreen) -> WidgetTimelinePlan {
         let start = minute(now)
         let reload = now.addingTimeInterval(minimumReload)
         guard let place else {
@@ -150,8 +179,9 @@ public enum WidgetTimeline {
         let perFrame = Int(frameStep / entryStep)
         var entries: [WidgetEntryModel] = []
         entries.reserveCapacity(frames.count * perFrame)
+        let minutesEnd = start.addingTimeInterval(surface.minuteHorizon)
         for f in frames {
-            for k in 0..<perFrame {
+            for k in 0..<(f.date < minutesEnd ? perFrame : 1) {
                 let date = f.date.addingTimeInterval(Double(k) * entryStep)
                 entries.append(WidgetEntryModel(date: date, place: place, frame: f,
                                                 localTime: localTime(date, in: tz), premium: premium))
@@ -196,8 +226,9 @@ public struct WidgetTimelineSource {
         (try? cache.load(cityId: place.city.id))?.place
     }
 
-    public func plan(for place: WidgetPlace?) -> WidgetTimelinePlan {
-        WidgetTimeline.plan(place: place, file: place.flatMap(file(for:)), now: clock(), premium: tier.isPremium)
+    public func plan(for place: WidgetPlace?, surface: WidgetSurface = .homeScreen) -> WidgetTimelinePlan {
+        WidgetTimeline.plan(place: place, file: place.flatMap(file(for:)), now: clock(), premium: tier.isPremium,
+                            surface: surface)
     }
 
     public func entry(for place: WidgetPlace?) -> WidgetEntryModel {

@@ -73,6 +73,45 @@ final class TimelineTests: XCTestCase {
         }
     }
 
+    // MARK: timeline size per surface (WidgetKit refuses a timeline archive over about 10 MB)
+
+    func testLockScreenStepsByTheMinuteForSixHoursThenByFrame() throws {
+        let file = try fixture("cebu")
+        let now = file.generatedAt.addingTimeInterval(42)
+        let plan = try source(caching: file, now: now).plan(for: widgetPlace(for: file, name: "Mama"), surface: .lockScreen)
+
+        XCTAssertEqual(plan.frames.count, 96, "the sky still changes every 15 minutes")
+        XCTAssertEqual(plan.entries.count, 6 * 60 + (96 - 6 * 4))
+        let start = file.generatedAt
+        XCTAssertEqual(plan.entries.first?.date, start)
+        for (a, b) in zip(plan.entries, plan.entries.dropFirst()) {
+            let expected: TimeInterval = a.date.timeIntervalSince(start) < 6 * 3600 ? 60 : 15 * 60
+            XCTAssertEqual(b.date.timeIntervalSince(a.date), expected, accuracy: 0.001, "at \(a.date)")
+        }
+        for entry in plan.entries {
+            XCTAssertEqual(entry.localTime, localTime(entry.date, file.city.tz))
+            let frame = try XCTUnwrap(entry.frame)
+            XCTAssertLessThanOrEqual(frame.date, entry.date)
+            XCTAssertLessThan(entry.date.timeIntervalSince(frame.date), 15 * 60, "entry uses the latest frame")
+        }
+    }
+
+    func testEveryPlanFitsItsSurfacesEntryBudget() throws {
+        // Measured on the simulator: 1,440 lock screen entries were refused (15.4 and 22.7 MB) and so
+        // were 768 rectangular ones (12.1 MB); 432 render. Keep the lock screen well under that.
+        XCTAssertLessThanOrEqual(WidgetSurface.lockScreen.entryBudget, 500)
+        for name in ["cebu", "krakow"] {
+            let file = try fixture(name)
+            for surface in WidgetSurface.allCases {
+                let plan = try source(caching: file, now: file.generatedAt.addingTimeInterval(1234))
+                    .plan(for: widgetPlace(for: file, name: "Mama"), surface: surface)
+                XCTAssertLessThanOrEqual(plan.entries.count, surface.entryBudget, "\(name) \(surface)")
+            }
+            let home = try source(caching: file, now: file.generatedAt).plan(for: widgetPlace(for: file, name: "Mama"))
+            XCTAssertEqual(home.entries.count, 1440, "the home screen keeps a minute clock for 24 h")
+        }
+    }
+
     // MARK: reload policy (REQ-SKY-003: at most 1 reload per hour)
 
     func testReloadIsRequestedNoEarlierThanOneHour() throws {
