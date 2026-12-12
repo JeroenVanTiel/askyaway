@@ -46,6 +46,6 @@ final class RTLPseudoLocaleTests: XCTestCase {
         let view = TheirDayContent(day: try TheirDayTests.model(), animated: false)
             .frame(maxHeight: .infinity, alignment: .top)
             .background(Theme.background)
-        assertSnapshot(view, size: CGSize(width: 390, height: 1100), named: "ar_theirday_rtl", layoutDirection: .rightToLeft, locale: ar)
+        assertSnapshot(view, size: CGSize(width: 390, height: 1250), named: "ar_theirday_rtl", layoutDirection: .rightToLeft, locale: ar)
     }
 }

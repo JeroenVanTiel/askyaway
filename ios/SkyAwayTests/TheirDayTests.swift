@@ -86,6 +86,6 @@ final class TheirDayTests: XCTestCase {
         let view = TheirDayContent(day: try Self.model(), animated: false)
             .frame(maxHeight: .infinity, alignment: .top)
             .background(Theme.background)
-        assertSnapshot(view, size: CGSize(width: 390, height: 1100), named: "theirday_cebu")
+        assertSnapshot(view, size: CGSize(width: 390, height: 1250), named: "theirday_cebu")
     }
 }

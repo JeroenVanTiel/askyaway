@@ -28,20 +28,20 @@ final class PhotoSnapshotTests: XCTestCase {
     }
 
     func testTheirDayWithAPhoto() throws {
-        assertSnapshot(try theirDay(), size: CGSize(width: 390, height: 1100), named: "photo_theirday_cebu")
+        assertSnapshot(try theirDay(), size: CGSize(width: 390, height: 1250), named: "photo_theirday_cebu")
     }
 
     func testPhotoRightToLeft() throws {
         assertSnapshot(try panel(1), size: CGSize(width: 390, height: 300), named: "photo_panel_rtl",
                        layoutDirection: .rightToLeft)
-        assertSnapshot(try theirDay(), size: CGSize(width: 390, height: 1100), named: "photo_theirday_rtl",
+        assertSnapshot(try theirDay(), size: CGSize(width: 390, height: 1250), named: "photo_theirday_rtl",
                        layoutDirection: .rightToLeft)
     }
 
     func testPhotoAtAccessibilityXXXL() throws {
         assertSnapshot(try panel(1), size: CGSize(width: 390, height: 560), named: "photo_panel_xxxl",
                        dynamicType: AccessibilityLayoutTests.xxxl)
-        assertSnapshot(try theirDay(), size: CGSize(width: 390, height: 2000), named: "photo_theirday_xxxl",
+        assertSnapshot(try theirDay(), size: CGSize(width: 390, height: 2300), named: "photo_theirday_xxxl",
                        dynamicType: AccessibilityLayoutTests.xxxl)
     }
 
