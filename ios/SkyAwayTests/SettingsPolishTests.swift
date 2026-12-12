@@ -62,7 +62,8 @@ final class SettingsPolishTests: XCTestCase {
 
     func testTheAppMayAskWhetherMailLinksOpen() throws {
         let info = try XCTUnwrap(Bundle.main.infoDictionary)
-        XCTAssertEqual(info["LSApplicationQueriesSchemes"] as? [String], ["mailto"])
+        // mailto for the support mail, whatsapp for the Their day call buttons (only queried, never sent).
+        XCTAssertEqual(info["LSApplicationQueriesSchemes"] as? [String], ["mailto", "whatsapp"])
     }
 
     // MARK: T115 paywall links
