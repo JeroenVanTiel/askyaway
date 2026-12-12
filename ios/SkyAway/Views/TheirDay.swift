@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 import SkyAwayKit
 
 /// Their day (UI example 3): the place's sky card, the next 24 hours as a daylight band with your
@@ -62,7 +61,7 @@ struct TheirDayContent: View {
                 Text(verbatim: title).font(.title2.bold()).foregroundStyle(Theme.ink)
                     .accessibilityAddTraits(.isHeader)
             }
-            DaylightCard(day: day, contact: contact, interactive: animated)
+            DaylightCard(day: day, contact: contact)
             ForecastTilesRow(tiles: day.tiles, ground: day.ground)
             SuppressedMomentsSlot(moments: quietMoments, onOpen: onOpenMoment)
             if !day.comingUp.isEmpty {
@@ -159,62 +158,16 @@ struct TheirDayHeader: View {
     }
 }
 
-/// A sideways pan over a bar, reported as the finger's x in the view. Only begins when the drag starts
-/// mostly horizontal, so the scroll view keeps up/down drags that start on a bar.
-private struct SidewaysPan: UIViewRepresentable {
-    var onChange: (CGFloat) -> Void
-    var onEnd: () -> Void
-
-    func makeUIView(context: Context) -> UIView {
-        let view = UIView()
-        view.backgroundColor = .clear
-        let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.pan(_:)))
-        pan.delegate = context.coordinator
-        view.addGestureRecognizer(pan)
-        return view
-    }
-
-    func updateUIView(_ uiView: UIView, context: Context) { context.coordinator.parent = self }
-    func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
-
-    @MainActor
-    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
-        var parent: SidewaysPan
-        init(parent: SidewaysPan) { self.parent = parent }
-
-        @objc func pan(_ recognizer: UIPanGestureRecognizer) {
-            switch recognizer.state {
-            case .began, .changed: parent.onChange(recognizer.location(in: recognizer.view).x)
-            default: parent.onEnd()
-            }
-        }
-
-        func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
-            guard let pan = recognizer as? UIPanGestureRecognizer else { return true }
-            let velocity = pan.velocity(in: pan.view)
-            return abs(velocity.x) > abs(velocity.y)
-        }
-    }
-}
-
 /// Their 24 hours (night, twilight, day) over your waking overlap, with the call window line.
 struct DaylightCard: View {
     var day: TheirDayModel
     var contact: CallContact? = nil
-    /// False in still renders (snapshots): ImageRenderer cannot draw the UIKit pan view and a still
-    /// needs no drag.
-    var interactive = true
-    /// The moment under the finger while dragging along the bars; nil snaps back to now.
-    @State private var planned: Date?
-    /// The moment VoiceOver has adjusted to (half-hour steps).
-    @State private var spoken: Date?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             TickLabels(ticks: day.ticks, label: \.placeLabel)
             DaylightBar(band: day.band)
                 .frame(height: 36)
-                .overlay { planLayer }
             sunLine
             if let caption = day.theirTimeCaption {
                 Text(verbatim: caption).font(.subheadline).foregroundStyle(Theme.inkSecondary)
@@ -222,10 +175,8 @@ struct DaylightCard: View {
             }
             CallWindowBar(span: day.callWindowSpan)
                 .frame(height: 36)
-                .overlay { planLayer }
                 .padding(.top, 8)
             TickLabels(ticks: day.ticks, label: \.homeLabel)
-            planRow
             if let caption = day.yourTimeCaption {
                 Text(verbatim: caption).font(.subheadline).foregroundStyle(Theme.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -244,61 +195,6 @@ struct DaylightCard: View {
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous).strokeBorder(Theme.hairline)
-        }
-    }
-
-    /// Drag target and marker on a bar. The marker sits on both bars at the same moment.
-    @ViewBuilder private var planLayer: some View {
-        if let planner = day.planner {
-            GeometryReader { geo in
-                ZStack(alignment: .topLeading) {
-                    if interactive {
-                        // A UIKit pan that only begins sideways: a drag that starts on a bar but goes up or down
-                        // still scrolls the screen (a SwiftUI DragGesture here blocks the scroll view).
-                        SidewaysPan(onChange: { x in
-                            let date = planner.date(at: min(1, max(0, x / max(geo.size.width, 1))))
-                            if date != planned { planned = date }
-                        }, onEnd: {
-                            withAnimation(.easeOut(duration: 0.25)) { planned = nil }
-                        })
-                    }
-                    if let planned {
-                        Capsule()
-                            .fill(Color.white)
-                            .frame(width: 4, height: geo.size.height + 8)
-                            .shadow(color: .black.opacity(0.35), radius: 1.5)
-                            .position(x: planner.fraction(of: planned) * geo.size.width, y: geo.size.height / 2)
-                            .allowsHitTesting(false)
-                    }
-                }
-            }
-            .sensoryFeedback(.selection, trigger: planned)
-            .environment(\.layoutDirection, .leftToRight)
-            .accessibilityHidden(true)
-        }
-    }
-
-    /// "Drag along the bars to plan a call.", or the planned line while dragging. For VoiceOver this
-    /// is "Plan a call", adjustable in half-hour steps.
-    @ViewBuilder private var planRow: some View {
-        if let planner = day.planner {
-            Text(verbatim: planned.map(planner.line(at:)) ?? Copy.text("plan.hint"))
-                .font(.subheadline)
-                .monospacedDigit()
-                .foregroundStyle(planned == nil ? Theme.inkSecondary : Theme.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityElement()
-                .accessibilityLabel(Text(verbatim: Copy.text("plan.label")))
-                .accessibilityValue(Text(verbatim: planner.line(at: spoken ?? planner.date(at: 0))))
-                .accessibilityAdjustableAction { direction in
-                    let base = spoken ?? planner.date(at: 0)
-                    switch direction {
-                    case .increment: spoken = planner.clamp(base + TheirDayModel.CallPlanner.step)
-                    case .decrement: spoken = planner.clamp(base - TheirDayModel.CallPlanner.step)
-                    @unknown default: break
-                    }
-                }
-                .accessibilityIdentifier("theirday.plan")
         }
     }
 

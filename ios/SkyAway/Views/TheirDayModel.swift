@@ -63,45 +63,6 @@ struct TheirDayModel {
     var comingUp: [DayRow]
     /// Landscape and seed of the city's sky (header and tiles).
     var ground: SkyGround = .default
-    /// Plan a call along the bars; set by `make`.
-    var planner: CallPlanner? = nil
-
-    /// A moment picked on the bars, in half-hour steps within the band, and its line:
-    /// "Your 21:00 is 04:00 for Mila · Early there".
-    struct CallPlanner {
-        var name: String
-        var placeTimeZone: TimeZone
-        var homeTimeZone: TimeZone
-        var homeHours: WakingHours
-        var placeHours: WakingHours
-        var band: DaylightBand
-
-        static let step: TimeInterval = 30 * 60
-
-        /// The half hour nearest a position on the bars (0...1).
-        func date(at fraction: Double) -> Date {
-            let raw = band.start.addingTimeInterval(fraction * band.end.timeIntervalSince(band.start))
-            return clamp(CallWindow.snap(raw))
-        }
-
-        /// Keeps a half-hour step inside the band.
-        func clamp(_ date: Date) -> Date {
-            var d = date
-            while d < band.start { d += Self.step }
-            while d > band.end { d -= Self.step }
-            return d
-        }
-
-        func fraction(of date: Date) -> Double { band.fraction(date) }
-
-        func line(at date: Date) -> String {
-            let key = CallWindow.planStatusKey(at: date, home: homeTimeZone, homeHours: homeHours,
-                                               place: placeTimeZone, placeHours: placeHours)
-            let line = Copy.text("plan.line", ["home": Formatting.clock(date, homeTimeZone),
-                                               "their": Formatting.clock(date, placeTimeZone), "name": name])
-            return "\(line) · \(Copy.text(key))"
-        }
-    }
 
     static func make(name: String, city: PlaceCity, file: PlaceFile?, now: Date, unit: TemperatureUnit,
                      homeTimeZone: TimeZone, homeHours: WakingHours, placeHours: WakingHours,
@@ -176,16 +137,13 @@ struct TheirDayModel {
                    kind: Copy.optional(day.kind == "public_holiday" ? Copy.Keys.kindPublicHoliday : Copy.Keys.kindImportantDay))
         }
 
-        var model = TheirDayModel(
+        return TheirDayModel(
             name: name, cityLine: Formatting.cityAndCountry(city, locale: locale), time: panel.time, bottomLine: bottom,
             sky: panel.sky, headerAccessibilityLabel: panel.accessibilityLabel,
             band: band, ticks: ticks, sunrise: sunrise, sunset: sunset, theirTimeCaption: theirCaption,
             yourTimeCaption: Copy.optional(Copy.Keys.yourTime), callWindowSpan: span, callLine: callLine, offsetLine: offsetLine,
             tiles: tiles, comingUpTitle: Copy.text("day.coming_up"), comingUp: rows,
             ground: city.skyGround)
-        model.planner = CallPlanner(name: name, placeTimeZone: tz, homeTimeZone: homeTimeZone,
-                                    homeHours: homeHours, placeHours: placeHours, band: band)
-        return model
     }
 
     /// The hourly temperature at a tile time; nil when the file does not cover it (within 90 min).

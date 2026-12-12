@@ -245,9 +245,5 @@
   "web.error404.body": "Ga terug naar de startpagina om je weg te vinden.",
   "call.phone": "Bellen",
   "call.facetime": "FaceTime",
-  "call.whatsapp": "WhatsApp",
-  "plan.hint": "Sleep over de balken om een belmoment te plannen.",
-  "plan.line": "Jouw {home} is {their} bij {name}",
-  "plan.you_asleep": "Buiten jouw wakkere uren",
-  "plan.label": "Belmoment plannen"
+  "call.whatsapp": "WhatsApp"
 }

@@ -245,9 +245,5 @@
   "web.error404.body": "Go back to the start page to find your way.",
   "call.phone": "Call",
   "call.facetime": "FaceTime",
-  "call.whatsapp": "WhatsApp",
-  "plan.hint": "Drag along the bars to plan a call.",
-  "plan.line": "Your {home} is {their} for {name}",
-  "plan.you_asleep": "Outside your waking hours",
-  "plan.label": "Plan a call"
+  "call.whatsapp": "WhatsApp"
 }

@@ -23,7 +23,6 @@ All user-facing copy lives in `en.json` and `nl.json` (NFR-007). No hard-coded c
 | `set.` | Settings screen | `set.<element>` |
 | `pay.` | Paywall | `pay.<element>` |
 | `call.` | Call buttons on Their day (linked contact) | `call.<channel>` |
-| `plan.` | Plan-a-call drag on Their day | `plan.<element>` |
 | `trial.` | Free-trial reminder notification | `trial.<element>` |
 
 ## Weather summary keys
