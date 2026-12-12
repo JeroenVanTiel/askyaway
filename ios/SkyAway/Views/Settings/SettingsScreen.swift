@@ -36,6 +36,19 @@ struct SettingsScreen: View {
                         Text(verbatim: Copy.text("set.temperature_unit"))
                     }
                     .accessibilityIdentifier("set.unit")
+
+                    // The app follows the iOS language; this opens the app's own iOS settings page,
+                    // where iOS shows the per-app Language choice (owner decision 2026-12-12).
+                    Button {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                    } label: {
+                        LabeledContent {
+                            Text(verbatim: Self.currentLanguageName).foregroundStyle(Theme.inkSecondary)
+                        } label: {
+                            Text(verbatim: Copy.text("set.language")).foregroundStyle(Theme.ink)
+                        }
+                    }
+                    .accessibilityIdentifier("set.language")
                 }
 
                 PeopleSection()
@@ -121,6 +134,13 @@ struct SettingsScreen: View {
 }
 
 extension SettingsScreen {
+    /// The language the app runs in, named in that language ("English", "Nederlands").
+    static var currentLanguageName: String {
+        let code = Bundle.main.preferredLocalizations.first ?? "en"
+        let name = Locale(identifier: code).localizedString(forLanguageCode: code) ?? code
+        return name.prefix(1).uppercased() + name.dropFirst()
+    }
+
     static func restoreKey(_ outcome: Store.RestoreOutcome) -> String {
         switch outcome {
         case .restored: return "set.restore_done"
