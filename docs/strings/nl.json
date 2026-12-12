@@ -160,6 +160,10 @@
   "set.place.delete_body": "Hun lucht, widgets en herinneringen verdwijnen ook. Je kunt {name} altijd opnieuw toevoegen.",
   "set.cancel": "Annuleren",
   "set.place.reorder_hint": "Sleep om de volgorde te wijzigen.",
+  "set.place.contact_link": "Contact koppelen",
+  "set.place.contact_change": "Ander nummer kiezen",
+  "set.place.contact_remove": "Contact ontkoppelen",
+  "set.place.contact_footer": "Alleen het nummer dat je kiest wordt bewaard, op deze iPhone.",
   "set.photo": "Foto",
   "set.photo_add": "Foto toevoegen",
   "set.photo_change": "Andere foto kiezen",
@@ -238,5 +242,12 @@
   "web.place.index_error": "De stadslijst kon niet worden geladen. Laad de pagina opnieuw.",
   "web.place.no_results": "Geen stad gevonden voor deze zoekopdracht.",
   "web.error404.title": "Deze pagina bestaat niet",
-  "web.error404.body": "Ga terug naar de startpagina om je weg te vinden."
+  "web.error404.body": "Ga terug naar de startpagina om je weg te vinden.",
+  "call.phone": "Bellen",
+  "call.facetime": "FaceTime",
+  "call.whatsapp": "WhatsApp",
+  "plan.hint": "Sleep over de balken om een belmoment te plannen.",
+  "plan.line": "Jouw {home} is {their} bij {name}",
+  "plan.you_asleep": "Buiten jouw wakkere uren",
+  "plan.label": "Belmoment plannen"
 }

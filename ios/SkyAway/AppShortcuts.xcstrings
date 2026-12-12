@@ -1,0 +1,72 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Can I call ${place} in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan ik ${place} bellen in ${applicationName}"
+          }
+        }
+      }
+    },
+    "Is it a good time to call ${place} in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Is het een goed moment om ${place} te bellen in ${applicationName}"
+          }
+        }
+      }
+    },
+    "Show ${place}'s sky in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon de lucht bij ${place} in ${applicationName}"
+          }
+        }
+      }
+    },
+    "Show the sky at ${place} in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laat de lucht bij ${place} zien in ${applicationName}"
+          }
+        }
+      }
+    },
+    "Time at ${place} in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tijd bij ${place} in ${applicationName}"
+          }
+        }
+      }
+    },
+    "What time is it at ${place} in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoe laat is het bij ${place} in ${applicationName}"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

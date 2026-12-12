@@ -31,15 +31,15 @@ blocked_items:
   - task: T109-asc-family-sharing
     reason: "Family Sharing is switched on per product in App Store Connect, which needs the owner's sign-in and an app record; Apple does not allow switching it off again."
     needs: "Owner: after creating the three products (see S11), turn on Family Sharing for askyaway.premium.yearly, .monthly and .lifetime."
-  - task: T107-nl-phrases
-    reason: "Dutch Siri phrases need approved shortcut.* keys (proposed in the S16 report)."
-    needs: "Owner: approve the shortcut.* keys; then add ios/SkyAway/AppShortcuts.xcstrings (en phrase -> nl phrase)."
   - task: S16-device-checks
     reason: "StandBy, Siri in nl/en, the iOS 18 control, an iOS 17 install and notification delivery need a physical iPhone."
     needs: "Owner: run the 'Reach and reminders (S16)' items in docs/qa-checklist.md on a device."
   - task: T110-translations
     reason: "Drafting and native-speaker review of de, tr, pl, ar, es are owner tasks."
     needs: "Owner: add each reviewed <locale>.json to docs/strings and regenerate; sign off in docs/qa-checklist.md."
+resolved_items:
+  - task: T107-nl-phrases
+    resolved: "2026-12-12: owner approved the shortcut.* keys; tools/gen-xcstrings.swift now also writes ios/SkyAway/AppShortcuts.xcstrings and checks each phrase against PlaceQuestionIntents.swift."
 follow_ups:
   - "Proposed docs/strings keys (en/nl) wait for owner approval; full list in the S16 report."
   - "web/src/lib/i18n.ts still lists en and nl explicitly; widen it when the first next locale ships."

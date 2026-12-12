@@ -1,4 +1,5 @@
-// Generates ios/SkyAwayKit/Localizable.xcstrings from docs/strings/<locale>.json (NFR-007).
+// Generates ios/SkyAwayKit/Localizable.xcstrings and ios/SkyAway/AppShortcuts.xcstrings (Siri phrases)
+// from docs/strings/<locale>.json (NFR-007).
 // The catalog is generated, never hand-edited. Placeholders such as {name} stay literal; the app
 // fills them by name (L10n.swift), so locales may order them freely.
 //
@@ -20,6 +21,10 @@ if let i = CommandLine.arguments.firstIndex(of: "--root"), i + 1 < CommandLine.a
     root = URL(fileURLWithPath: CommandLine.arguments[i + 1])
 }
 let output = root.appendingPathComponent("ios/SkyAwayKit/Localizable.xcstrings")
+// Siri and Spotlight phrases (shortcut.* keys): keyed by the English phrase as written in the
+// AppShortcutsProvider, with {place} -> ${place} and {app} -> ${applicationName}.
+let shortcutsOutput = root.appendingPathComponent("ios/SkyAway/AppShortcuts.xcstrings")
+let shortcutsSwift = root.appendingPathComponent("ios/SkyAway/Intents/PlaceQuestionIntents.swift")
 let stringsDir = root.appendingPathComponent("docs/strings")
 
 func fail(_ message: String) -> Never {
@@ -83,13 +88,42 @@ var generated = try JSONSerialization.data(withJSONObject: catalog,
                                            options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
 generated.append(0x0A)
 
+func shortcutPhrase(_ text: String) -> String {
+    text.replacingOccurrences(of: "{place}", with: "${place}").replacingOccurrences(of: "{app}", with: "${applicationName}")
+}
+let swiftSource = (try? String(contentsOf: shortcutsSwift, encoding: .utf8)) ?? ""
+var phrases: [String: Any] = [:]
+for key in source.keys.sorted() where key.hasPrefix("shortcut.") {
+    let en = source[key]!
+    // The provider must spell the phrase exactly, or Siri never matches the translation.
+    let literal = en.replacingOccurrences(of: "{place}", with: "\\(\\.$place)")
+        .replacingOccurrences(of: "{app}", with: "\\(.applicationName)")
+    if !swiftSource.contains("\"\(literal)\"") {
+        fail("\(key): phrase \"\(literal)\" not found in \(shortcutsSwift.lastPathComponent)")
+    }
+    var localizations: [String: Any] = [:]
+    for locale in locales where locale != sourceLanguage {
+        localizations[locale] = ["stringUnit": ["state": "translated", "value": shortcutPhrase(catalogues[locale]![key]!)]]
+    }
+    phrases[shortcutPhrase(en)] = ["extractionState": "manual", "localizations": localizations]
+}
+var shortcuts = try JSONSerialization.data(
+    withJSONObject: ["sourceLanguage": sourceLanguage, "strings": phrases, "version": "1.0"] as [String: Any],
+    options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
+shortcuts.append(0x0A)
+
 if CommandLine.arguments.contains("--check") {
     let current = try? Data(contentsOf: output)
     if current != generated {
         fail("\(output.path) is out of date; run: swift tools/gen-xcstrings.swift")
     }
-    print("OK: Localizable.xcstrings matches docs/strings")
+    if (try? Data(contentsOf: shortcutsOutput)) != shortcuts {
+        fail("\(shortcutsOutput.path) is out of date; run: swift tools/gen-xcstrings.swift")
+    }
+    print("OK: Localizable.xcstrings and AppShortcuts.xcstrings match docs/strings")
 } else {
     try generated.write(to: output, options: .atomic)
+    try shortcuts.write(to: shortcutsOutput, options: .atomic)
     print("wrote \(output.path) (\(strings.count) keys, \(locales.joined(separator: ", ")))")
+    print("wrote \(shortcutsOutput.path) (\(phrases.count) phrases)")
 }

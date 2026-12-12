@@ -160,6 +160,10 @@
   "set.place.delete_body": "Their sky, widgets and reminders go too. You can add {name} again anytime.",
   "set.cancel": "Cancel",
   "set.place.reorder_hint": "Drag to change the order.",
+  "set.place.contact_link": "Link a contact",
+  "set.place.contact_change": "Choose another number",
+  "set.place.contact_remove": "Unlink contact",
+  "set.place.contact_footer": "Only the number you pick is saved, on this iPhone.",
   "set.photo": "Photo",
   "set.photo_add": "Add photo",
   "set.photo_change": "Choose another photo",
@@ -238,5 +242,12 @@
   "web.place.index_error": "The city list could not be loaded. Please reload the page.",
   "web.place.no_results": "No city found for that search.",
   "web.error404.title": "This page does not exist",
-  "web.error404.body": "Go back to the start page to find your way."
+  "web.error404.body": "Go back to the start page to find your way.",
+  "call.phone": "Call",
+  "call.facetime": "FaceTime",
+  "call.whatsapp": "WhatsApp",
+  "plan.hint": "Drag along the bars to plan a call.",
+  "plan.line": "Your {home} is {their} for {name}",
+  "plan.you_asleep": "Outside your waking hours",
+  "plan.label": "Plan a call"
 }
