@@ -21,9 +21,13 @@ struct SkyAwayApp: App {
             container = try! PlaceStore.makeContainer(inMemory: true)
         }
         let notificationCenter = Self.notificationCenter()
+        var networked = AppConfig.networkEnabled
+        #if DEBUG || PERF_SEED
+        if DebugLaunch.seedsPlaces { networked = false }
+        #endif
         let model = AppModel(store: PlaceStore(container: container), settings: .shared,
                              cache: AppGroup.placeFileCache(),
-                             http: AppConfig.networkEnabled ? URLSessionHTTPClient() : nil,
+                             http: networked ? URLSessionHTTPClient() : nil,
                              push: PushSetup.isEnabled ? FCMPushTransport() : LoggingPushTransport(),
                              notificationCenter: notificationCenter,
                              onNotificationsAuthorized: { PushRegistration.register() })
