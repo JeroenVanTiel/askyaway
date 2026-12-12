@@ -15,7 +15,7 @@ final class MomentTextTests: XCTestCase {
     func testFirstSnowUsesTheDisplayName() throws {
         let text = try XCTUnwrap(MomentText.make(type: "first_snow", name: "Lena", city: "Kraków", lookup: catalogue("en")))
         XCTAssertEqual(text.title, "First snow in Kraków")
-        XCTAssertTrue(text.body.contains("snow where Lena is"), text.body)
+        XCTAssertTrue(text.body.contains("snowing near Lena"), text.body)
     }
 
     func testEveryPushTypeHasTextInEnglishAndDutch() throws {
