@@ -41,7 +41,7 @@ final class PhotoSnapshotTests: XCTestCase {
     func testPhotoAtAccessibilityXXXL() throws {
         assertSnapshot(try panel(1), size: CGSize(width: 390, height: 560), named: "photo_panel_xxxl",
                        dynamicType: AccessibilityLayoutTests.xxxl)
-        assertSnapshot(try theirDay(), size: CGSize(width: 390, height: 2300), named: "photo_theirday_xxxl",
+        assertSnapshot(try theirDay(), size: CGSize(width: 390, height: 2600), named: "photo_theirday_xxxl",
                        dynamicType: AccessibilityLayoutTests.xxxl)
     }
 

@@ -79,11 +79,12 @@ struct TheirDayHeader: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        MinimumAspectLayout(ratio: 3.0 / 2.0) {
+        // At accessibility sizes the card is taller (0.6) and the clock sits below the bottom line, on
+        // the ground: it keeps the clock clear of the clouds at large text sizes (owner decision 2026-12-12).
+        MinimumAspectLayout(ratio: typeSize.isAccessibilitySize ? 0.6 : 3.0 / 2.0) {
             VStack(alignment: .leading, spacing: 2) {
                 if typeSize.isAccessibilitySize {
                     nameAndCity
-                    clock.padding(.top, 4)
                 } else {
                     HStack(alignment: .top, spacing: 12) {
                         // Room for the name and a two-line city: the clock scales down instead of
@@ -97,7 +98,10 @@ struct TheirDayHeader: View {
                     .font(.body)
                     .fixedSize(horizontal: false, vertical: true)
                     // Leave the photo window on the hill free.
-                    .padding(.trailing, day.photo == nil ? 0 : SkyPhotoLayer.textReserve)
+                    .padding(.trailing, photoReserve)
+                if typeSize.isAccessibilitySize {
+                    clock.padding(.top, 4).padding(.trailing, photoReserve)
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .foregroundStyle(Theme.onSky)
@@ -125,6 +129,8 @@ struct TheirDayHeader: View {
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("theirday.header")
     }
+
+    private var photoReserve: CGFloat { day.photo == nil ? 0 : SkyPhotoLayer.textReserve }
 
     private var nameAndCity: some View {
         VStack(alignment: .leading, spacing: 2) {

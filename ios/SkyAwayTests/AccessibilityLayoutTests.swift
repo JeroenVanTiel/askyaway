@@ -32,7 +32,7 @@ final class AccessibilityLayoutTests: XCTestCase {
         let view = TheirDayContent(day: try TheirDayTests.model(), animated: false)
             .frame(maxHeight: .infinity, alignment: .top)
             .background(Theme.background)
-        assertSnapshot(view, size: CGSize(width: 390, height: 2300), named: "theirday_xxxl", dynamicType: Self.xxxl)
+        assertSnapshot(view, size: CGSize(width: 390, height: 2600), named: "theirday_xxxl", dynamicType: Self.xxxl)
     }
 
     @MainActor
