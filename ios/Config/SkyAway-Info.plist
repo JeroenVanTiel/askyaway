@@ -9,6 +9,12 @@
 		<string>mailto</string>
 		<string>whatsapp</string>
 	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<!-- Theme.background, light and dark: the start blends into the first screen. -->
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>
