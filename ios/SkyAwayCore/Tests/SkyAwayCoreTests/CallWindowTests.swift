@@ -191,3 +191,29 @@ final class CallWindowTests: XCTestCase {
         XCTAssertTrue(WakingHours(start: 420, end: 420).contains(minute: 100), "start == end means all day")
     }
 }
+
+/// Plan a call: the status for a dragged moment and the half-hour snap.
+final class PlanCallTests: XCTestCase {
+    let amsterdam = TimeZone(identifier: "Europe/Amsterdam")!
+    let cebu = TimeZone(identifier: "Asia/Manila")!
+    let standard = WakingHours(start: 7 * 60, end: 23 * 60)
+
+    func date(_ iso: String) -> Date { Date(timeIntervalSince1970: parseISO8601Millis(iso)! / 1000) }
+
+    func key(_ iso: String) -> String {
+        CallWindow.planStatusKey(at: date(iso), home: amsterdam, homeHours: standard, place: cebu, placeHours: standard)
+    }
+
+    func testStatuses() {
+        XCTAssertEqual(key("2026-11-30T09:00:00+01:00"), "badge.good_time")   // 16:00 in Cebu
+        XCTAssertEqual(key("2026-11-30T18:00:00+01:00"), "badge.late")        // 01:00 in Cebu
+        XCTAssertEqual(key("2026-11-30T22:00:00+01:00"), "badge.early")       // 05:00 in Cebu
+        XCTAssertEqual(key("2026-11-30T04:00:00+01:00"), "plan.you_asleep")   // 11:00 in Cebu
+    }
+
+    func testSnapToHalfHour() {
+        XCTAssertEqual(CallWindow.snap(date("2026-11-30T09:14:00+01:00")), date("2026-11-30T09:00:00+01:00"))
+        XCTAssertEqual(CallWindow.snap(date("2026-11-30T09:16:00+01:00")), date("2026-11-30T09:30:00+01:00"))
+        XCTAssertEqual(CallWindow.snap(date("2026-11-30T09:50:00+05:30")), date("2026-11-30T10:00:00+05:30"))
+    }
+}

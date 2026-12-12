@@ -91,6 +91,21 @@ public enum CallWindow {
         return Double(offset) < Double(gapLength) / 2 ? .late : .early
     }
 
+    /// Status for a planned moment on Their day: the badge at that moment, or "plan.you_asleep" when
+    /// they are awake but it is outside your waking hours (the case the badge leaves blank).
+    public static func planStatusKey(at date: Date, home: TimeZone, homeHours: WakingHours,
+                                     place: TimeZone, placeHours: WakingHours) -> String {
+        badge(now: date, home: home, homeHours: homeHours, place: place, placeHours: placeHours).stringKey
+            ?? "plan.you_asleep"
+    }
+
+    /// A planned moment rounded to the nearest `minutes` step of absolute time (half hours line up
+    /// with whole and half-hour time zones).
+    public static func snap(_ date: Date, minutes: Int = 30) -> Date {
+        let step = TimeInterval(minutes * 60)
+        return Date(timeIntervalSinceReferenceDate: (date.timeIntervalSinceReferenceDate / step).rounded() * step)
+    }
+
     // MARK: helpers
 
     static func calendar(_ tz: TimeZone) -> Calendar {

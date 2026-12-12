@@ -16,7 +16,10 @@ struct TheirDayScreen: View {
                     name: place.name, city: place.city, file: model.file(for: place), now: now,
                     unit: model.temperatureUnit, homeTimeZone: model.homeTimeZone, homeHours: model.homeHours,
                     placeHours: model.hours(for: place)).with(photo: place.photo),
-                    quietMoments: model.quietMoments(for: place, now: now)) { momentId in
+                    quietMoments: model.quietMoments(for: place, now: now),
+                    contact: CallContact(number: place.callNumber, onLink: {
+                        ContactPicker.present { try? model.setCallNumber($0, for: place) }
+                    })) { momentId in
                     model.presentedCard = CardRef(placeId: place.id, momentId: momentId)
                 }
             }
@@ -31,11 +34,13 @@ struct TheirDayView: View {
     var day: TheirDayModel
     var animated = true
     var quietMoments: [QuietMoment] = []
+    var contact: CallContact? = nil
     var onOpenMoment: (String) -> Void = { _ in }
 
     var body: some View {
         ScrollView {
-            TheirDayContent(day: day, animated: animated, quietMoments: quietMoments, onOpenMoment: onOpenMoment)
+            TheirDayContent(day: day, animated: animated, quietMoments: quietMoments, contact: contact,
+                            onOpenMoment: onOpenMoment)
         }
     }
 }
@@ -46,6 +51,7 @@ struct TheirDayContent: View {
     var day: TheirDayModel
     var animated = true
     var quietMoments: [QuietMoment] = []
+    var contact: CallContact? = nil
     var onOpenMoment: (String) -> Void = { _ in }
 
     var body: some View {
@@ -55,7 +61,7 @@ struct TheirDayContent: View {
                 Text(verbatim: title).font(.title2.bold()).foregroundStyle(Theme.ink)
                     .accessibilityAddTraits(.isHeader)
             }
-            DaylightCard(day: day)
+            DaylightCard(day: day, contact: contact)
             ForecastTilesRow(tiles: day.tiles, ground: day.ground)
             SuppressedMomentsSlot(moments: quietMoments, onOpen: onOpenMoment)
             if !day.comingUp.isEmpty {
@@ -155,12 +161,18 @@ struct TheirDayHeader: View {
 /// Their 24 hours (night, twilight, day) over your waking overlap, with the call window line.
 struct DaylightCard: View {
     var day: TheirDayModel
+    var contact: CallContact? = nil
+    /// The moment under the finger while dragging along the bars; nil snaps back to now.
+    @State private var planned: Date?
+    /// The moment VoiceOver has adjusted to (half-hour steps).
+    @State private var spoken: Date?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             TickLabels(ticks: day.ticks, label: \.placeLabel)
             DaylightBar(band: day.band)
                 .frame(height: 36)
+                .overlay { planLayer }
             sunLine
             if let caption = day.theirTimeCaption {
                 Text(verbatim: caption).font(.subheadline).foregroundStyle(Theme.inkSecondary)
@@ -168,13 +180,18 @@ struct DaylightCard: View {
             }
             CallWindowBar(span: day.callWindowSpan)
                 .frame(height: 36)
+                .overlay { planLayer }
                 .padding(.top, 8)
             TickLabels(ticks: day.ticks, label: \.homeLabel)
+            planRow
             if let caption = day.yourTimeCaption {
                 Text(verbatim: caption).font(.subheadline).foregroundStyle(Theme.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             callLine
+            if let contact {
+                CallButtonsRow(number: contact.number, onLink: contact.onLink)
+            }
             if let offset = day.offsetLine {
                 Text(verbatim: offset).font(.subheadline).foregroundStyle(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -185,6 +202,62 @@ struct DaylightCard: View {
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous).strokeBorder(Theme.hairline)
+        }
+    }
+
+    /// Drag target and marker on a bar. The marker sits on both bars at the same moment.
+    @ViewBuilder private var planLayer: some View {
+        if let planner = day.planner {
+            GeometryReader { geo in
+                ZStack(alignment: .topLeading) {
+                    Color.clear.contentShape(Rectangle())
+                    if let planned {
+                        Capsule()
+                            .fill(Color.white)
+                            .frame(width: 4, height: geo.size.height + 8)
+                            .shadow(color: .black.opacity(0.35), radius: 1.5)
+                            .position(x: planner.fraction(of: planned) * geo.size.width, y: geo.size.height / 2)
+                    }
+                }
+                .gesture(
+                    DragGesture(minimumDistance: 4)
+                        .onChanged { value in
+                            let f = min(1, max(0, value.location.x / max(geo.size.width, 1)))
+                            let date = planner.date(at: f)
+                            if date != planned { planned = date }
+                        }
+                        .onEnded { _ in
+                            withAnimation(.easeOut(duration: 0.25)) { planned = nil }
+                        }
+                )
+            }
+            .sensoryFeedback(.selection, trigger: planned)
+            .environment(\.layoutDirection, .leftToRight)
+            .accessibilityHidden(true)
+        }
+    }
+
+    /// "Drag along the bars to plan a call.", or the planned line while dragging. For VoiceOver this
+    /// is "Plan a call", adjustable in half-hour steps.
+    @ViewBuilder private var planRow: some View {
+        if let planner = day.planner {
+            Text(verbatim: planned.map(planner.line(at:)) ?? Copy.text("plan.hint"))
+                .font(.subheadline)
+                .monospacedDigit()
+                .foregroundStyle(planned == nil ? Theme.inkSecondary : Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement()
+                .accessibilityLabel(Text(verbatim: Copy.text("plan.label")))
+                .accessibilityValue(Text(verbatim: planner.line(at: spoken ?? planner.date(at: 0))))
+                .accessibilityAdjustableAction { direction in
+                    let base = spoken ?? planner.date(at: 0)
+                    switch direction {
+                    case .increment: spoken = planner.clamp(base + TheirDayModel.CallPlanner.step)
+                    case .decrement: spoken = planner.clamp(base - TheirDayModel.CallPlanner.step)
+                    @unknown default: break
+                    }
+                }
+                .accessibilityIdentifier("theirday.plan")
         }
     }
 
