@@ -86,7 +86,9 @@ struct TheirDayHeader: View {
                     clock.padding(.top, 4)
                 } else {
                     HStack(alignment: .top, spacing: 12) {
-                        nameAndCity.frame(maxWidth: .infinity, alignment: .leading)
+                        // Room for the name and a two-line city: the clock scales down instead of
+                        // squeezing them (an 84 pt clock alone left "Mam / a" on a phone).
+                        nameAndCity.frame(minWidth: 128, maxWidth: .infinity, alignment: .leading)
                         clock.layoutPriority(1)
                     }
                 }
