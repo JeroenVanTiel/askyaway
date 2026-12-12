@@ -34,9 +34,8 @@ max_batch_timeout = 5
 crons = ["0 */3 * * *", "*/10 * * * *", "0 3 * * *"]
 
 [vars]
-# MET Norway requires an identifying User-Agent. The owner must replace the contact below with a
-# real one before production (see pipeline/README.md).
-MET_USER_AGENT = "ASkyAway/0.1 (+https://example.invalid/contact)"
+# MET Norway requires an identifying User-Agent with a working contact.
+MET_USER_AGENT = "ASkyAway/0.1 (+https://askyaway.app/contact)"
 BUILD_VERSION = "dev"
 # Feature flag hazards_gdacs (OQ-04). Default off; set to "true" to enable GDACS hazard alerts.
 hazards_gdacs = "false"

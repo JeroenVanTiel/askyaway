@@ -35,10 +35,10 @@ No other method is routed; POST, PUT, PATCH and DELETE answer 405 without readin
 Secrets are referenced by name only and set with `wrangler secret put`: `OPEN_METEO_KEY` (optional;
 the free endpoint is used when absent) and `FCM_SERVICE_ACCOUNT` (S06). CI runs gitleaks.
 
-**Before production the owner must set a real contact in `MET_USER_AGENT`** (`wrangler.toml`
-`[vars]` or an environment override). The default `ASkyAway/0.1 (+https://example.invalid/contact)`
-is a placeholder, and MET Norway may block clients without a working contact. Open-Meteo's free
-endpoint is non-commercial only (OQ-03): set `OPEN_METEO_KEY` for a commercial plan.
+`MET_USER_AGENT` (`wrangler.toml` `[vars]`) carries the contact MET Norway requires:
+`https://askyaway.app/contact`. That page must exist and work. Open-Meteo's free endpoint is
+non-commercial only (OQ-03); the free endpoint is used for now (owner decision, 2026-12-12). Set
+`OPEN_METEO_KEY` for a commercial plan before the paid launch.
 
 ## Tests
 
