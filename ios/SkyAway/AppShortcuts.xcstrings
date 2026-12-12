@@ -18,12 +18,12 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Is het een goed moment om ${place} te bellen in ${applicationName}"
+            "value" : "Is dit een goed moment om ${place} te bellen in ${applicationName}"
           }
         }
       }
     },
-    "Show ${place}'s sky in ${applicationName}" : {
+    "Show ${place}’s sky in ${applicationName}" : {
       "extractionState" : "manual",
       "localizations" : {
         "nl" : {

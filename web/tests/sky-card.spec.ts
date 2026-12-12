@@ -30,11 +30,11 @@ test.describe("known city, English", () => {
     await expect(page.getByTestId("card-city")).toHaveText("Cebu City");
     await expect(page.getByTestId("card-time")).toHaveText("23:30");
     await expect(page.getByTestId("card-summary")).toHaveText(s["wx.partly_cloudy.none.night"]!);
-    await expect(page.getByTestId("card-line")).toHaveText(/^Sunday · .*25.* · Partly cloudy tonight$/);
+    await expect(page.getByTestId("card-line")).toHaveText(/^Sunday · .*25.* · Partly cloudy$/);
     const svg = page.locator("svg[data-sky]");
     await expect(svg).toHaveCount(1);
     await expect(svg).toHaveAttribute("role", "img");
-    await expect(svg).toHaveAttribute("aria-label", /^Cebu City, 23:30, .*25.*, Partly cloudy tonight$/);
+    await expect(svg).toHaveAttribute("aria-label", /^Cebu City, 23:30, .*25.*, Partly cloudy$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.getByRole("link", { name: s["web.landing.cta.appstore"]! })).toHaveAttribute("href", /^https:\/\//);
     await expect(page.getByRole("link", { name: s["web.landing.cta.playstore"]! })).toHaveAttribute("href", /^https:\/\//);

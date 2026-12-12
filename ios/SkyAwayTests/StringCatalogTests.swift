@@ -30,9 +30,9 @@ final class StringCatalogTests: XCTestCase {
 
     func testPlaceholdersAreFilledByName() {
         XCTAssertEqual(L10n.string("onb.preview_caption", ["city": "Cebu City"], locale: "en"),
-                       "The sky over Cebu City right now")
+                       "The sky over Cebu City now")
         XCTAssertEqual(L10n.string("moment.first_snow.body", ["name": "Lena"], locale: "en"),
-                       "It has started to snow where Lena is.")
+                       "It has started snowing near Lena.")
     }
 
     /// `{app}` is the brand placeholder (the app name is not final): it comes from `web.brand`.

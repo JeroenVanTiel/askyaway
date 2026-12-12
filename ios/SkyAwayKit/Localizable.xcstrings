@@ -7,13 +7,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{name} is awake now. Good time to call."
+            "value" : "Good time to call {name}."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{name} is nu wakker. Goed moment om te bellen."
+            "value" : "Goed moment om {name} te bellen."
           }
         }
       }
@@ -30,7 +30,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nog vroeg daar"
+            "value" : "Nog vroeg"
           }
         }
       }
@@ -47,7 +47,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goed moment om te bellen"
+            "value" : "Goed belmoment"
           }
         }
       }
@@ -64,7 +64,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laat daar"
+            "value" : "Al laat"
           }
         }
       }
@@ -160,13 +160,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your line"
+            "value" : "Your message"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jouw regel"
+            "value" : "Jouw bericht"
           }
         }
       }
@@ -200,7 +200,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verstuur met je eigen app"
+            "value" : "Verstuur via berichten-app"
           }
         }
       }
@@ -211,13 +211,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens your own messaging app. {app} never sees what you write."
+            "value" : "Share via your own messaging app. {app} never sees what you write."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opent je eigen berichtenapp. {app} ziet nooit wat je schrijft."
+            "value" : "Deel via je eigen apps. Je bericht gaat niet naar de servers van {app}."
           }
         }
       }
@@ -234,7 +234,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een blik op de lucht, via {app}"
+            "value" : "Even dichtbij, via {app}"
           }
         }
       }
@@ -245,13 +245,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cold snap"
+            "value" : "Cold snap ahead"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Koudegolf"
+            "value" : "Strenge kou op komst"
           }
         }
       }
@@ -296,13 +296,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weather warning"
+            "value" : "Hazard alert"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weerwaarschuwing"
+            "value" : "Waarschuwing"
           }
         }
       }
@@ -313,13 +313,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Heat wave"
+            "value" : "Heatwave ahead"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hittegolf"
+            "value" : "Hittegolf op komst"
           }
         }
       }
@@ -336,7 +336,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Morgen feestdag"
+            "value" : "Morgen een feestdag"
           }
         }
       }
@@ -347,13 +347,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Storm"
+            "value" : "Storm expected"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Storm"
+            "value" : "Storm verwacht"
           }
         }
       }
@@ -370,7 +370,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hun lucht"
+            "value" : "De lucht daar"
           }
         }
       }
@@ -432,13 +432,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coming up there"
+            "value" : "Coming up"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Binnenkort daar"
+            "value" : "Binnenkort"
           }
         }
       }
@@ -636,13 +636,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It has turned bitterly cold where {name} is."
+            "value" : "Very cold days are forecast near {name}."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Het is bitter koud geworden bij {name}."
+            "value" : "Erg koude dagen verwacht bij {name}."
           }
         }
       }
@@ -653,13 +653,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cold snap in {city}"
+            "value" : "Cold snap ahead in {city}"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kou-inval in {city}"
+            "value" : "Strenge kou op komst in {city}"
           }
         }
       }
@@ -670,13 +670,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An earthquake was felt near {name}. You may want to check in."
+            "value" : "An earthquake was felt near {name}. Consider checking in."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er is een aardbeving gevoeld bij {name}. Misschien even laten weten dat je aan ze denkt."
+            "value" : "Aardbeving bij {name}. Vraag hoe het gaat."
           }
         }
       }
@@ -704,7 +704,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It has started to snow where {name} is."
+            "value" : "It has started snowing near {name}."
           }
         },
         "nl" : {
@@ -738,13 +738,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An official warning is active where {name} is."
+            "value" : "A warning is active for {name}’s area."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er is een officiële waarschuwing actief bij {name}."
+            "value" : "Er geldt een waarschuwing bij {name}."
           }
         }
       }
@@ -755,13 +755,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weather warning for {city}"
+            "value" : "Hazard alert for {city}"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weerswaarschuwing voor {city}"
+            "value" : "Waarschuwing voor {city}"
           }
         }
       }
@@ -772,13 +772,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It is unusually hot where {name} is."
+            "value" : "Very hot days are forecast near {name}."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Het is ongewoon heet bij {name}."
+            "value" : "Erg warme dagen verwacht bij {name}."
           }
         }
       }
@@ -789,13 +789,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Heat wave in {city}"
+            "value" : "Heat wave ahead in {city}"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hittegolf in {city}"
+            "value" : "Hittegolf op komst in {city}"
           }
         }
       }
@@ -829,7 +829,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Morgen is het {holiday} in {city}"
+            "value" : "Morgen: {holiday} in {city}"
           }
         }
       }
@@ -840,13 +840,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A storm is passing over {name}."
+            "value" : "Storm and strong gusts are forecast near {name}."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er trekt een storm over {name}."
+            "value" : "Storm en zware windstoten verwacht bij {name}."
           }
         }
       }
@@ -857,13 +857,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Storm in {city}"
+            "value" : "Storm expected in {city}"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Storm in {city}"
+            "value" : "Storm verwacht in {city}"
           }
         }
       }
@@ -880,7 +880,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alleen ter informatie. Volg de officiële lokale waarschuwingen."
+            "value" : "Alleen ter informatie. Volg officiële lokale waarschuwingen."
           }
         }
       }
@@ -891,7 +891,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{hours} h ahead"
+            "value" : "{hours}h ahead"
           }
         },
         "nl" : {
@@ -908,7 +908,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{hours} h behind"
+            "value" : "{hours}h behind"
           }
         },
         "nl" : {
@@ -931,7 +931,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vanaf {day} loopt {name} {new} in plaats van {old}."
+            "value" : "Vanaf {day} bij {name}: {new} (was {old})."
           }
         }
       }
@@ -959,13 +959,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "on your time"
+            "value" : "same time as you"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "gelijk met jou"
+            "value" : "dezelfde tijd als jij"
           }
         }
       }
@@ -976,13 +976,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "City"
+            "value" : "Place"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stad"
+            "value" : "Plaats"
           }
         }
       }
@@ -993,13 +993,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Where are they?"
+            "value" : "Which city?"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Waar wonen ze?"
+            "value" : "Waar zijn ze?"
           }
         }
       }
@@ -1016,7 +1016,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toon hun lucht"
+            "value" : "Bekijk de lucht daar"
           }
         }
       }
@@ -1027,13 +1027,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stays on this phone."
+            "value" : "Saved on your device."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blijft op deze telefoon."
+            "value" : "Blijft op dit apparaat."
           }
         }
       }
@@ -1078,7 +1078,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The sky over {city} right now"
+            "value" : "The sky over {city} now"
           }
         },
         "nl" : {
@@ -1095,13 +1095,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No account and no location access. You choose a city, not a person."
+            "value" : "No account or location access. Just pick a city."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geen account en geen toegang tot je locatie. Je kiest een stad, geen persoon."
+            "value" : "Geen account of locatietoegang. Kies een plaats."
           }
         }
       }
@@ -1118,7 +1118,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "nu {time}"
+            "value" : "{time} nu"
           }
         }
       }
@@ -1146,13 +1146,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touch and hold your home screen, tap the add button, and choose {app}. Their sky will be there every time you look."
+            "value" : "Touch and hold your home screen, then add a {app} widget."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Houd je beginscherm ingedrukt, tik op de plusknop en kies {app}. Zo zie je hun lucht elke keer dat je kijkt."
+            "value" : "Houd je beginscherm ingedrukt en voeg een widget van {app} toe."
           }
         }
       }
@@ -1186,7 +1186,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Houd hun lucht op je beginscherm"
+            "value" : "Zet de lucht daar op je beginscherm"
           }
         }
       }
@@ -1197,13 +1197,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add as many places as you like and never miss a moment."
+            "value" : "Keep all your loved ones close and never miss a moment."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voeg zoveel plekken toe als je wilt en mis geen enkel moment."
+            "value" : "Houd al je dierbaren dichtbij en mis geen enkel moment."
           }
         }
       }
@@ -1237,7 +1237,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eenmalig"
+            "value" : "Levenslang"
           }
         }
       }
@@ -1333,13 +1333,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yearly and monthly renew automatically until you cancel in Settings at least 24 hours before the period ends. Lifetime is a one-time purchase."
+            "value" : "Monthly and yearly plans auto-renew. Cancel in Settings at least 24 hours before renewal. Lifetime is a one-time purchase."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jaarlijks en maandelijks worden automatisch verlengd tot je opzegt in Instellingen, uiterlijk 24 uur voor het einde van de periode. Levenslang is een eenmalige aankoop."
+            "value" : "Maand- en jaarabonnementen worden automatisch verlengd. Zeg minstens 24 uur vóór verlenging op via Instellingen. Levenslang is een eenmalige aankoop."
           }
         }
       }
@@ -1384,7 +1384,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Free for {days} days, then {price} a year."
+            "value" : "{days} days free, then {price}/year."
           }
         },
         "nl" : {
@@ -1401,13 +1401,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cancel before the trial ends and you won't be charged. Renews yearly until you cancel in Settings."
+            "value" : "Cancel in Settings at least 24 hours before the trial ends to avoid charges. Auto-renews yearly."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeg je op voordat de proefperiode afloopt, dan betaal je niets. Wordt jaarlijks verlengd tot je opzegt in Instellingen."
+            "value" : "Zeg minstens 24 uur vóór het einde van de proefperiode op via Instellingen om kosten te voorkomen. Jaarlijkse automatische verlenging."
           }
         }
       }
@@ -1469,13 +1469,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "About and attribution"
+            "value" : "About & sources"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Over de app en bronvermelding"
+            "value" : "Over de app en bronnen"
           }
         }
       }
@@ -1486,13 +1486,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weather, holiday and city data come from these open sources."
+            "value" : "Sources for weather, holidays and city data."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weer-, feestdag- en plaatsgegevens komen uit deze open bronnen."
+            "value" : "Bronnen voor weer, feestdagen en steden."
           }
         }
       }
@@ -1503,13 +1503,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remind me when {name} wakes up"
+            "value" : "Call reminder for {name}"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Herinner me als {name} wakker wordt"
+            "value" : "Belherinnering voor {name}"
           }
         }
       }
@@ -1679,7 +1679,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plotselinge kou"
+            "value" : "Extreme kou"
           }
         }
       }
@@ -1724,13 +1724,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weather warnings"
+            "value" : "Hazard alerts"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weerwaarschuwingen"
+            "value" : "Waarschuwingen"
           }
         }
       }
@@ -1747,7 +1747,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hittegolven"
+            "value" : "Extreme hitte"
           }
         }
       }
@@ -1758,13 +1758,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Holidays there"
+            "value" : "Holidays"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Feestdagen daar"
+            "value" : "Feestdagen"
           }
         }
       }
@@ -1781,7 +1781,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Herinneringen aan bijzondere dagen"
+            "value" : "Bijzondere dagen"
           }
         }
       }
@@ -1815,7 +1815,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stormen"
+            "value" : "Storm en zware windstoten"
           }
         }
       }
@@ -1826,7 +1826,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Turn on in Settings"
+            "value" : "Enable in Settings"
           }
         },
         "nl" : {
@@ -1877,13 +1877,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose another photo"
+            "value" : "Change photo"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Andere foto kiezen"
+            "value" : "Foto wijzigen"
           }
         }
       }
@@ -1894,13 +1894,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The photo stays on this phone."
+            "value" : "The photo stays on this device."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De foto blijft op deze telefoon."
+            "value" : "De foto blijft op dit apparaat."
           }
         }
       }
@@ -1928,7 +1928,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove the photo of {name}?"
+            "value" : "Remove {name}’s photo?"
           }
         },
         "nl" : {
@@ -1945,13 +1945,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose another number"
+            "value" : "Change number"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ander nummer kiezen"
+            "value" : "Nummer wijzigen"
           }
         }
       }
@@ -1962,13 +1962,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only the number you pick is saved, on this iPhone."
+            "value" : "The app keeps only the number you pick, not the rest of the contact. It stays on this device."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alleen het nummer dat je kiest wordt bewaard, op deze iPhone."
+            "value" : "De app bewaart alleen het nummer dat je kiest, niet de rest van je contact. Het blijft op dit apparaat."
           }
         }
       }
@@ -2013,7 +2013,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete"
+            "value" : "Remove"
           }
         },
         "nl" : {
@@ -2030,13 +2030,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Their sky, widgets and reminders go too. You can add {name} again anytime."
+            "value" : "This removes their sky, widgets and reminders. You can add {name} again."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hun lucht, widgets en herinneringen verdwijnen ook. Je kunt {name} altijd opnieuw toevoegen."
+            "value" : "De lucht, widgets en meldingen verdwijnen. Je kunt {name} opnieuw toevoegen."
           }
         }
       }
@@ -2047,7 +2047,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete {name}"
+            "value" : "Remove {name}"
           }
         },
         "nl" : {
@@ -2064,7 +2064,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete {name}?"
+            "value" : "Remove {name}?"
           }
         },
         "nl" : {
@@ -2115,13 +2115,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "People"
+            "value" : "Loved ones"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mensen"
+            "value" : "Dierbaren"
           }
         }
       }
@@ -2155,7 +2155,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aankopen zijn hersteld"
+            "value" : "Aankopen hersteld"
           }
         }
       }
@@ -2166,13 +2166,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't restore. Try again."
+            "value" : "Restore failed. Try again."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Herstellen lukte niet. Probeer het opnieuw."
+            "value" : "Herstellen mislukt. Probeer opnieuw."
           }
         }
       }
@@ -2302,13 +2302,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weather warnings and earthquakes in {app} are for information only. Always follow official warnings and local authorities."
+            "value" : "Hazard alerts in {app} are for information only. Always follow official warnings and local authorities."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weerwaarschuwingen en aardbevingen in {app} zijn alleen ter informatie. Volg altijd de officiële waarschuwingen en de lokale autoriteiten."
+            "value" : "Waarschuwingen in {app} zijn alleen ter informatie. Volg altijd officiële waarschuwingen en lokale autoriteiten."
           }
         }
       }
@@ -2325,7 +2325,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Is het een goed moment om {place} te bellen in {app}"
+            "value" : "Is dit een goed moment om {place} te bellen in {app}"
           }
         }
       }
@@ -2353,7 +2353,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show {place}'s sky in {app}"
+            "value" : "Show {place}’s sky in {app}"
           }
         },
         "nl" : {
@@ -2421,7 +2421,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It is still early where {name} is: {time}."
+            "value" : "It is still early for {name}: {time}."
           }
         },
         "nl" : {
@@ -2438,13 +2438,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yes, it is a good time to call {name}. It is {time} there."
+            "value" : "Yes, now is a good time to call {name}. It is {time} there."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ja, het is een goed moment om {name} te bellen. Het is daar {time}."
+            "value" : "Ja, nu is een goed moment om {name} te bellen. Het is daar {time}."
           }
         }
       }
@@ -2455,13 +2455,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{name} is awake, but it is outside your own waking hours."
+            "value" : "It is within {name}’s waking hours, but not yours."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{name} is wakker, maar het valt buiten je eigen wakkere uren."
+            "value" : "Het valt binnen de wakkere uren van {name}, maar niet die van jou."
           }
         }
       }
@@ -2472,13 +2472,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It is late where {name} is: {time}."
+            "value" : "It is late for {name}: {time}."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Het is laat bij {name}: {time}."
+            "value" : "Het is al laat bij {name}: {time}."
           }
         }
       }
@@ -2495,7 +2495,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hier is de lucht bij {name}."
+            "value" : "Zo ziet de lucht bij {name} eruit."
           }
         }
       }
@@ -2546,7 +2546,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goed moment om te bellen?"
+            "value" : "Goed belmoment?"
           }
         }
       }
@@ -2563,7 +2563,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toon hun lucht"
+            "value" : "Bekijk de lucht daar"
           }
         }
       }
@@ -2574,13 +2574,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Time at a place"
+            "value" : "Local time"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tijd bij iemand"
+            "value" : "Lokale tijd"
           }
         }
       }
@@ -2614,7 +2614,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goed moment om te bellen: {day} {range}"
+            "value" : "Goed belmoment: {day} {range}"
           }
         }
       }
@@ -2659,13 +2659,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Their next 24 hours"
+            "value" : "Next 24 hours"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hun komende 24 uur"
+            "value" : "Komende 24 uur"
           }
         }
       }
@@ -2676,13 +2676,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Next shared hours: {day} {range}"
+            "value" : "Next call window: {day} {range}"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Volgende gedeelde uren: {day} {range}"
+            "value" : "Volgend belmoment: {day} {range}"
           }
         }
       }
@@ -2699,7 +2699,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vandaag geen gedeelde wakkere uren"
+            "value" : "Vandaag geen geschikt belmoment"
           }
         }
       }
@@ -2710,13 +2710,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quiet moments"
+            "value" : "Moments"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stille momenten"
+            "value" : "Momenten"
           }
         }
       }
@@ -2733,7 +2733,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hun tijd. Zonsopkomst {sunrise}, zonsondergang {sunset}."
+            "value" : "Tijd daar. Zonsopkomst {sunrise}, zonsondergang {sunset}."
           }
         }
       }
@@ -2744,13 +2744,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your time. The bar shows when you are both awake."
+            "value" : "Your time. The bar shows suggested call times."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jouw tijd. De balk laat zien wanneer jullie allebei wakker zijn."
+            "value" : "Jouw tijd. De balk toont de beste belmomenten."
           }
         }
       }
@@ -2761,13 +2761,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your free trial ends in 2 days. After that it's {price} a year. You can cancel in Settings before then."
+            "value" : "Free trial ends in 2 days, then {price}/year. Cancel in Settings at least 24 hours before it ends."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je gratis proefperiode eindigt over 2 dagen. Daarna is het {price} per jaar. Je kunt vóór die tijd opzeggen in Instellingen."
+            "value" : "Gratis proefperiode eindigt over 2 dagen, daarna {price} per jaar. Zeg minstens 24 uur vóór het einde op via Instellingen."
           }
         }
       }
@@ -2795,13 +2795,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The sky could not be loaded right now. Please try again later."
+            "value" : "Couldn’t load the sky. Try again later."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De lucht kon nu niet worden geladen. Probeer het later opnieuw."
+            "value" : "Lucht laden mislukt. Probeer later opnieuw."
           }
         }
       }
@@ -2812,13 +2812,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep their sky close with A Sky Away"
+            "value" : "Stay close with A Sky Away"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Houd hun lucht dichtbij met A Sky Away"
+            "value" : "Blijf dichtbij met A Sky Away"
           }
         }
       }
@@ -2846,13 +2846,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loading the sky..."
+            "value" : "Loading sky…"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De lucht wordt geladen..."
+            "value" : "Lucht laden…"
           }
         }
       }
@@ -2863,13 +2863,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Go back to the start page to find your way."
+            "value" : "Go back to the home page."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ga terug naar de startpagina om je weg te vinden."
+            "value" : "Terug naar de startpagina."
           }
         }
       }
@@ -2886,7 +2886,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deze pagina bestaat niet"
+            "value" : "Pagina niet gevonden"
           }
         }
       }
@@ -2931,13 +2931,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Sky Away shows the sky, the weather and the local time where the people you miss are."
+            "value" : "A Sky Away shows the sky, weather and local time where your loved ones are."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Sky Away toont de lucht, het weer en de lokale tijd waar de mensen zijn die je mist."
+            "value" : "A Sky Away toont de lucht, het weer en de lokale tijd bij je dierbaren."
           }
         }
       }
@@ -2948,13 +2948,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add the people you miss and the city they live in."
+            "value" : "Add a loved one and choose their city."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voeg de mensen toe die je mist, met de stad waar ze wonen."
+            "value" : "Voeg iemand toe en kies een plaats."
           }
         }
       }
@@ -2965,13 +2965,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Their sky appears, with the real weather and local time."
+            "value" : "See their sky, weather and local time."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hun lucht verschijnt, met het echte weer en de lokale tijd."
+            "value" : "Bekijk de lucht, het weer en de tijd daar."
           }
         }
       }
@@ -2982,13 +2982,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep it on your home screen and call when the time is right."
+            "value" : "Add a widget and find a good time to call."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zet hem op je beginscherm en bel wanneer het uitkomt."
+            "value" : "Voeg een widget toe en vind een goed belmoment."
           }
         }
       }
@@ -3016,13 +3016,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The sky, the weather and the local time where the people you miss are. See at a glance when it is a good time to call."
+            "value" : "See their sky, weather and local time. Know when to call."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De lucht, het weer en de lokale tijd waar de mensen zijn die je mist. Zie in één oogopslag wanneer het een goed moment is om te bellen."
+            "value" : "Bekijk de lucht, het weer en de tijd daar. Weet wanneer je kunt bellen."
           }
         }
       }
@@ -3033,13 +3033,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No account, no cookies, no trackers. Your places and names never leave your device."
+            "value" : "No account or location tracking. Names stay on your device. We fetch public city data."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geen account, geen cookies, geen trackers. Je plekken en namen verlaten je toestel nooit."
+            "value" : "Geen account of locatietracking. Namen blijven op je apparaat. We halen openbare stadsgegevens op."
           }
         }
       }
@@ -3050,13 +3050,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Private by design"
+            "value" : "Privacy by design"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Privé door ontwerp"
+            "value" : "Jouw privacy voorop"
           }
         }
       }
@@ -3067,13 +3067,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "See the sky over the people you miss"
+            "value" : "Their day, a little closer."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zie de lucht boven de mensen die je mist"
+            "value" : "Ver weg, een beetje dichterbij."
           }
         }
       }
@@ -3084,13 +3084,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Look up a city on the web"
+            "value" : "Explore a city online"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zoek een stad op het web"
+            "value" : "Bekijk een plaats online"
           }
         }
       }
@@ -3118,13 +3118,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Check the link, or look up a city on the web."
+            "value" : "Check the link or search for a city."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Controleer de link, of zoek een stad op het web."
+            "value" : "Controleer de link of zoek een plaats."
           }
         }
       }
@@ -3141,7 +3141,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We konden die plek niet vinden"
+            "value" : "Plaats niet gevonden"
           }
         }
       }
@@ -3152,13 +3152,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The city list could not be loaded. Please reload the page."
+            "value" : "Couldn’t load cities. Reload the page."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De stadslijst kon niet worden geladen. Laad de pagina opnieuw."
+            "value" : "Plaatsenlijst laden mislukt. Vernieuw de pagina."
           }
         }
       }
@@ -3169,13 +3169,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loading the city list..."
+            "value" : "Loading cities…"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De stadslijst wordt geladen..."
+            "value" : "Plaatsen laden…"
           }
         }
       }
@@ -3186,13 +3186,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No city found for that search."
+            "value" : "No cities found"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geen stad gevonden voor deze zoekopdracht."
+            "value" : "Geen plaatsen gevonden"
           }
         }
       }
@@ -3209,7 +3209,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Het zoeken gebeurt op dit apparaat. Er wordt niets verstuurd terwijl je typt."
+            "value" : "Je zoekt direct op je apparaat. Tijdens het typen wordt niets verstuurd."
           }
         }
       }
@@ -3226,7 +3226,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stad"
+            "value" : "Plaats"
           }
         }
       }
@@ -3237,13 +3237,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start typing, for example Vancouver"
+            "value" : "E.g. Vancouver"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Begin met typen, bijvoorbeeld Vancouver"
+            "value" : "Bijv. Vancouver"
           }
         }
       }
@@ -3254,13 +3254,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Look up a city"
+            "value" : "Find a city"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zoek een stad"
+            "value" : "Zoek een plaats"
           }
         }
       }
@@ -3288,13 +3288,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The sky, time and weather where they are."
+            "value" : "Their sky, local time and weather where they are."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De lucht, de tijd en het weer waar zij zijn."
+            "value" : "De lucht, tijd en het weer daar."
           }
         }
       }
@@ -3311,7 +3311,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hun lucht"
+            "value" : "De lucht daar"
           }
         }
       }
@@ -3356,13 +3356,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clear and sunny"
+            "value" : "Sunny"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Helder en zonnig"
+            "value" : "Zonnig"
           }
         }
       }
@@ -3407,7 +3407,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Heavy drizzle tonight"
+            "value" : "Heavy drizzle"
           }
         },
         "nl" : {
@@ -3424,7 +3424,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A light drizzle"
+            "value" : "Light drizzle"
           }
         },
         "nl" : {
@@ -3441,7 +3441,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A light drizzle tonight"
+            "value" : "Light drizzle"
           }
         },
         "nl" : {
@@ -3458,13 +3458,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Steady drizzle"
+            "value" : "Drizzle"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aanhoudende motregen"
+            "value" : "Motregen"
           }
         }
       }
@@ -3475,13 +3475,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Steady drizzle tonight"
+            "value" : "Drizzle"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aanhoudende motregen"
+            "value" : "Motregen"
           }
         }
       }
@@ -3509,13 +3509,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foggy tonight"
+            "value" : "Foggy"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mistige nacht"
+            "value" : "Mistig"
           }
         }
       }
@@ -3526,13 +3526,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grey and overcast"
+            "value" : "Overcast"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grijs en bewolkt"
+            "value" : "Bewolkt"
           }
         }
       }
@@ -3543,7 +3543,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Overcast tonight"
+            "value" : "Overcast"
           }
         },
         "nl" : {
@@ -3577,13 +3577,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partly cloudy tonight"
+            "value" : "Partly cloudy"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Half bewolkt"
+            "value" : "Halfbewolkt"
           }
         }
       }
@@ -3594,13 +3594,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pouring with rain"
+            "value" : "Heavy rain"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Het giet"
+            "value" : "Zware regen"
           }
         }
       }
@@ -3611,13 +3611,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pouring with rain tonight"
+            "value" : "Heavy rain"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Het giet"
+            "value" : "Zware regen"
           }
         }
       }
@@ -3645,7 +3645,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Light rain tonight"
+            "value" : "Light rain"
           }
         },
         "nl" : {
@@ -3662,13 +3662,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rainy"
+            "value" : "Rain"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Regenachtig"
+            "value" : "Regen"
           }
         }
       }
@@ -3679,13 +3679,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rainy tonight"
+            "value" : "Rain"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Regenachtig"
+            "value" : "Regen"
           }
         }
       }
@@ -3713,7 +3713,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Heavy snow tonight"
+            "value" : "Heavy snow"
           }
         },
         "nl" : {
@@ -3736,7 +3736,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lichte sneeuw"
+            "value" : "Lichte sneeuwval"
           }
         }
       }
@@ -3747,13 +3747,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Light snow tonight"
+            "value" : "Light snow"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lichte sneeuw"
+            "value" : "Lichte sneeuwval"
           }
         }
       }
@@ -3781,7 +3781,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Snowing tonight"
+            "value" : "Snowing"
           }
         },
         "nl" : {
@@ -3815,7 +3815,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stormy tonight"
+            "value" : "Stormy"
           }
         },
         "nl" : {
@@ -3849,7 +3849,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thunderstorm tonight"
+            "value" : "Thunderstorm"
           }
         },
         "nl" : {
@@ -3883,7 +3883,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Windy tonight"
+            "value" : "Windy"
           }
         },
         "nl" : {

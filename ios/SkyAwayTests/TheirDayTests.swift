@@ -67,7 +67,7 @@ final class TheirDayTests: XCTestCase {
         case .titled(let title, let detail):
             // The next shared hours go on their own line, so each sentence fits on one line.
             XCTAssertEqual(title, "No shared waking hours today")
-            XCTAssertTrue(detail.hasPrefix("Next shared hours:"), detail)
+            XCTAssertTrue(detail.hasPrefix("Next call window:"), detail)
         case .none: XCTFail("no call line")
         }
     }
@@ -82,7 +82,7 @@ final class TheirDayTests: XCTestCase {
 
     func testComingUpThere() throws {
         let m = try Self.model()
-        XCTAssertEqual(m.comingUpTitle, "Coming up there")
+        XCTAssertEqual(m.comingUpTitle, "Coming up")
         XCTAssertEqual(m.comingUp.map(\.name), ["Bonifacio Day", "Feast of the Immaculate Conception", "Christmas Day"])
         XCTAssertEqual(m.comingUp.first?.dayLabel, "Mon 30 Nov")
     }

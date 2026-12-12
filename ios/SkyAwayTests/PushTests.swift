@@ -128,7 +128,7 @@ final class QuietMomentTests: XCTestCase {
         XCTAssertEqual(center.added.filter { $0.id.hasPrefix("moment.") }.count, 1, "72 h limit")
         let quiet = model.quietMoments(for: lena, now: Date())
         XCTAssertEqual(quiet.map(\.momentId), ["storm-2"])
-        XCTAssertEqual(quiet.first?.line, "Storm in Kraków")
+        XCTAssertEqual(quiet.first?.line, "Storm expected in Kraków")
         model.open(placeId: lena.id, momentId: "storm-2")
         XCTAssertEqual(model.presentedCard, CardRef(placeId: lena.id, momentId: "storm-2"))
         XCTAssertNotNil(model.cardModel(for: model.presentedCard!, now: Date()))

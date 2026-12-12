@@ -74,9 +74,9 @@ final class SkyPanelTests: XCTestCase {
         let m = try Self.model(Self.places[1])
         XCTAssertEqual(m.time, "23:40")
         XCTAssertEqual(m.temperature, "27°")
-        XCTAssertEqual(m.summary, "Rainy tonight")
+        XCTAssertEqual(m.summary, "Rain")
         XCTAssertEqual(m.badge, .late)
-        XCTAssertEqual(m.accessibilityLabel, "Mama, Cebu, 23:40, 27 degrees Celsius, Rainy tonight")
+        XCTAssertEqual(m.accessibilityLabel, "Mama, Cebu, 23:40, 27 degrees Celsius, Rain")
     }
 
     func testNegativeAndFahrenheit() throws {

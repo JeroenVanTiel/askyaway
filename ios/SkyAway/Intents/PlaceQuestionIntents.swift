@@ -56,7 +56,7 @@ struct SkyAwayShortcuts: AppShortcutsProvider {
         ], shortTitle: LocalizedStringResource("siri.title.call", defaultValue: "Good time to call?", table: "Localizable"),
            systemImageName: "phone")
         AppShortcut(intent: ShowPlaceSkyIntent(), phrases: [
-            "Show \(\.$place)'s sky in \(.applicationName)",
+            "Show \(\.$place)’s sky in \(.applicationName)",
             "Show the sky at \(\.$place) in \(.applicationName)",
         ], shortTitle: LocalizedStringResource("siri.title.show_sky", defaultValue: "Show their sky", table: "Localizable"),
            systemImageName: "cloud.sun")
