@@ -432,15 +432,17 @@ private struct Builder {
                 i += 1
                 while x < W {
                     defer { x += B.starCols }
-                    if hypot(x - mx, y - my) < S * B.moonR + 10 || r() > B.stars / 40 { continue }
+                    // One chance per cell, nudged inside it, with its own size and brightness (web: sky-svg.ts).
+                    if r() > B.stars / 40 { continue }
+                    let sx = x + (r() - 0.5) * 0.9 * B.starCols, sy = y + (r() - 0.5) * 0.9 * B.starRows
+                    if hypot(sx - mx, sy - my) < S * B.moonR + 10 { continue }
+                    let o = fixed(B.starOpacity * (0.6 + r() * 0.4), 2), radius = fixed(0.6 + r() * 0.9, 1)
                     var tw: [SkyElement] = []
                     if r() < 0.3 {
-                        let o = js(B.starOpacity)
                         let dur = fixed(3 + r() * 3, 1) + "s", begin = "-" + fixed(r() * 5, 1) + "s"
                         tw = [E("animate", [("attributeName", "opacity"), ("values", "\(o);0.3;\(o)"), ("dur", dur), ("begin", begin), ("repeatCount", "indefinite")])]
                     }
-                    let radius = r() < 0.4 ? "1.3" : "0.8"
-                    stars.append(E("circle", [("cx", js(x)), ("cy", js(y)), ("r", radius), ("opacity", js(B.starOpacity))], tw))
+                    stars.append(E("circle", [("cx", fixed(sx, 1)), ("cy", fixed(sy, 1)), ("r", radius), ("opacity", o)], tw))
                 }
                 y += B.starRows
             }

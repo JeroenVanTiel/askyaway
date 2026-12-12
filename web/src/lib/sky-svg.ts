@@ -321,7 +321,8 @@ export function renderSkySvg(sky: SkyView, options: SkyOptions = {}): string {
   out.push(`<g data-layer="sky"><rect width="${W}" height="${f(H)}" fill="url(#${id}-g)"/></g>`);
 
   // Sun or moon where the model puts them, unless the weather covers them. Night: a grey moon with its
-  // phase and a dot grid of stars.
+  // phase and stars: one chance per cell of a staggered grid (so they spread evenly), each nudged
+  // inside its cell and given its own size and brightness (so no rows show).
   const bodyX = (x: number) => W * (0.1 + 0.8 * x);
   const moonOn = has("moon") && sky.moon_x !== null && !w.hide_bodies;
   const mx = moonOn ? bodyX(sky.moon_x!) : -999, my = moonOn ? bodyCentre(g, mx, sky.moon_altitude_deg) : -999;
@@ -329,9 +330,12 @@ export function renderSkySvg(sky: SkyView, options: SkyOptions = {}): string {
     let s = `<g data-layer="stars" fill="#FFFFFF">`, i = 0;
     for (let y = 10; y < Y(B["star_top"]!); y += B["star_rows"]!) {
       for (let x = (i++ % 2 ? 13 : 0) + 6; x < W; x += B["star_cols"]!) {
-        if (Math.hypot(x - mx, y - my) < S * B["moon_r"]! + 10 || r() > B["stars"]! / 40) continue;
-        const tw = r() < 0.3 ? `<animate attributeName="opacity" values="${B["star_opacity"]};0.3;${B["star_opacity"]}" dur="${(3 + r() * 3).toFixed(1)}s" begin="-${(r() * 5).toFixed(1)}s" repeatCount="indefinite"/>` : "";
-        s += `<circle cx="${x}" cy="${y}" r="${r() < 0.4 ? 1.3 : 0.8}" opacity="${B["star_opacity"]}">${tw}</circle>`;
+        if (r() > B["stars"]! / 40) continue;
+        const sx = x + (r() - 0.5) * 0.9 * B["star_cols"]!, sy = y + (r() - 0.5) * 0.9 * B["star_rows"]!;
+        if (Math.hypot(sx - mx, sy - my) < S * B["moon_r"]! + 10) continue;
+        const o = (B["star_opacity"]! * (0.6 + r() * 0.4)).toFixed(2), rad = (0.6 + r() * 0.9).toFixed(1);
+        const tw = r() < 0.3 ? `<animate attributeName="opacity" values="${o};0.3;${o}" dur="${(3 + r() * 3).toFixed(1)}s" begin="-${(r() * 5).toFixed(1)}s" repeatCount="indefinite"/>` : "";
+        s += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${rad}" opacity="${o}">${tw}</circle>`;
       }
     }
     out.push(s + `</g>`);
