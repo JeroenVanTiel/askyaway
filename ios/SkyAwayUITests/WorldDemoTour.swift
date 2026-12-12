@@ -79,6 +79,10 @@ final class WorldDemoTour: XCTestCase {
         pause(2)
         XCUIDevice.shared.press(.home)   // leave the wallpaper picker
         pause(1.5)
+        // WidgetKit loads the new widgets' timelines in the background; the wait is cut from the video.
+        mark("CUT")
+        pause(15)
+        mark("KEEP")
         XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
         pause(1.5)
         XCUIDevice.shared.press(.home)   // wake to the lock screen with the widgets
