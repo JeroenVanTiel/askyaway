@@ -49,6 +49,10 @@ device cloud) and an Apple developer account. The measurement is automated: run 
 each) and the slowest possible query (a full scan), and checks that the index load leaves the main
 run loop turning. On a device it fails if any query is 30 ms or slower.
 
+No device yet (2026-12-13): the owner has no iPhone, so this stays not measured until a
+borrowed iPhone with Xcode or a device cloud is available. It does not block TestFlight; testers
+cannot run these measurements.
+
 Host reference only (not the target device), 2026-12-07, Mac (Apple silicon), `swift test` in
 `ios/SkyAwayCore`, 172,274 rows: Release 3.2 ms typical ("vanc"), 4.6 ms full scan; Debug 57 ms
 and 68 ms. The iOS 27.2 simulator in Debug measured a 72 ms median for 8 queries. Debug builds are
@@ -66,8 +70,8 @@ Target: the main screen with cached data visible in under 1.0 s on an iPhone 12 
 |      | iPhone 12 | Release |           |         |        |       |        |
 
 Status: **not measured on the target device** (T067, S09). Needs a physical iPhone 12 (or a
-device cloud) and an Apple developer account. The measurement is automated in
-`LaunchPerformanceTests` (UI tests, run by the `SkyAwayPerformance` scheme):
+device cloud) and an Apple developer account. No device yet (2026-12-13): see T102 above. The
+measurement is automated in `LaunchPerformanceTests` (UI tests, run by the `SkyAwayPerformance` scheme):
 
 - `testMainScreenWithCachedDataWithinOneSecond` seeds three cached places, then relaunches the app
   5 times. The app reports the time from process start (kernel start time) until the first
@@ -100,7 +104,7 @@ logged at most 24 (the provider asks for `.after(now + 1 h)`).
 |      |        | Release | accessoryCircular |  |                 |        |
 
 Status: **not measured on the target device** (T072, S10). Needs a physical iPhone and an Apple
-developer account (app group registered).
+developer account (app group registered). No device yet (2026-12-13): see T102 above.
 
 - Memory, automated proxy: `WidgetMemoryTests` (run by the `SkyAwayPerformance` scheme) builds
   the full 24 h timeline for each of the three fixture places and renders all four families at @3x,

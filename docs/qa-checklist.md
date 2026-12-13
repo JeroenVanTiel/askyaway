@@ -43,6 +43,8 @@ tick the line and append the date verified and reviewer initials. One line per r
 ## Reach and reminders (S16)
 
 Manual checks on a physical iPhone; not possible on the simulator build host.
+The owner has no iPhone (2026-12-13): TestFlight testers do these with
+`docs/qa/testflight-phone-checklist.md`; tick a line when a tester reports a pass.
 
 - [ ] StandBy (REQ-SKY-005, T105): small and medium widgets on an iPhone on its side while charging
   show the sky full-bleed with readable text; in StandBy night mode (dark room) the sky is dim and
@@ -57,3 +59,14 @@ Manual checks on a physical iPhone; not possible on the simulator build host.
   daylight-saving change at 09:00.
 - [ ] Locales (REQ-LOC-001, T110): native-speaker sign-off per next locale (de, tr, pl, ar, es) before
   it ships; RTL layout for ar checked on a device.
+
+## Places, photo and settings (S12, S17)
+
+Same as above: done by TestFlight testers with `docs/qa/testflight-phone-checklist.md`.
+
+- [ ] First place in 30 seconds (REQ-PLC-001, T084): from a fresh install, a place added and its sky
+  shown within 30 seconds, with no permission dialog on the way.
+- [ ] Place photo (REQ-PLC-006, T113): the photo shows in the sky panel, Their day, the small and
+  medium widgets and StandBy, not on the sky card; removing it clears every surface.
+- [ ] Send feedback (REQ-SET-001, T117): a mail draft with the app and iOS versions, nothing else
+  attached; the row is hidden without a mail app.
