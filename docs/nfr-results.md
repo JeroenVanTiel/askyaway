@@ -9,11 +9,13 @@ Target: p95 under 300 ms from European clients for cached files; under 3 s for s
 
 | Date | Environment | Case | Client location | Method | Samples | p50 | p95 | Result |
 |------|-------------|------|-----------------|--------|---------|-----|-----|--------|
-|      |             | cached |               |        |         |     |     |        |
-|      |             | synchronous build |      |        |         |     |     |        |
+| 2026-12-13 | production (data.askyaway.app, worker 2ce6764b) | cached | Netherlands, Windows 11 PC, Node 24 fetch | sequential GETs over 11 built place files | 200 | 64 ms | 98 ms (max 196 ms) | pass |
+| 2026-12-13 | production (data.askyaway.app, worker 2ce6764b) | synchronous build | Netherlands, Windows 11 PC, Node 24 fetch | first GET of 10 cities with no place file (population rank 301-310) | 10 | 465 ms | 1,900 ms (max 1,900 ms) | pass |
 
-Status: **not measured** (T035, S05). Needs a Cloudflare account, a staging deploy and an EU
-latency measurement.
+Status: **measured, passes** (T084, S12). Times are full client round trips (connection, TLS on the
+first request, body). All 210 requests returned 200. The two slowest builds were the first two of
+the run (1.9 s and 1.7 s); the other eight took 261-522 ms. The ten test cities stay in the registry
+and are refreshed by the cron until they age out after 7 days.
 
 ## NFR-003 Cost and NFR-004 Upstream calls
 
@@ -22,9 +24,13 @@ one weather API call per active city per refresh (NFR-004).
 
 | Date | Environment | Cities | Run duration | Upstream calls (open_meteo / nager / other) | Projected monthly cost | Result |
 |------|-------------|--------|--------------|----------------------------------------------|------------------------|--------|
-|      |             |        |              |                                              |                        |        |
+| 2026-12-13 | production (data.askyaway.app) | 10 (synchronous builds above) | 7.1 s for the builds, one at a time | open_meteo 9 / nager 8 / usgs 0 (from `/v1/health`, before and after) | not measured | NFR-004 pass; NFR-003 open |
 
-Status: **not measured** (T044, S06). Needs a Cloudflare account and a staging deploy. The tool is
+Status: **NFR-004 measured on a small sample, NFR-003 not measured** (T044, S06; T084, S12). Ten
+new cities cost at most one weather call each (9 for 10: one build shared a call or reused a fresh
+forecast); holiday calls are per country and the USGS feed is shared. The full 500-city run was not
+made against production, because those cities would stay active for 7 days and be refreshed by the
+cron. Needs a Cloudflare account and a staging deploy. The tool is
 ready: `npx tsx tools/m0-run.ts --base-url https://<staging-host>` (`--mock` only tests the tool).
 
 ## REQ-PLC-002 City search speed (T102)
