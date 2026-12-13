@@ -36,6 +36,10 @@ Any other host, or the test name anywhere in the capture, is a fail.
    - use mitmproxy's local capture mode (`mitmdump --mode local:Simulator`), which needs a one-time
      approval of mitmproxy's network extension in System Settings.
 
+   On Xcode 27.2 with the iOS 27.2 simulator only local mode works: the simulator ignored the Mac's
+   proxy settings (a test run with them captured nothing from the app). Local mode captures every
+   process of the simulator, so the capture also holds the simulator's own Apple traffic.
+
    Both change Mac system settings, so the owner approves this step first.
 4. Start the capture: `mitmdump -w ~/Desktop/askyaway-capture.flow`.
 
@@ -71,4 +75,29 @@ Record the result below. Do not commit the `.flow` file; it holds tokens.
 
 | Date | Build | Device | Requests | Hosts seen | Display name found | Result |
 |------|-------|--------|----------|------------|--------------------|--------|
-|      |       |        |          |            |                    |        |
+| 2026-12-13 | Debug, `-checkIn -checkInDue day7`, branch at 933366f | iPhone 17 simulator, iOS 27.2, erased; Mac M4, Xcode 27.2, mitmproxy 12.3.1 local mode | 631 in all; 5 from the app | App: `data.askyaway.app` only. Simulator system: `*.apple.com`, `*.mzstatic.com`, `*.icloud.com` | No (0 hits for `Zyxwa`, URL-encoded, `Wnl4d2E`, in URLs, headers and decoded bodies) | Pass for the steps covered; push, FCM and share not covered (see below) |
+
+Run of 2026-12-13 in detail (four runs, the same result each time; the table counts the fourth):
+
+- The app's own requests, by user agent `SkyAway/1`: `GET /v1/places/3094802.json` and
+  `GET /v1/places/1850147.json` (Kraków and Tokyo, again after a relaunch) and
+  `POST /v1/checkin/day7/widget/yes` with an empty body (204). No query strings, no cookies, no
+  headers beyond the `URLSession` defaults.
+- No request went to Open-Meteo, MET Norway, Nager.Date or GeoNames.
+- The rest is the simulator's own traffic, not the app's: App Store and media (`*.mzstatic.com`,
+  `amp-api.media.apple.com`, `bag.itunes.apple.com`), software update (`updates.cdn-apple.com`,
+  `mesu.apple.com`, `gdmf.apple.com`), Apple Maps (`gspe*-ssl.ls.apple.com`, user agent `geod`),
+  and iCloud (`gateway.icloud.com` CloudKit for Apple containers such as `com.apple.trial` and
+  `com.apple.shortcuts`, `calendars.icloud.com` holidays from `dataaccessd`, `setup.icloud.com` from
+  `appleaccountd`). `*.icloud.com` is not in the table above, but none of it comes from the app,
+  which has no iCloud entitlement.
+- Not covered on the simulator:
+  - FCM: Firebase asked for a token and declined ("No APNS token specified before fetching FCM
+    Token"). Notification permission was granted (through the awake reminder toggle), but no APNs
+    token arrived while local mode redirected the simulator's traffic, so there was no
+    `*.googleapis.com` traffic to check.
+  - Push: `xcrun simctl push` posts the notification to the notification centre without waking the
+    app (it also refuses a payload without visible content), so no moment, sky card or share
+    sheet followed. A real FCM message is needed (T081).
+  - Share: not reached for that reason.
+- Still to do on a device or TestFlight build: the push, FCM and share steps, with the same checks.
