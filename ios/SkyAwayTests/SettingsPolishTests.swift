@@ -55,8 +55,8 @@ final class SettingsPolishTests: XCTestCase {
         XCTAssertTrue(query["body"]!.contains("iOS 27.2"))
     }
 
-    func testTheSupportAddressIsAMarkedPlaceholder() {
-        XCTAssertTrue(AppConfig.supportEmail.hasSuffix(".invalid"), "replace when the owner picks an address")
+    func testTheSupportAddressIsTheAppDomain() {
+        XCTAssertEqual(AppConfig.supportEmail, "support@askyaway.app")
         XCTAssertEqual(FeedbackMail.url()?.scheme, "mailto")
     }
 
