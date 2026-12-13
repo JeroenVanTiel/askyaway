@@ -128,6 +128,7 @@
     <string name="card__send_note">Deel via je eigen apps. Je bericht gaat niet naar de servers van {app}.</string>
     <string name="card__signature">Even dichtbij, via {app}</string>
     <string name="card__default_line">Ik denk aan je.</string>
+    <string name="card__headline__now">De lucht waar {name} nu is</string>
     <string name="card__title__first_snow">Eerste sneeuw</string>
     <string name="card__title__heat_wave">Hittegolf op komst</string>
     <string name="card__title__cold_snap">Strenge kou op komst</string>
@@ -135,6 +136,7 @@
     <string name="card__title__earthquake">Aardbeving</string>
     <string name="card__title__hazard_alert">Waarschuwing</string>
     <string name="card__title__holiday_tomorrow">Morgen een feestdag</string>
+    <string name="theirday__send_sky">Verstuur deze lucht</string>
     <string name="theirday__quiet_moments">Momenten</string>
     <string name="pay__per_year">{price} per jaar</string>
     <string name="pay__per_month">{price} per maand</string>

@@ -128,6 +128,7 @@
     <string name="card__send_note">Share via your own messaging app. {app} never sees what you write.</string>
     <string name="card__signature">A sky from {app}</string>
     <string name="card__default_line">Thinking of you.</string>
+    <string name="card__headline__now">The sky where {name} is now</string>
     <string name="card__title__first_snow">First snow</string>
     <string name="card__title__heat_wave">Heatwave ahead</string>
     <string name="card__title__cold_snap">Cold snap ahead</string>
@@ -135,6 +136,7 @@
     <string name="card__title__earthquake">Earthquake</string>
     <string name="card__title__hazard_alert">Hazard alert</string>
     <string name="card__title__holiday_tomorrow">Holiday tomorrow</string>
+    <string name="theirday__send_sky">Send this sky</string>
     <string name="theirday__quiet_moments">Moments</string>
     <string name="pay__per_year">{price} per year</string>
     <string name="pay__per_month">{price} per month</string>

@@ -68,7 +68,7 @@ fun SkyCardScreen(model: SkyCardModel, onClose: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            context.catalogueOrNull("card.eyebrow")?.let { Text(it, color = p.inkSecondary, fontSize = 16.sp) }
+            if (model.isMoment) context.catalogueOrNull("card.eyebrow")?.let { Text(it, color = p.inkSecondary, fontSize = 16.sp) }
             Spacer(Modifier.weight(1f))
             val close = context.catalogueOrNull("card.not_now") ?: context.catalogue("onb.widget_later")
             Box(

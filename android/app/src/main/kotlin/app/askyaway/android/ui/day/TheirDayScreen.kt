@@ -74,6 +74,7 @@ private val tabular = TextStyle(fontFeatureSettings = "tnum")
 fun TheirDayScreen(
     day: TheirDayModel, next24Title: String?,
     quietMoments: List<QuietMoment> = emptyList(), quietTitle: String? = null, onOpenMoment: (String) -> Unit = {},
+    sendSkyLabel: String? = null, onSendSky: () -> Unit = {},
 ) {
     val p = LocalPalette.current
     Column(
@@ -86,6 +87,7 @@ fun TheirDayScreen(
         DaylightCard(day)
         // A time sequence: left to right in every locale.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Tiles(day.tiles, day.land, day.seed) }
+        sendSkyLabel?.let { SendSkyButton(it, onSendSky) }
         if (quietMoments.isNotEmpty()) QuietMoments(quietTitle, quietMoments, onOpenMoment)
         if (day.comingUp.isNotEmpty()) ComingUp(day.comingUpTitle, day.comingUp)
     }
@@ -253,6 +255,17 @@ private fun ComingUp(title: String, rows: List<TheirDayModel.DayRow>) {
 }
 
 /** Moments that did not notify, one line each; tapping opens the sky card (REQ-MOM-003, REQ-MOM-005). */
+/** REQ-DAY-008: opens the sky card for this place without a moment. */
+@Composable
+private fun SendSkyButton(label: String, onClick: () -> Unit) {
+    val p = LocalPalette.current
+    Box(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).border(1.dp, p.outline, RoundedCornerShape(16.dp))
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Text(label, color = p.ink, fontSize = 20.sp, fontWeight = FontWeight.SemiBold) }
+}
+
 @Composable
 private fun QuietMoments(title: String?, moments: List<QuietMoment>, onOpen: (String) -> Unit) {
     val p = LocalPalette.current

@@ -2,6 +2,7 @@ package app.askyaway.core.moments
 
 import app.askyaway.core.panel.TemperatureUnit
 import app.askyaway.core.placefile.PlaceFile
+import app.askyaway.core.placefile.WeatherSummary
 import app.askyaway.core.places.Place
 import app.askyaway.core.places.PlaceCity
 import java.io.File
@@ -110,5 +111,27 @@ class PlaceFileMomentsTest {
     fun onlyWarningCardsCarryTheNote() {
         assertNull(SkyCardModel.make("first_snow", place(), krakow, snowAt, TemperatureUnit.CELSIUS, lookup).warningNote)
         assertNull(SkyCardModel.make("first_snow", place(), null, snowAt, TemperatureUnit.CELSIUS, lookup).temperature)
+    }
+
+    @Test
+    fun sendThisSkyHasNoMomentAndNeverCarriesTheName() {
+        val card = SkyCardModel.now(place(name = "Zyxwa"), krakow, snowAt, TemperatureUnit.CELSIUS, lookup)
+        assertFalse(card.isMoment)
+        assertEquals("The sky where Zyxwa is now", card.headline)
+        assertNull(card.detail)
+        assertNull(card.warningNote)
+        assertEquals(strings[WeatherSummary.key(krakow, snowAt)], card.cardTitle)
+        assertTrue(card.cardTitle!!.isNotEmpty())
+        val texts = card.imageTexts("Thinking of you.")
+        assertTrue(texts.none { "Zyxwa" in it }, texts.toString())
+        assertEquals("Thinking of you.\nhttps://askyaway.app/s/3094802", card.shareText("Thinking of you.", "https://askyaway.app"))
+    }
+
+    @Test
+    fun sendThisSkyWithoutAPlaceFileHasNoTitleOrTemperature() {
+        val card = SkyCardModel.now(place(), null, snowAt, TemperatureUnit.CELSIUS, lookup)
+        assertNull(card.cardTitle)
+        assertNull(card.temperature)
+        assertEquals(city.name, card.cityName)
     }
 }

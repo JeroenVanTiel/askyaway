@@ -54,8 +54,8 @@ class MainActivity : ComponentActivity() {
     private val moments by lazy { Moments(this) }
     /** Bumped after every write so the screens re-read the stores and the widget redraws. */
     private var version by mutableIntStateOf(0)
-    /** The sky card on screen: place id and moment id, from a notification or Their day. */
-    private var card by mutableStateOf<Pair<String, String>?>(null)
+    /** The sky card on screen: place id and moment id (null for Send this sky), from a notification or Their day. */
+    private var card by mutableStateOf<Pair<String, String?>?>(null)
     /** Moments waiting for the answer to the permission question. */
     private var waiting: List<MomentCandidate> = emptyList()
 
@@ -133,7 +133,9 @@ class MainActivity : ComponentActivity() {
 
             AppTheme {
                 val place = open?.let { id -> places.firstOrNull { it.id == id } }
-                val cardModel = card?.let { (placeId, momentId) -> moments.card(placeId, momentId) }
+                val cardModel = card?.let { (placeId, momentId) ->
+                    if (momentId == null) moments.skyNow(placeId) else moments.card(placeId, momentId)
+                }
                 when {
                     cardModel != null -> {
                         BackHandler { card = null }
@@ -180,6 +182,8 @@ class MainActivity : ComponentActivity() {
                             quietMoments = moments.quiet(place.id),
                             quietTitle = text.optional("theirday.quiet_moments"),
                             onOpenMoment = { momentId -> card = place.id to momentId },
+                            sendSkyLabel = text.optional("theirday.send_sky"),
+                            onSendSky = { card = place.id to null },
                         )
                     }
                     else -> MainScreen(

@@ -8,6 +8,7 @@ import app.askyaway.core.panel.TemperatureUnit
 import app.askyaway.core.panel.clock
 import app.askyaway.core.placefile.PlaceFile
 import app.askyaway.core.placefile.PlaceSky
+import app.askyaway.core.placefile.WeatherSummary
 import app.askyaway.core.places.Place
 import app.askyaway.core.sky.SkyExpected
 import app.askyaway.core.sky.SkyLand
@@ -32,6 +33,8 @@ data class SkyCardModel(
     val warningNote: String?,
     val land: SkyLand,
     val seed: Long,
+    /** False for Send this sky (REQ-DAY-008): no "A moment" eyebrow. */
+    val isMoment: Boolean = true,
 ) {
     /** Every string drawn into the shared image. */
     fun imageTexts(message: String): List<String> =
@@ -68,6 +71,28 @@ data class SkyCardModel(
                 defaultLine = lookup("card.default_line", emptyMap()) ?: "",
                 warningNote = if (MomentText.isWarning(type)) lookup(MomentText.WARNING_NOTE_KEY, emptyMap()) else null,
                 land = city.skyLand, seed = city.skySeed,
+            )
+        }
+
+        /** Send this sky (REQ-DAY-008): the place's current sky, titled with the weather summary, without a moment. */
+        fun now(
+            place: Place, file: PlaceFile?, now: Instant, unit: TemperatureUnit,
+            lookup: (String, Map<String, String>) -> String?,
+        ): SkyCardModel {
+            val city = place.city
+            val sky = file?.let { runCatching { PlaceSky.sky(it, now) }.getOrNull() } ?: PlaceSky.clearSky(city, now)
+            return SkyCardModel(
+                cityId = city.id, cityName = city.name, localTime = clock(now, ZoneId.of(city.tz)),
+                temperature = file?.let { TemperatureFormat.string(SkyPanelModel.currentTemperature(it, now), unit) },
+                sky = sky,
+                headline = lookup("card.headline.now", mapOf("name" to place.name)) ?: "",
+                detail = null,
+                cardTitle = file?.let { lookup(WeatherSummary.key(it, now, sky), emptyMap()) },
+                signature = lookup("card.signature", emptyMap()),
+                defaultLine = lookup("card.default_line", emptyMap()) ?: "",
+                warningNote = null,
+                land = city.skyLand, seed = city.skySeed,
+                isMoment = false,
             )
         }
     }

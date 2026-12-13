@@ -114,6 +114,12 @@ class Moments(context: Context) {
         return SkyCardModel.make(type, place, file, now, settings.load().temperatureUnit, lookup)
     }
 
+    /** Send this sky (REQ-DAY-008): the place's current sky without a moment. */
+    fun skyNow(placeId: String, now: Instant = Instant.now()): SkyCardModel? {
+        val place = files.store.places().firstOrNull { it.id == placeId } ?: return null
+        return SkyCardModel.now(place, file(place.city.id), now, settings.load().temperatureUnit, lookup)
+    }
+
     /** Forget a deleted place's moments. */
     fun forget(placeId: String) {
         ledgerFile.save(ledgerFile.load().removing(placeId))
