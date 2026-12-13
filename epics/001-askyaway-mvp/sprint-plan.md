@@ -734,6 +734,9 @@ send rate ≥ 0.25)
 Gradle project, Kotlin port of the sky model and city search, models, cache and place store.
 Mirrors S08. Only starts after the M3 stop rule says continue.
 
+**Started early (2026-12-13)**: the owner chose to start S13 before the M3 result, in parallel
+with the M3 test period. If the stop rule says stop, Android work pauses there.
+
 ### Subsystems involved
 
 - android (Kotlin, Compose, min SDK 26)

@@ -3,6 +3,9 @@
 Sprint plan: `../../sprint-plan.md#sprint-s13-android-foundation` · Layer 7 · 16h
 **Gated**: do not start until the M3 stop rule says continue (spec §11).
 
+**Gate override (2026-12-13)**: the owner decided to start S13 before the M3 result is in. The
+M3 test still runs; if its stop rule says stop, Android work pauses there.
+
 <tasks sprint="S13">
   <task id="T087" type="config">
     <title>Gradle project: app, widget, core module</title>
