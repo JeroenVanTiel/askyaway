@@ -67,10 +67,14 @@ jobs:
       - name: xcodebuild test
         working-directory: ios
         # Per-test timeouts: a hung test fails after its allowance instead of blocking the job.
+        # On the runner the very first app launch sometimes never gets a process ID, even after
+        # bootstatus; the next launch works. A failed test is retried once, and the report still
+        # lists the first failure.
         run: >
           xcodebuild test -project SkyAway.xcodeproj -scheme SkyAway
           -destination "platform=iOS Simulator,id=$SIM_UDID"
           -parallel-testing-enabled NO
+          -retry-tests-on-failure -test-iterations 2
           -test-timeouts-enabled YES
           -default-test-execution-time-allowance 120
           -maximum-test-execution-time-allowance 300
