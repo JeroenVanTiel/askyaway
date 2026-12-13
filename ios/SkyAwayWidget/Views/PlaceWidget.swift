@@ -11,6 +11,8 @@ struct PlaceWidget: Widget {
         AppIntentConfiguration(kind: Self.kind, intent: SelectPlaceIntent.self, provider: Provider()) { entry in
             PlaceWidgetEntryView(entry: entry)
         }
+        .configurationDisplayName(Text(LocalizedStringResource("widget.gallery_title", table: "Localizable")))
+        .description(Text(LocalizedStringResource("widget.gallery_description", table: "Localizable")))
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular])
         .contentMarginsDisabled()
         // StandBy keeps the sky full-bleed instead of dropping it for a plain background (REQ-SKY-005).

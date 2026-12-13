@@ -28,7 +28,7 @@ struct PlaceControl: ControlWidget {
 struct SelectControlPlaceIntent: ControlConfigurationIntent {
     static var title = LocalizedStringResource("control.title", defaultValue: "Their sky", table: "Localizable")
 
-    @Parameter(title: LocalizedStringResource("onb.name_label", table: "Localizable"))
+    @Parameter(title: LocalizedStringResource("widget.place_label", table: "Localizable"))
     var place: PlaceEntity?
 
     init() {}

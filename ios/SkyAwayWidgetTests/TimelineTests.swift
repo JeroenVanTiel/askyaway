@@ -148,6 +148,22 @@ final class TimelineTests: XCTestCase {
         XCTAssertNotEqual(noon.sky.gradient, first.sky.gradient)
     }
 
+    /// Owner decision 2026-12-13: past FetchPolicy.staleAfter (12 h) the medium status line keeps the
+    /// weather summary; the widget shows no "Updated …h ago" note (the app's sky panel does).
+    func testStaleFileKeepsTheWeatherSummaryInTheStatusLine() throws {
+        L10n.forcedLocale = "en"
+        defer { L10n.forcedLocale = nil }
+        let file = try fixture("krakow")
+        let old = WidgetTimeline.entry(place: widgetPlace(for: file, name: "Lena"), file: file,
+                                       at: file.generatedAt.addingTimeInterval(14 * 3600 + 120), premium: true)
+        let content = WidgetContent(model: old, unit: .celsius)
+        XCTAssertNotNil(content.summary)
+        if old.frame?.moment == nil {
+            XCTAssertEqual(content.statusLine, content.summary)
+        }
+        XCTAssertFalse(content.statusLine?.hasPrefix("Updated") ?? false)
+    }
+
     // MARK: weather by nearest hour
 
     func testWeatherIsPickedFromTheNearestHour() throws {

@@ -7,12 +7,11 @@ import SwiftData
 import SkyAwayKit
 
 struct PlaceEntity: AppEntity {
-    // docs/strings has no widget-specific key yet; "Name" (onb.name_label) labels the picker. The
-    // strings come from the extension's own bundle: SkyAwayWidget/Localizable.xcstrings is a
+    // "Person" (widget.place_label) labels the picker and the entity type. The strings come from the extension's own bundle: SkyAwayWidget/Localizable.xcstrings is a
     // symlink to the generated SkyAwayKit catalog (App Intents metadata needs `bundle: .main`).
     // Names are verbatim (stringLiteral), never catalog keys.
     static var typeDisplayRepresentation = TypeDisplayRepresentation(
-        name: LocalizedStringResource("onb.name_label", table: "Localizable"))
+        name: LocalizedStringResource("widget.place_label", table: "Localizable"))
     static var defaultQuery = PlaceEntityQuery()
 
     let place: WidgetPlace

@@ -9,7 +9,7 @@ import SkyAwayKit
 struct SelectPlaceIntent: WidgetConfigurationIntent {
     static var title = LocalizedStringResource("web.brand", table: "Localizable")
 
-    @Parameter(title: LocalizedStringResource("onb.name_label", table: "Localizable"))
+    @Parameter(title: LocalizedStringResource("widget.place_label", table: "Localizable"))
     var place: PlaceEntity?
 
     init() {}
