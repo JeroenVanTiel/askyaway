@@ -22,7 +22,8 @@ struct SkyPanel: View {
                 VStack(alignment: .leading, spacing: 12) { textColumn; badge }
             } else {
                 ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .center, spacing: 12) { textColumn; badge }
+                    // Fixed size: beside the text the badge shows in full or not at all, never cut off.
+                    HStack(alignment: .center, spacing: 12) { textColumn; badge.fixedSize() }
                     VStack(alignment: .leading, spacing: 12) { textColumn; badge }
                 }
             }
