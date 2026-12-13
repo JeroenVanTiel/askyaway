@@ -25,4 +25,8 @@ sourceSets {
 
 tasks.test {
     useJUnitPlatform()
+    // The shipped city index, read by the city-search golden tests.
+    systemProperty("askyaway.cityIndex", rootProject.file("../data/city-index.v1.json.gz").absolutePath)
+    maxHeapSize = "2g"
+    testLogging { events("failed"); showStandardStreams = true; exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
 }
