@@ -7,10 +7,12 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.lifecycleScope
 import app.askyaway.android.ui.LocalPalette
 import app.askyaway.android.ui.day.TheirDayScreen
 import app.askyaway.android.ui.day.androidDayText
@@ -22,7 +24,9 @@ import app.askyaway.android.ui.palette
 import app.askyaway.core.day.TheirDayModel
 import app.askyaway.core.day.WakingHours
 import app.askyaway.core.panel.SkyPanelModel
+import app.askyaway.core.placefile.FetchTrigger
 import app.askyaway.core.placefile.PlaceFileCache
+import app.askyaway.core.placefile.PlaceFileService
 import app.askyaway.core.places.Place
 import app.askyaway.core.places.PlaceCity
 import app.askyaway.core.places.PlaceStore
@@ -30,24 +34,49 @@ import app.askyaway.core.settings.AppSettings
 import java.io.File
 import java.time.Instant
 import java.time.ZoneId
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 /**
  * S14 shell: onboarding, the widget prompt, the main screen and Their day from the stored places
- * and their cached place files. Settings and fetching come next; until then those do nothing.
+ * and their cached place files, refetched on foreground (REQ-SKY-004). Settings come next.
  */
 class MainActivity : ComponentActivity() {
+    private val store by lazy { PlaceStore(filesDir) }
+    private val settings by lazy { AppSettings(filesDir) }
+    // Not backed up (only places and photos are), but kept across launches for offline use (NFR-006).
+    private val cache by lazy { PlaceFileCache(File(noBackupFilesDir, "place-files")) }
+    private val service by lazy { PlaceFileService(BASE_URL, UrlHttpClient(), cache) }
+    /** Bumped after every write so the screens re-read the stores. */
+    private var version by mutableIntStateOf(0)
+
+    override fun onStart() {
+        super.onStart()
+        refresh(FetchTrigger.Foreground)
+    }
+
+    /** One request per distinct city; only the city id goes over the wire. Failures keep the cache. */
+    private fun refresh(trigger: FetchTrigger) {
+        lifecycleScope.launch {
+            for (cityId in store.places().map { it.city.id }.distinct()) {
+                try {
+                    service.place(cityId, trigger)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // Offline or a server error: the cached copy and the stale label carry on.
+                }
+            }
+            version++
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val store = PlaceStore(filesDir)
-        val settings = AppSettings(filesDir)
-        // Not backed up (only places and photos are), but kept across launches for offline use (NFR-006).
-        val cache = PlaceFileCache(File(noBackupFilesDir, "place-files"))
         val lookup: (String, Map<String, String>) -> String? = { key, args -> catalogueOrNull(key, args) }
 
         setContent {
-            // Bumped after every write so the screens re-read the stores.
-            var version by rememberSaveable { mutableStateOf(0) }
             var open by rememberSaveable { mutableStateOf<String?>(null) }
             var adding by rememberSaveable { mutableStateOf(false) }
             val places = version.let { store.places() }
@@ -59,6 +88,7 @@ class MainActivity : ComponentActivity() {
                 store.add(name, city, now = Instant.now())
                 adding = false
                 version++
+                refresh(FetchTrigger.Scheduled)
             }
 
             CompositionLocalProvider(LocalPalette provides palette()) {
@@ -108,6 +138,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+private const val BASE_URL = "https://data.askyaway.app"
 
 /** "#RRGGBB" from the sky model to a Compose colour. */
 internal fun parseHex(hex: String): Color = Color(0xFF000000 or hex.substring(1).toLong(16))
