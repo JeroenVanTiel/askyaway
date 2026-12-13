@@ -5,7 +5,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -16,7 +15,7 @@ import androidx.glance.appwidget.updateAll
 import app.askyaway.android.widget.SkyWidget
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.lifecycleScope
-import app.askyaway.android.ui.LocalPalette
+import app.askyaway.android.ui.AppTheme
 import app.askyaway.android.ui.day.TheirDayScreen
 import app.askyaway.android.ui.day.androidDayText
 import app.askyaway.android.ui.main.MainScreen
@@ -24,7 +23,6 @@ import app.askyaway.android.ui.main.spokenTemperature
 import app.askyaway.android.ui.onboarding.HomeCityPicker
 import app.askyaway.android.ui.onboarding.PlaceForm
 import app.askyaway.android.ui.onboarding.WidgetPrompt
-import app.askyaway.android.ui.palette
 import app.askyaway.android.ui.settings.SettingsScreen
 import app.askyaway.core.day.TheirDayModel
 import app.askyaway.core.day.WakingHours
@@ -86,7 +84,7 @@ class MainActivity : ComponentActivity() {
                 refresh(FetchTrigger.Scheduled)
             }
 
-            CompositionLocalProvider(LocalPalette provides palette()) {
+            AppTheme {
                 val place = open?.let { id -> places.firstOrNull { it.id == id } }
                 when {
                     places.isEmpty() || adding -> {

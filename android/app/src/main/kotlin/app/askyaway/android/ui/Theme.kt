@@ -1,7 +1,11 @@
 package app.askyaway.android.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
@@ -43,6 +47,26 @@ val LocalPalette = staticCompositionLocalOf { light }
 
 @Composable
 fun palette(): Palette = if (isSystemInDarkTheme()) dark else light
+
+/**
+ * The palette for the app's own components, and the same colours for the Material ones (radio
+ * buttons, the time picker, dialogs), so none of them falls back to Material's default purple.
+ */
+@Composable
+fun AppTheme(content: @Composable () -> Unit) {
+    val p = palette()
+    val base = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
+    val scheme = base.copy(
+        primary = p.accent, onPrimary = p.onAccent, primaryContainer = p.track, onPrimaryContainer = p.ink,
+        secondary = p.accent, onSecondary = p.onAccent, secondaryContainer = p.track, onSecondaryContainer = p.ink,
+        tertiary = p.accent, onTertiary = p.onAccent, tertiaryContainer = p.track, onTertiaryContainer = p.ink,
+        background = p.background, onBackground = p.ink, surface = p.surface, onSurface = p.ink,
+        surfaceVariant = p.track, onSurfaceVariant = p.inkSecondary, outline = p.outline, outlineVariant = p.hairline,
+        surfaceContainerHighest = p.track, surfaceContainerHigh = p.surface, surfaceContainer = p.surface,
+        surfaceContainerLow = p.surface, surfaceContainerLowest = p.surface,
+    )
+    MaterialTheme(colorScheme = scheme) { CompositionLocalProvider(LocalPalette provides p, content = content) }
+}
 
 object Dimens {
     val panelCorner = 28.dp
