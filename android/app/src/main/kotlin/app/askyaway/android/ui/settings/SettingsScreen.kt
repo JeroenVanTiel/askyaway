@@ -2,6 +2,7 @@ package app.askyaway.android.ui.settings
 
 import android.content.Intent
 import android.net.Uri
+import android.provider.Settings as SystemSettings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,12 +16,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -50,12 +53,15 @@ import app.askyaway.core.places.Place
 import app.askyaway.core.places.WakingWindow
 import app.askyaway.core.settings.Settings
 
+/** The moment types in place files; the local reminders get their switches when they are built. */
+private val MOMENT_TYPES = listOf("first_snow", "heat_wave", "cold_snap", "storm", "earthquake", "hazard_alert", "holiday_tomorrow")
 private const val PRIVACY_POLICY_URL = "https://askyaway.app/privacy"
 private val tabular = TextStyle(fontFeatureSettings = "tnum")
 
 /**
  * Settings (REQ-SET-001): home city, temperature unit, default waking hours and the loved ones list.
- * Notifications and purchases join with T096 and T098.
+ * Per-type moment notifications (the important-day and time-difference reminders join when they are
+ * built), with the "notifications are off" line. Purchases join with T098.
  */
 @Composable
 fun SettingsScreen(
@@ -64,6 +70,7 @@ fun SettingsScreen(
     onChange: ((Settings) -> Settings) -> Unit,
     onChangeHomeCity: () -> Unit,
     onRemove: (Place) -> Unit,
+    notificationsOff: Boolean = false,
 ) {
     val context = LocalContext.current
     val p = LocalPalette.current
@@ -97,6 +104,40 @@ fun SettingsScreen(
         Section(context.catalogue("set.default_waking_window")) {
             WakingWindowRows(settings.defaultWakingWindow) { w -> onChange { it.copy(defaultWakingWindow = w) } }
         }
+
+        Section(context.catalogue("set.notifications")) {
+            if (notificationsOff) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(context.catalogue("set.notifications_off"), color = p.ink, fontSize = 17.sp)
+                    Text(
+                        context.catalogue("set.open_settings"), color = p.accent, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) {
+                            context.startActivity(
+                                Intent(SystemSettings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(SystemSettings.EXTRA_APP_PACKAGE, context.packageName),
+                            )
+                        }.padding(vertical = 12.dp),
+                    )
+                }
+                HorizontalDivider(color = p.hairline)
+            }
+            MOMENT_TYPES.forEachIndexed { i, type ->
+                if (i > 0) HorizontalDivider(color = p.hairline)
+                val on = settings.notifies(type)
+                androidx.compose.foundation.layout.Row(
+                    Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                        .toggleable(on, role = Role.Switch) { new ->
+                            onChange { s -> s.copy(notifyOff = if (new) s.notifyOff - type else s.notifyOff + type) }
+                        }
+                        .padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(context.catalogue("set.notify.$type"), color = if (notificationsOff) p.inkSecondary else p.ink, fontSize = 17.sp, modifier = Modifier.weight(1f))
+                    Switch(checked = on, onCheckedChange = null)
+                }
+            }
+        }
+        // REQ-MOM-006: warnings and earthquakes are for information only.
+        Text(context.catalogue("set.warnings_note"), color = p.inkSecondary, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 4.dp))
 
         if (places.isNotEmpty()) {
             Section(context.catalogue("set.places")) {

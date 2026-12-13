@@ -1,6 +1,13 @@
 package app.askyaway.android
 
+import android.Manifest
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
+import app.askyaway.android.moments.Moments
+import app.askyaway.android.ui.skycard.SkyCardScreen
+import app.askyaway.core.moments.MomentCandidate
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -44,8 +51,46 @@ class MainActivity : ComponentActivity() {
     private val store get() = files.store
     private val cache get() = files.cache
     private val settings by lazy { AppSettings(filesDir) }
+    private val moments by lazy { Moments(this) }
     /** Bumped after every write so the screens re-read the stores and the widget redraws. */
     private var version by mutableIntStateOf(0)
+    /** The sky card on screen: place id and moment id, from a notification or Their day. */
+    private var card by mutableStateOf<Pair<String, String>?>(null)
+    /** Moments waiting for the answer to the permission question. */
+    private var waiting: List<MomentCandidate> = emptyList()
+
+    private val askPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        settings.update { it.copy(notifyAsked = true) }
+        if (granted) moments.post(waiting)
+        waiting = emptyList()
+        version++
+    }
+
+    /**
+     * REQ-MOM-004: the permission is asked the first time a moment is ready, never before. A moment
+     * that finds notifications off stays a quiet line in Their day.
+     */
+    private fun deliver(ready: List<MomentCandidate>) {
+        if (ready.isEmpty()) return
+        when {
+            moments.canNotify() -> moments.post(ready)
+            Build.VERSION.SDK_INT >= 33 && !settings.load().notifyAsked -> {
+                waiting = ready
+                askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openCard(intent)
+    }
+
+    private fun openCard(intent: Intent?) {
+        val place = intent?.getStringExtra(Moments.EXTRA_PLACE) ?: return
+        val moment = intent.getStringExtra(Moments.EXTRA_MOMENT) ?: return
+        card = place to moment
+    }
 
     override fun onStart() {
         super.onStart()
@@ -55,6 +100,7 @@ class MainActivity : ComponentActivity() {
     private fun refresh(trigger: FetchTrigger) {
         lifecycleScope.launch {
             files.refresh(trigger)
+            deliver(moments.process())
             version++
         }
     }
@@ -62,6 +108,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null) openCard(intent)
         val lookup: (String, Map<String, String>) -> String? = { key, args -> catalogueOrNull(key, args) }
 
         // The widget shows what the app stores: redraw it after every change (and every refresh).
@@ -86,7 +133,12 @@ class MainActivity : ComponentActivity() {
 
             AppTheme {
                 val place = open?.let { id -> places.firstOrNull { it.id == id } }
+                val cardModel = card?.let { (placeId, momentId) -> moments.card(placeId, momentId) }
                 when {
+                    cardModel != null -> {
+                        BackHandler { card = null }
+                        SkyCardScreen(cardModel) { card = null }
+                    }
                     places.isEmpty() || adding -> {
                         if (adding) BackHandler { adding = false }
                         PlaceForm(
@@ -112,7 +164,8 @@ class MainActivity : ComponentActivity() {
                             settings = current, places = places,
                             onChange = { change -> settings.update(change); version++ },
                             onChangeHomeCity = { settingsPage = "home" },
-                            onRemove = { p -> store.delete(p.id); version++ },
+                            onRemove = { p -> store.delete(p.id); moments.forget(p.id); version++ },
+                            notificationsOff = (current.notifyAsked || Build.VERSION.SDK_INT < 33) && !moments.canNotify(),
                         )
                     }
                     place != null -> {
@@ -124,6 +177,9 @@ class MainActivity : ComponentActivity() {
                                 home, homeHours, hours(place), text,
                             ),
                             next24Title = text.optional("theirday.next_24_hours"),
+                            quietMoments = moments.quiet(place.id),
+                            quietTitle = text.optional("theirday.quiet_moments"),
+                            onOpenMoment = { momentId -> card = place.id to momentId },
                         )
                     }
                     else -> MainScreen(

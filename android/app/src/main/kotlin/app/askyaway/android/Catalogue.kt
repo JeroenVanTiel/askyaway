@@ -12,5 +12,7 @@ fun Context.catalogue(key: String, vararg args: Pair<String, String>): String =
 /** The text for a key, or null when the catalogue lacks it, so a screen never shows a raw key. */
 fun Context.catalogueOrNull(key: String, args: Map<String, String> = emptyMap()): String? {
     val id = catalogueIds[key] ?: return null
-    return args.entries.fold(getString(id)) { text, (name, value) -> text.replace("{$name}", value) }
+    // {app} is the brand everywhere unless a caller passes its own.
+    val all = if ("app" in args) args else args + ("app" to getString(R.string.web__brand))
+    return all.entries.fold(getString(id)) { text, (name, value) -> text.replace("{$name}", value) }
 }

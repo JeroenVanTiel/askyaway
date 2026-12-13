@@ -20,7 +20,21 @@ data class Settings(
     @SerialName("home_city") val homeCity: PlaceCity? = null,
     /** The widget explainer after the first place (REQ-ONB-002) was seen. */
     @SerialName("widget_prompt_seen") val widgetPromptSeen: Boolean = false,
-)
+    /** Notification types switched off in Settings; every type is on by default (REQ-SET-001). */
+    @SerialName("notify_off") val notifyOff: Set<String> = emptySet(),
+    /** The notification permission was asked once (REQ-MOM-004); after that Settings can say it is off. */
+    @SerialName("notify_asked") val notifyAsked: Boolean = false,
+) {
+    fun notifies(type: String): Boolean = type !in notifyOff
+
+    companion object {
+        /** Moment types from place-file.v1 `moments[].type`, then the local reminders, in Settings order. */
+        val NOTIFY_TYPES = listOf(
+            "first_snow", "heat_wave", "cold_snap", "storm", "earthquake", "hazard_alert",
+            "holiday_tomorrow", "important_day", "offset_change",
+        )
+    }
+}
 
 class AppSettings(directory: File) {
     private val file = File(directory, "settings.json")

@@ -3,6 +3,8 @@
 
     <!-- Place files come from data.askyaway.app; only the city id is ever sent (REQ-PLC-001). -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Asked only when the first moment is ready to notify, never during onboarding (REQ-MOM-004). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Places stay on the device and in the OS backup only (REQ-PLC-004): see res/xml. -->
     <application
@@ -20,6 +22,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- The sky card image handed to the share sheet (REQ-MOM-005); see res/xml/share_paths.xml. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_paths" />
+        </provider>
 
         <!-- Home-screen widget (REQ-SKY-003); it reads only the cached place files. -->
         <receiver

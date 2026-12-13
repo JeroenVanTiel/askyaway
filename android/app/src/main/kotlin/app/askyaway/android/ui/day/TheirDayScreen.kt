@@ -3,6 +3,10 @@ package app.askyaway.android.ui.day
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.Role
+import app.askyaway.android.moments.QuietMoment
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -67,7 +71,10 @@ private val tabular = TextStyle(fontFeatureSettings = "tnum")
  * shared waking hours, four forecast tiles and the coming-up list. Renders from cache.
  */
 @Composable
-fun TheirDayScreen(day: TheirDayModel, next24Title: String?) {
+fun TheirDayScreen(
+    day: TheirDayModel, next24Title: String?,
+    quietMoments: List<QuietMoment> = emptyList(), quietTitle: String? = null, onOpenMoment: (String) -> Unit = {},
+) {
     val p = LocalPalette.current
     Column(
         Modifier.fillMaxSize().background(p.background).safeDrawingPadding().verticalScroll(rememberScrollState())
@@ -79,6 +86,7 @@ fun TheirDayScreen(day: TheirDayModel, next24Title: String?) {
         DaylightCard(day)
         // A time sequence: left to right in every locale.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Tiles(day.tiles, day.land, day.seed) }
+        if (quietMoments.isNotEmpty()) QuietMoments(quietTitle, quietMoments, onOpenMoment)
         if (day.comingUp.isNotEmpty()) ComingUp(day.comingUpTitle, day.comingUp)
     }
 }
@@ -244,3 +252,28 @@ private fun ComingUp(title: String, rows: List<TheirDayModel.DayRow>) {
     }
 }
 
+/** Moments that did not notify, one line each; tapping opens the sky card (REQ-MOM-003, REQ-MOM-005). */
+@Composable
+private fun QuietMoments(title: String?, moments: List<QuietMoment>, onOpen: (String) -> Unit) {
+    val p = LocalPalette.current
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        title?.let { Text(it, color = p.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() }) }
+        val shape = RoundedCornerShape(Dimens.cardCorner)
+        Column(Modifier.fillMaxWidth().clip(shape).background(p.surface).border(1.dp, p.hairline, shape)) {
+            moments.forEachIndexed { i, m ->
+                if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(p.hairline))
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { onOpen(m.momentId) }
+                        .semantics(mergeDescendants = true) {}.padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(m.line, color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Text(m.time, color = p.inkSecondary, fontSize = 15.sp, style = tabular)
+                    Text("›", color = p.inkSecondary, fontSize = 17.sp)
+                }
+            }
+        }
+    }
+}
