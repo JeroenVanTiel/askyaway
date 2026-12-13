@@ -134,6 +134,7 @@
   "card.send_note": "Deel via je eigen apps. Je bericht gaat niet naar de servers van {app}.",
   "card.signature": "Even dichtbij, via {app}",
   "card.default_line": "Ik denk aan je.",
+  "card.headline.now": "De lucht waar {name} nu is",
   "card.title.first_snow": "Eerste sneeuw",
   "card.title.heat_wave": "Hittegolf op komst",
   "card.title.cold_snap": "Strenge kou op komst",
@@ -142,6 +143,7 @@
   "card.title.hazard_alert": "Waarschuwing",
   "card.title.holiday_tomorrow": "Morgen een feestdag",
 
+  "theirday.send_sky": "Verstuur deze lucht",
   "theirday.quiet_moments": "Momenten",
 
   "pay.per_year": "{price} per jaar",

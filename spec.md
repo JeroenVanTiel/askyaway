@@ -1,8 +1,8 @@
 ---
 spec: askyaway
-spec_version: 0.2.6
+spec_version: 0.2.7
 status: draft
-updated: 2026-12-11
+updated: 2026-12-14
 owner: product owner (solo founder)
 product_name: A Sky Away       # chosen 2026-12-11; askyaway.app and askyaway.com registered; trademark check still open (OQ-01)
 tagline: "Their sky, close by."   # proposal after the rename, owner to confirm
@@ -308,6 +308,14 @@ attribution:
     - Computed on device from the OS time-zone database; no server involvement.
     - Tests: Amsterdam vs Cebu (no DST at the place), Amsterdam vs New York (different change dates in March and November), Amsterdam vs Sydney (opposite hemispheres).
     - Not counted against the moment quota (REQ-MOM-003). Available on free tier.
+
+- id: REQ-DAY-008
+  title: Send this sky
+  must: Their day has a "Send this sky" button that opens the sky card (REQ-MOM-005) for the place without a moment. The card shows the place's current sky, city, local time, temperature and current weather summary as its title. There is no eyebrow and no warning note.
+  acceptance:
+    - The share payload is the same as for a moment card - the user's line and https://<domain>/s/<city_id> - and contains no display name unless the user typed it.
+    - Works offline from the cached place file. Shows the same stale state as Their day when the file is old.
+    - Not counted against the moment quota (REQ-MOM-003). Available on free tier.
 ```
 
 ### 6.3 F3 Moments
@@ -337,7 +345,7 @@ attribution:
 
 - id: REQ-MOM-005
   title: Sky card
-  must: A moment opens a sky card screen with the sky image, a headline, an editable one-line message, and "Send with your messenger" (OS share sheet). The image is rendered on device. The shared link is https://<domain>/s/<city_id> and contains nothing else.
+  must: A moment, or Send this sky (REQ-DAY-008), opens a sky card screen with the sky image, a headline, an editable one-line message, and "Send with your messenger" (OS share sheet). The image is rendered on device. The shared link is https://<domain>/s/<city_id> and contains nothing else.
   acceptance:
     - The share payload contains no display name unless the user typed it in the message.
     - /s/<city_id> on the web renders the current sky of that city and an install link.

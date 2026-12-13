@@ -134,6 +134,7 @@
   "card.send_note": "Share via your own messaging app. {app} never sees what you write.",
   "card.signature": "A sky from {app}",
   "card.default_line": "Thinking of you.",
+  "card.headline.now": "The sky where {name} is now",
   "card.title.first_snow": "First snow",
   "card.title.heat_wave": "Heatwave ahead",
   "card.title.cold_snap": "Cold snap ahead",
@@ -142,6 +143,7 @@
   "card.title.hazard_alert": "Hazard alert",
   "card.title.holiday_tomorrow": "Holiday tomorrow",
 
+  "theirday.send_sky": "Send this sky",
   "theirday.quiet_moments": "Moments",
 
   "pay.per_year": "{price} per year",
