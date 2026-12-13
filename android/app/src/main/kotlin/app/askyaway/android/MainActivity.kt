@@ -18,9 +18,11 @@ import app.askyaway.android.ui.day.TheirDayScreen
 import app.askyaway.android.ui.day.androidDayText
 import app.askyaway.android.ui.main.MainScreen
 import app.askyaway.android.ui.main.spokenTemperature
+import app.askyaway.android.ui.onboarding.HomeCityPicker
 import app.askyaway.android.ui.onboarding.PlaceForm
 import app.askyaway.android.ui.onboarding.WidgetPrompt
 import app.askyaway.android.ui.palette
+import app.askyaway.android.ui.settings.SettingsScreen
 import app.askyaway.core.day.TheirDayModel
 import app.askyaway.core.day.WakingHours
 import app.askyaway.core.panel.SkyPanelModel
@@ -39,7 +41,7 @@ import kotlinx.coroutines.launch
 
 /**
  * S14 shell: onboarding, the widget prompt, the main screen and Their day from the stored places
- * and their cached place files, refetched on foreground (REQ-SKY-004). Settings come next.
+ * and their cached place files, refetched on foreground (REQ-SKY-004), and settings.
  */
 class MainActivity : ComponentActivity() {
     private val store by lazy { PlaceStore(filesDir) }
@@ -79,6 +81,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             var open by rememberSaveable { mutableStateOf<String?>(null) }
             var adding by rememberSaveable { mutableStateOf(false) }
+            // null = closed, "main" = settings, "home" = home city search.
+            var settingsPage by rememberSaveable { mutableStateOf<String?>(null) }
             val places = version.let { store.places() }
             val current = settings.load()
             val home = current.homeCity?.let { ZoneId.of(it.tz) } ?: ZoneId.systemDefault()
@@ -109,6 +113,19 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     !current.widgetPromptSeen -> WidgetPrompt { settings.update { it.copy(widgetPromptSeen = true) }; version++ }
+                    settingsPage == "home" -> {
+                        BackHandler { settingsPage = "main" }
+                        HomeCityPicker { city -> settings.update { it.copy(homeCity = city) }; settingsPage = "main"; version++ }
+                    }
+                    settingsPage == "main" -> {
+                        BackHandler { settingsPage = null }
+                        SettingsScreen(
+                            settings = current, places = places,
+                            onChange = { change -> settings.update(change); version++ },
+                            onChangeHomeCity = { settingsPage = "home" },
+                            onRemove = { p -> store.delete(p.id); version++ },
+                        )
+                    }
                     place != null -> {
                         BackHandler { open = null }
                         val text = androidDayText(this@MainActivity)
@@ -131,7 +148,7 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                         },
-                        home = home, onOpen = { open = it }, onSettings = {}, onAdd = { adding = true },
+                        home = home, onOpen = { open = it }, onSettings = { settingsPage = "main" }, onAdd = { adding = true },
                     )
                 }
             }

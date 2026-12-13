@@ -113,7 +113,7 @@ fun PlaceForm(onLoaded: (CitySearch) -> Unit, onAdd: (name: String, city: PlaceC
 }
 
 @Composable
-private fun Field(label: String, value: String, onChange: (String) -> Unit, placeholder: String, caps: KeyboardCapitalization) {
+internal fun Field(label: String, value: String, onChange: (String) -> Unit, placeholder: String, caps: KeyboardCapitalization) {
     val p = LocalPalette.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(label, color = p.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
@@ -135,7 +135,7 @@ private fun Field(label: String, value: String, onChange: (String) -> Unit, plac
 
 /** City (typed part in bold), region or country, and the local time there. */
 @Composable
-private fun Results(results: List<CityResult>, query: String, now: Instant, onSelect: (CityResult) -> Unit) {
+internal fun Results(results: List<CityResult>, query: String, now: Instant, onSelect: (CityResult) -> Unit) {
     val context = LocalContext.current
     val p = LocalPalette.current
     val shape = RoundedCornerShape(20.dp)
@@ -185,5 +185,24 @@ private fun Preview(city: PlaceCity, now: Instant) {
             Text(caption, color = p.onSky, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, style = TextStyle(shadow = shadow))
             Text(time, color = p.onSky, fontSize = 56.sp, maxLines = 1, style = tabular.copy(shadow = shadow))
         }
+    }
+}
+
+/** Home city (REQ-ONB-001, REQ-SET-001): the same on-device search, one tap to choose. */
+@Composable
+fun HomeCityPicker(onPick: (PlaceCity) -> Unit) {
+    val context = LocalContext.current
+    val p = LocalPalette.current
+    var search by remember { mutableStateOf<CitySearch?>(null) }
+    var query by remember { mutableStateOf("") }
+    LaunchedEffect(Unit) { search = CityIndex.load(context) }
+    val results = search?.search(query, limit = 8).orEmpty()
+    Column(
+        Modifier.fillMaxSize().background(p.background).safeDrawingPadding().imePadding().verticalScroll(rememberScrollState())
+            .padding(horizontal = Dimens.gutter, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
+    ) {
+        Field(context.catalogue("set.home_city"), query, { query = it }, context.catalogue("onb.city_placeholder"), KeyboardCapitalization.Words)
+        if (results.isNotEmpty()) Results(results, query, Instant.now()) { onPick(PlaceCity.from(it)) }
     }
 }
