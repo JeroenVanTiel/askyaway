@@ -26,6 +26,9 @@ data class PlaceCity(
     /** The landscape to draw. */
     val skyLand: SkyLand get() = land ?: SkyLand.HILLS
 
+    /** Seed for the sky's random draws (clouds, stars, city lights): the city id, as on iOS and the web. */
+    val skySeed: Long get() = id.toLongOrNull() ?: 1
+
     companion object {
         fun from(result: CityResult) = PlaceCity(
             id = result.id.toString(), name = result.name, admin1 = result.admin1, country = result.country,

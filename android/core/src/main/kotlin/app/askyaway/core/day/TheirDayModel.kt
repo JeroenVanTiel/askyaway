@@ -106,6 +106,8 @@ data class TheirDayModel(
     val comingUpTitle: String,
     val comingUp: List<DayRow>,
     val land: SkyLand,
+    /** Seed for the sky's random draws: the city id. */
+    val seed: Long,
 ) {
     data class Tick(
         val fraction: Double,
@@ -201,7 +203,7 @@ data class TheirDayModel(
                 headerAccessibilityLabel = panel.accessibilityLabel, band = band, ticks = ticks, sunrise = sunrise, sunset = sunset,
                 theirTimeCaption = theirCaption, yourTimeCaption = text.optional("theirday.your_time"), callWindowSpan = span,
                 callLine = callLine, offsetLine = offsetLine, tiles = tiles, comingUpTitle = text.text("day.coming_up"),
-                comingUp = rows, land = city.skyLand,
+                comingUp = rows, land = city.skyLand, seed = city.skySeed,
             )
         }
 

@@ -66,6 +66,8 @@ data class SkyPanelModel(
     /** "Name, City, HH:mm, N degrees, summary". */
     val accessibilityLabel: String,
     val land: SkyLand,
+    /** Seed for the sky's random draws: the city id. */
+    val seed: Long,
 ) {
     companion object {
         const val STALE_LABEL_KEY = "sky.updated_ago"
@@ -98,7 +100,7 @@ data class SkyPanelModel(
             val time = clock(now, ZoneId.of(city.tz))
             val summary = summaryKey?.let { lookup(it, emptyMap()) } ?: ""
             val stale = generatedAt?.let { policy.isStale(it, now) } ?: false
-            val staleLabel = if (stale && generatedAt != null) {
+            val staleLabel = if (stale) {
                 lookup(STALE_LABEL_KEY, mapOf("hours" to Duration.between(generatedAt, now).toHours().toString()))
             } else null
             val spoken = listOfNotNull(name, city.name, time, tempC?.let { spokenTemperature(TemperatureFormat.degrees(it, unit), unit) }, summary)
@@ -107,7 +109,7 @@ data class SkyPanelModel(
             return SkyPanelModel(
                 id = id, name = name, city = city.name, time = time,
                 temperature = tempC?.let { TemperatureFormat.string(it, unit) }, summary = summary, badge = badge,
-                staleLabel = staleLabel, isStale = stale, sky = sky, accessibilityLabel = spoken, land = city.skyLand,
+                staleLabel = staleLabel, isStale = stale, sky = sky, accessibilityLabel = spoken, land = city.skyLand, seed = city.skySeed,
             )
         }
 
