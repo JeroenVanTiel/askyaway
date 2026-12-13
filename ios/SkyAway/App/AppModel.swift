@@ -35,6 +35,8 @@ final class AppModel {
     var pendingNavigation: PendingNavigation?
     /// Set by the store from verified transactions (REQ-PAY-001).
     var isPremium = false
+    /// The M3 check-in (T085); the app replaces it at launch, previews and tests keep it inactive.
+    var checkIn = CheckIn.inactive()
     /// The user turned notifications off for the app (REQ-SET-001): Settings says so and links to
     /// the system Settings. Re-read when the app comes to the foreground and when Settings opens.
     private(set) var notificationsDenied = false

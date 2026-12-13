@@ -6,6 +6,12 @@ public struct HTTPRequest: Equatable {
     public var url: URL
     public var method: String
     public var headers: [String: String]
+
+    public init(url: URL, method: String, headers: [String: String]) {
+        self.url = url
+        self.method = method
+        self.headers = headers
+    }
 }
 
 public struct HTTPResponse: Equatable {

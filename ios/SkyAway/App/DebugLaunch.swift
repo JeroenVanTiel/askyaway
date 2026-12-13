@@ -28,6 +28,26 @@ enum DebugLaunch {
     static var premium: Bool {
         !arguments.contains("-free") && (arguments.contains("-premium") || seedFixtures || seedDemoWorld)
     }
+    /// `-checkIn` (DEBUG): this build may show the M3 check-in; `-checkInDue day7|day30` backdates the
+    /// first launch so that round is due now (UI tests).
+    static var checkIn: Bool {
+        #if DEBUG
+        arguments.contains("-checkIn")
+        #else
+        false
+        #endif
+    }
+
+    #if DEBUG
+    static func prepareCheckIn(_ defaults: UserDefaults) {
+        guard let i = arguments.firstIndex(of: "-checkInDue"), i + 1 < arguments.count,
+              let round = CheckIn.Round(rawValue: arguments[i + 1]) else { return }
+        let days: Double = round == .day7 ? 7 : 30
+        defaults.set(Date().addingTimeInterval(-days * 86_400 - 60), forKey: CheckIn.firstLaunchKey)
+        for r in CheckIn.Round.allCases { defaults.removeObject(forKey: CheckIn.doneKey(r)) }
+    }
+    #endif
+
     /// Use the real notification center even when seeding (permission UI tests).
     static var systemNotifications: Bool { arguments.contains("-systemNotifications") }
     /// The app is the host process of a unit-test bundle. StoreKit is left alone at launch then: the

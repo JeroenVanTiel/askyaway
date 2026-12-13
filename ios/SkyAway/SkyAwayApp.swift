@@ -34,6 +34,10 @@ struct SkyAwayApp: App {
         #if DEBUG || PERF_SEED
         DebugLaunch.seedIfRequested(model)
         #endif
+        model.checkIn = CheckIn(defaults: AppSettings.shared.defaults, http: networked ? URLSessionHTTPClient() : nil)
+        #if DEBUG
+        DebugLaunch.prepareCheckIn(AppSettings.shared.defaults)
+        #endif
         var forcePremium = false
         #if DEBUG || PERF_SEED
         forcePremium = DebugLaunch.premium
@@ -56,6 +60,17 @@ struct SkyAwayApp: App {
         }
         #endif
         return SystemNotificationCenter()
+    }
+
+    /// The check-in asks only in test builds: Debug with `-checkIn`, or a TestFlight (sandbox)
+    /// install. App Store installs report .production and never see it (T085).
+    @MainActor
+    private func startCheckIn() async {
+        #if DEBUG
+        model.checkIn.start(eligible: CheckIn.isEligible(environment: nil, debugLaunch: DebugLaunch.checkIn))
+        #else
+        model.checkIn.start(eligible: CheckIn.isEligible(environment: await CheckIn.installEnvironment(), debugLaunch: false))
+        #endif
     }
 
     /// Siri, Shortcuts and the control open a place through the app group (REQ-SYS-001, REQ-SYS-002).
@@ -86,11 +101,12 @@ struct SkyAwayApp: App {
                     openRequestedPlace()
                 }
                 .onChange(of: scenePhase) { _, phase in
-                    if phase == .active { openRequestedPlace() }
+                    if phase == .active { openRequestedPlace(); model.checkIn.refresh() }
                 }
                 #if DEBUG
                 .task { await DebugTestMoment.deliverIfRequested(model) }
                 #endif
+                .task { await startCheckIn() }
                 .modelContainer(model.store.container)
         }
     }

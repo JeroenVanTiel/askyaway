@@ -49,6 +49,8 @@ struct MainScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 MainHeader(now: now, homeTimeZone: model.homeTimeZone) { showSettings = true }
+                CheckInCard(checkIn: model.checkIn)
+                    .animation(.easeInOut(duration: 0.25), value: model.checkIn.round)
                 ForEach(model.places, id: \.id) { place in
                     let locked = model.isLocked(place)
                     Button {

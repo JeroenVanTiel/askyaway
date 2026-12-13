@@ -9,6 +9,7 @@ public enum L10n {
     ///   - locale: force a catalogue locale ("en", "nl"); nil follows the device language.
     /// - Returns: the localised text, or the key itself when it is unknown.
     public static func string(_ key: String, _ args: [String: String] = [:], locale: String? = nil) -> String {
+        let locale = locale ?? forcedLocale
         var text = bundle(for: locale).localizedString(forKey: key, value: missing, table: "Localizable")
         if text == missing { text = key } else if let pseudo { text = pseudo(text) }
         for (name, value) in args {
@@ -29,6 +30,10 @@ public enum L10n {
     /// Pseudo-localisation for layout tests (T110, REQ-LOC-001): applied to every catalogue string
     /// before its placeholders are filled. Tests only; nil in the app.
     nonisolated(unsafe) public static var pseudo: ((String) -> String)?
+
+    /// A catalogue locale ("nl") for every lookup without one, for snapshots in another language.
+    /// Tests only; nil in the app, which follows the device language.
+    nonisolated(unsafe) public static var forcedLocale: String?
 
     private static let missing = "\u{1}missing\u{1}"
     private static let brandKey = "web.brand"
