@@ -128,7 +128,8 @@ final class CheckInTests: XCTestCase {
         checkIn.answer(.yes)
         checkIn.answer(.no)
         await settle(checkIn)
-        XCTAssertEqual(http.requests, [
+        // Each tap sends from its own task, so the two requests may arrive in either order.
+        XCTAssertEqual(http.requests.sorted { $0.url.absoluteString > $1.url.absoluteString }, [
             HTTPRequest(url: URL(string: "https://data.askyaway.app/v1/checkin/day7/widget/yes")!, method: "POST", headers: [:]),
             HTTPRequest(url: URL(string: "https://data.askyaway.app/v1/checkin/day7/card/no")!, method: "POST", headers: [:]),
         ])
