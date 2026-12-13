@@ -41,7 +41,7 @@ gates:
     status: pending
 sprints:
   total: 17
-  completed: 12
+  completed: 13
   failed: 0
   items:
     - { id: S01, name: contracts-and-scaffold, layer: 1, status: completed }
@@ -57,8 +57,8 @@ sprints:
     - { id: S10, name: ios-widgets, layer: 5, status: completed, blocked_tasks: [T072], blocked_by: device-and-apple-developer-account, open_items: [wire-widget-string-keys] }
     - { id: S11, name: ios-moments-and-paywall, layer: 6, status: completed, completed_at: 2026-12-08, blocked_items: [fcm-firebase-apns, asc-products, real-purchase, device-push] }
     - { id: S16, name: ios-reach-and-reminders, layer: 7, status: completed, added: 2026-12-08, completed_at: 2026-12-08, blocked_items: [asc-family-sharing, nl-siri-phrases, device-checks, next-locale-translations], proposed_string_keys: awaiting-owner }
-    - { id: S17, name: ios-manage-and-polish, layer: 7, status: pending, added: 2026-12-11, note: "owner UX review (manage places, photo in their sky, settings and paywall gaps); strings awaiting owner approval" }
-    - { id: S12, name: integration-privacy-release-readiness, layer: 8, status: blocked, blocked_by: macos-host }
+    - { id: S17, name: ios-manage-and-polish, layer: 7, status: completed, added: 2026-12-11, blocked_items: [device-checks, owner-terms-of-use, proposed-string-keys] }
+    - { id: S12, name: integration-privacy-release-readiness, layer: 8, status: in_progress, done_tasks: [T083, T085], blocked_tasks: [T081, T082, T084, T086], blocked_by: [owner-approval-test-push-trigger, mitmproxy-extension-approval, physical-iphone, testflight-upload-by-owner] }
     - { id: S13, name: android-foundation, layer: 9, status: blocked, blocked_by: M3 }
     - { id: S14, name: android-parity, layer: 10, status: pending }
 layers:
@@ -66,4 +66,4 @@ layers:
   completed: 7
 tasks:
   total: 118
-last_updated: 2026-12-11T00:00:00Z
+last_updated: 2026-12-13T00:00:00Z
