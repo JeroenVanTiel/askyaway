@@ -4,6 +4,17 @@ Sprint plan: `../../sprint-plan.md#sprint-s14-android-parity` · Layer 8 · 36h
 Split into three sprints when S13 lands if parallel workers are available (UI: T092–T094,
 widgets: T095, moments and billing: T096–T098).
 
+## Progress (2026-12-13, overnight, local commits)
+
+- T092: panel model, caption keys, place sky and the main screen in Compose. The sky is a gradient
+  for now; the full renderer (sun, moon, clouds, land) is not ported yet. No screenshot tests yet.
+- T093: Their day model, time-difference planner and screen, with ported Swift tests.
+- T094: onboarding, widget prompt, settings store and settings screen. No runtime permission is
+  requested anywhere. Paywall gating for a third place waits for T098.
+- Place files are fetched on foreground and after adding a place.
+- Not run on a device or emulator yet: no system image is installed.
+- T095 to T098 need new libraries (WorkManager, Firebase Messaging, Play Billing), not downloaded.
+
 <tasks sprint="S14">
   <task id="T092" type="impl">
     <title>Call window, badge, main screen and sky panel</title>
