@@ -249,5 +249,14 @@
   "web.error404.body": "Terug naar de startpagina.",
   "call.phone": "Bellen",
   "call.facetime": "FaceTime",
-  "call.whatsapp": "WhatsApp"
+  "call.whatsapp": "WhatsApp",
+
+  "checkin.title": "Een korte vraag",
+  "checkin.widget": "Staat de widget van {app} nog op je beginscherm?",
+  "checkin.card": "Heb je iemand een kaart gestuurd vanuit {app}?",
+  "checkin.yes": "Ja",
+  "checkin.no": "Nee",
+  "checkin.skip": "Overslaan",
+  "checkin.note": "Anoniem: alleen je antwoord wordt geteld.",
+  "checkin.thanks": "Bedankt!"
 }

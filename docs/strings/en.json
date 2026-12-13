@@ -249,5 +249,14 @@
   "web.error404.body": "Go back to the home page.",
   "call.phone": "Call",
   "call.facetime": "FaceTime",
-  "call.whatsapp": "WhatsApp"
+  "call.whatsapp": "WhatsApp",
+
+  "checkin.title": "A quick question",
+  "checkin.widget": "Is the {app} widget still on your home screen?",
+  "checkin.card": "Have you sent anyone a card from {app}?",
+  "checkin.yes": "Yes",
+  "checkin.no": "No",
+  "checkin.skip": "Skip",
+  "checkin.note": "Anonymous: only your answer is counted.",
+  "checkin.thanks": "Thanks!"
 }

@@ -24,6 +24,7 @@ All user-facing copy lives in `en.json` and `nl.json` (NFR-007). No hard-coded c
 | `pay.` | Paywall | `pay.<element>` |
 | `call.` | Call buttons on Their day (linked contact) | `call.<channel>` |
 | `trial.` | Free-trial reminder notification | `trial.<element>` |
+| `checkin.` | M3 test check-in on day 7 and day 30 (spec 11) | `checkin.<element>` |
 
 ## Weather summary keys
 
