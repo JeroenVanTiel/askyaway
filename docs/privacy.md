@@ -1,13 +1,13 @@
 # Privacy policy
 
-Last updated: {{date}}
+Last updated: 13 December 2026
 
 A Sky Away shows you the sky, time and weather where the people you miss live. It is built so that
 almost everything stays on your own device. There is no account, no tracking and no advertising.
 
 ## Who is responsible
 
-A Sky Away is made by {{controller}}, the Netherlands. Questions about your privacy:
+A Sky Away is made by JJM van Tiel, the Netherlands. Questions about your privacy:
 support@askyaway.app.
 
 ## What stays on your device

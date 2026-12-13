@@ -7,12 +7,6 @@ The website is `web/`: static pages (landing, `/privacy`, `/contact`, `/s/<city_
 pages, `/en/place/`). It sets no cookies and loads nothing from other sites. Cloudflare Pages hosts
 it for free.
 
-## 0. Before you publish
-
-The texts are approved. In `docs/privacy.md` and `docs/privacy.nl.md`, replace `{{controller}}`
-with the name you want to be known by as the maker (your name or a trade name) and `{{date}}` with
-the publication date, or tell Claude both.
-
 ## 1. Build the site
 
 In PowerShell, in the repository folder:

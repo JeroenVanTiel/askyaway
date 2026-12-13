@@ -1,6 +1,6 @@
 # Privacybeleid
 
-Laatst bijgewerkt: {{date}}
+Laatst bijgewerkt: 13 december 2026
 
 A Sky Away laat je de lucht, de tijd en het weer zien waar de mensen wonen die je mist. De app is
 zo gebouwd dat bijna alles op je eigen apparaat blijft. Er is geen account, geen tracking en geen
@@ -8,7 +8,7 @@ reclame.
 
 ## Wie is verantwoordelijk
 
-A Sky Away wordt gemaakt door {{controller}}, Nederland. Vragen over je privacy:
+A Sky Away wordt gemaakt door JJM van Tiel, Nederland. Vragen over je privacy:
 support@askyaway.app.
 
 ## Wat op je apparaat blijft
