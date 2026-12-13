@@ -36,6 +36,28 @@ kotlin {
     jvmToolchain(17)
 }
 
+/** Copies the bundled city index (REQ-PLC-002) into the app's assets; /data holds other files too. */
+abstract class CityIndexAssets : DefaultTask() {
+    @get:InputFile abstract val index: RegularFileProperty
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val target = outputDir.get().file(index.get().asFile.name).asFile
+        index.get().asFile.copyTo(target, overwrite = true)
+    }
+}
+
+val cityIndexAssets = tasks.register<CityIndexAssets>("cityIndexAssets") {
+    index.set(rootProject.layout.projectDirectory.file("../data/city-index.v1.json.gz"))
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(cityIndexAssets, CityIndexAssets::outputDir)
+    }
+}
+
 dependencies {
     implementation(project(":core"))
     implementation(project(":widget"))

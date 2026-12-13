@@ -15,11 +15,17 @@ import app.askyaway.core.sky.SkyExpected
 import app.askyaway.core.sky.SkyLand
 import app.askyaway.core.sky.parseISO8601Millis
 import java.time.Duration
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.abs
 
-enum class TemperatureUnit { CELSIUS, FAHRENHEIT }
+@Serializable
+enum class TemperatureUnit {
+    @SerialName("celsius") CELSIUS,
+    @SerialName("fahrenheit") FAHRENHEIT,
+}
 
 /** "27°" / "−1°" as in the UI examples: whole degrees, a true minus sign, no unit letter. */
 object TemperatureFormat {
