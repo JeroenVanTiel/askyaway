@@ -1,5 +1,5 @@
 // A Sky Away for Android (S13). `core` is plain Kotlin (JVM) so the sky model, city search and
-// place-file code are tested without the Android SDK; `app` and `widget` follow once the SDK is set up.
+// place-file code are tested without the Android SDK; `app` and `widget` are the Android modules.
 pluginManagement {
     repositories {
         gradlePluginPortal()
@@ -17,4 +17,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "askyaway"
-include(":core")
+include(":core", ":app", ":widget")

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: the places and their photos go into the device's own cloud backup and device
+     transfer; the place-file cache does not (it is rebuilt from the network). REQ-PLC-004. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="places.json" />
+        <include domain="file" path="place-photos/" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="places.json" />
+        <include domain="file" path="place-photos/" />
+    </device-transfer>
+</data-extraction-rules>

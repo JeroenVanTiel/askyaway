@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: same rules as data_extraction_rules.xml. REQ-PLC-004. -->
+<full-backup-content>
+    <include domain="file" path="places.json" />
+    <include domain="file" path="place-photos/" />
+</full-backup-content>
