@@ -214,14 +214,61 @@ describe("registry and privacy", () => {
   });
 });
 
-describe("routes", () => {
-  it("has only GET routes", () => {
-    expect(ROUTES.length).toBeGreaterThan(0);
-    expect(ROUTES.every((r) => r.method === "GET")).toBe(true);
-    // And the contract itself declares no write operations.
-    for (const item of Object.values(openapi.paths) as Array<Record<string, unknown>>) {
-      expect(Object.keys(item).filter((k) => ["post", "put", "patch", "delete"].includes(k))).toEqual([]);
+describe("POST /v1/checkin/{round}/{question}/{answer}", () => {
+  it("adds one per answer and shows the totals in /v1/health", async () => {
+    const { call, up } = setup();
+    for (const path of ["/v1/checkin/day30/widget/yes", "/v1/checkin/day30/widget/yes", "/v1/checkin/day7/card/no"]) {
+      const res = await call(path, { method: "POST" });
+      expect(res.status).toBe(204);
+      expect(res.headers.get("cache-control")).toBe("no-store");
     }
+    const health = (await (await call("/v1/health")).json()) as { checkins: Record<string, number> };
+    expect(validateHealth(health), JSON.stringify(validateHealth.errors)).toBe(true);
+    expect(health.checkins).toEqual({ "day30.widget.yes": 2, "day7.card.no": 1 });
+    expect(up.calls).toHaveLength(0);
+  });
+
+  it("stores nothing about the sender and ignores any body", async () => {
+    const { call } = setup();
+    await call("/v1/checkin/day7/widget/no", {
+      method: "POST",
+      body: JSON.stringify({ name: "Lena", device: "abc123" }),
+      headers: { "CF-Connecting-IP": "203.0.113.77", "User-Agent": "SecretAgent/9.9", "Accept-Language": "nl-NL" },
+    });
+    const keys = (await b.env.REGISTRY.list()).keys.map((k) => k.name);
+    expect(keys).toEqual(["checkin:v1"]);
+    const stored = (await b.env.REGISTRY.get("checkin:v1")) ?? "";
+    expect(JSON.parse(stored)).toEqual({ "day7.widget.no": 1 });
+    for (const secret of ["203.0.113.77", "SecretAgent", "nl-NL", "Lena", "abc123"]) expect(stored).not.toContain(secret);
+  });
+
+  it("GET on a check-in path: 405, nothing counted", async () => {
+    const { call } = setup();
+    const res = await call("/v1/checkin/day7/card/yes");
+    expect(res.status).toBe(405);
+    expect(res.headers.get("allow")).toBe("POST");
+    expect((await b.env.REGISTRY.list()).keys).toEqual([]);
+  });
+
+  it.each(["/v1/checkin/day8/card/yes", "/v1/checkin/day7/photo/yes", "/v1/checkin/day7/card/maybe", "/v1/checkin/day7/card"])(
+    "unknown answer %s: 404, nothing counted",
+    async (path) => {
+      const { call } = setup();
+      expect((await call(path, { method: "POST" })).status).toBe(404);
+      expect((await b.env.REGISTRY.list()).keys).toEqual([]);
+    },
+  );
+});
+
+describe("routes", () => {
+  it("has only GET routes, apart from the anonymous check-in", () => {
+    expect(ROUTES.length).toBeGreaterThan(0);
+    expect(ROUTES.filter((r) => r.method !== "GET").map((r) => r.name)).toEqual(["postCheckin"]);
+    // And the contract itself declares no other write operation.
+    const writes = Object.entries(openapi.paths as Record<string, Record<string, unknown>>).flatMap(([path, item]) =>
+      Object.keys(item).filter((k) => ["post", "put", "patch", "delete"].includes(k)).map((k) => `${k} ${path}`),
+    );
+    expect(writes).toEqual(["post /v1/checkin/{round}/{question}/{answer}"]);
   });
 
   it.each(["POST", "PUT", "PATCH", "DELETE"])("%s on either path: 405, body ignored, no side effects", async (method) => {

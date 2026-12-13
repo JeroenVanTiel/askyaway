@@ -80,6 +80,23 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Health' }
+  /v1/checkin/{round}/{question}/{answer}:
+    post:
+      operationId: postCheckin
+      summary: Anonymous M3 check-in answer (spec 11); adds one to an aggregate count
+      description: >-
+        The only write. No request body is read and nothing about the sender is stored; the answer
+        is the path. Totals appear in /v1/health as `checkins`.
+      parameters:
+        - { name: round, in: path, required: true, schema: { enum: [day7, day30] } }
+        - { name: question, in: path, required: true, schema: { enum: [widget, card] } }
+        - { name: answer, in: path, required: true, schema: { enum: ['yes', 'no'] } }
+      responses:
+        '204':
+          description: Counted
+          headers:
+            Cache-Control:
+              schema: { type: string, const: 'no-store' }
 components:
   schemas:
     Error:
@@ -100,6 +117,10 @@ components:
         upstream_calls_today:
           type: object
           description: Aggregate cost signal for the M0 cost dashboard (NFR-003, NFR-004)
+          additionalProperties: { type: integer, minimum: 0 }
+        checkins:
+          type: object
+          description: M3 check-in totals keyed `<round>.<question>.<answer>`, e.g. `day30.widget.yes`
           additionalProperties: { type: integer, minimum: 0 }
 x-push:
   description: Moments are delivered by FCM topic, not by this API.

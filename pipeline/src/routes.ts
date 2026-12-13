@@ -3,14 +3,17 @@ import { buildAndStore, placeKey, type BuildDeps, type CityMeta } from "./build.
 import type { Env, RebuildMessage } from "./env.ts";
 import { loadGdacsAreas } from "./hazards/gdacs.ts";
 import { cityJobDeps } from "./jobs.ts";
+import { readCheckins, recordCheckin } from "./checkin.ts";
 import { createMetrics, readUpstreamCalls } from "./metrics.ts";
 import { processCity } from "./process-city.ts";
 import { countActiveCities, countPlaceFiles, recordRequest } from "./registry.ts";
 
-// Public, read-only API (schemas/pipeline-v1.yaml). Only GET routes exist; no request body is read.
+// Public API (schemas/pipeline-v1.yaml). Everything is read-only except the anonymous M3 check-in,
+// which adds one to an aggregate count. No request body is ever read.
 export const ROUTES = [
   { method: "GET", name: "getPlaceFile", pattern: /^\/v1\/places\/([^/]+)\.json$/ },
   { method: "GET", name: "getHealth", pattern: /^\/v1\/health$/ },
+  { method: "POST", name: "postCheckin", pattern: /^\/v1\/checkin\/(day7|day30)\/(widget|card)\/(yes|no)$/ },
 ] as const;
 
 export const FRESH_MS = 3 * 3600_000;
@@ -95,12 +98,13 @@ export function createRouter(deps: RouterDeps) {
   }
 
   async function getHealth(env: Env): Promise<Response> {
-    const [active, files, calls] = await Promise.all([
+    const [active, files, calls, checkins] = await Promise.all([
       countActiveCities(env.REGISTRY, now()),
       countPlaceFiles(env.PLACES),
       readUpstreamCalls(env.REGISTRY, now()),
+      readCheckins(env.REGISTRY),
     ]);
-    return new Response(JSON.stringify({ version: env.BUILD_VERSION ?? "dev", active_cities_7d: active, place_files: files, upstream_calls_today: calls }), {
+    return new Response(JSON.stringify({ version: env.BUILD_VERSION ?? "dev", active_cities_7d: active, place_files: files, upstream_calls_today: calls, checkins }), {
       status: 200,
       headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" },
     });
@@ -113,6 +117,10 @@ export function createRouter(deps: RouterDeps) {
       if (!m) continue;
       if (request.method !== route.method) {
         return new Response(null, { status: 405, headers: { Allow: route.method, "Access-Control-Allow-Origin": "*" } });
+      }
+      if (route.name === "postCheckin") {
+        await recordCheckin(env.REGISTRY, m[1]!, m[2]!, m[3]!).catch(() => {});
+        return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" } });
       }
       return route.name === "getHealth" ? getHealth(env) : getPlaceFile(m[1]!, env, ctx);
     }
