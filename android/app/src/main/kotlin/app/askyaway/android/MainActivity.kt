@@ -3,39 +3,53 @@ package app.askyaway.android
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
-import app.askyaway.core.sky.SkyInputs
-import app.askyaway.core.sky.computeSky
-import app.askyaway.core.sky.formatISO8601Seconds
+import app.askyaway.android.ui.LocalPalette
+import app.askyaway.android.ui.main.MainScreen
+import app.askyaway.android.ui.main.spokenTemperature
+import app.askyaway.android.ui.palette
+import app.askyaway.core.day.WakingHours
+import app.askyaway.core.panel.SkyPanelModel
+import app.askyaway.core.panel.TemperatureUnit
+import app.askyaway.core.placefile.PlaceFileCache
+import app.askyaway.core.places.PlaceStore
+import java.io.File
+import java.time.ZoneId
 
 /**
- * S13 shell: draws the current clear-sky gradient for the first stored place, or for Amsterdam
- * while there is none (onboarding and the real screens come in S14).
+ * S14 shell: the main screen from the stored places and their cached place files. Onboarding,
+ * Their day, settings and fetching come next; until then the actions do nothing.
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val place = app.askyaway.core.places.PlaceStore(filesDir).places().firstOrNull()
-        val sky = computeSky(
-            SkyInputs(
-                lat = place?.city?.lat ?: 52.374, lon = place?.city?.lon ?: 4.8897,
-                timeUtc = formatISO8601Seconds((System.currentTimeMillis() / 1000 * 1000).toDouble()),
-                cloudCover = 0.0, precipMm = 0.0, snowfallCm = 0.0, wmoCode = 0,
-            ),
-        )
-        setContent { SkyGradient(sky.gradient.map(::parseHex)) }
+        enableEdgeToEdge()
+        val store = PlaceStore(filesDir)
+        // Not backed up (only places and photos are), but kept across launches for offline use (NFR-006).
+        val cache = PlaceFileCache(File(noBackupFilesDir, "place-files"))
+        val home = ZoneId.systemDefault()
+        val lookup: (String, Map<String, String>) -> String? = { key, args -> catalogueOrNull(key, args) }
+        setContent {
+            CompositionLocalProvider(LocalPalette provides palette()) {
+                MainScreen(
+                    panels = { now ->
+                        store.places().map { place ->
+                            val window = place.wakingWindow(app.askyaway.core.places.WakingWindow.STANDARD)
+                            SkyPanelModel.make(
+                                id = place.id, name = place.name, city = place.city, file = cache.load(place.city.id)?.place,
+                                now = now, unit = TemperatureUnit.CELSIUS, home = home, homeHours = WakingHours.STANDARD,
+                                placeHours = WakingHours(window.start, window.end), lookup = lookup,
+                                spokenTemperature = { d, unit -> spokenTemperature(d, unit) },
+                            )
+                        }
+                    },
+                    home = home, onOpen = {}, onSettings = {}, onAdd = {},
+                )
+            }
+        }
     }
-}
-
-@Composable
-private fun SkyGradient(stops: List<Color>) {
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(stops)))
 }
 
 /** "#RRGGBB" from the sky model to a Compose colour. */
