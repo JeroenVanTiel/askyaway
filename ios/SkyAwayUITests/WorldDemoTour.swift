@@ -8,7 +8,23 @@ import os
 final class WorldDemoTour: XCTestCase {
     private let log = Logger(subsystem: "app.askyaway.ios.uitests", category: "demo")
     private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-    private let english = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    /// The app's language: English, or Dutch with MW_DEMO_LANG=nl (xcodebuild: TEST_RUNNER_MW_DEMO_LANG=nl).
+    /// Set the simulator itself to the same language for the home screen, widget and lock screen chapters.
+    private let language = ProcessInfo.processInfo.environment["MW_DEMO_LANG"] == "nl"
+        ? ["-AppleLanguages", "(nl)", "-AppleLocale", "nl_NL"]
+        : ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    /// SpringBoard's own widget-editing buttons have no identifiers, so those steps match their labels
+    /// in the simulator's language. Prefixes where iOS puts soft hyphens in the Dutch labels.
+    private struct SystemLabels {
+        let edit, done, addWidget, editHomeScreen, close, grabberPrefix, rectangularPrefix, circularPrefix: String
+    }
+    private let system = ProcessInfo.processInfo.environment["MW_DEMO_LANG"] == "nl"
+        ? SystemLabels(edit: "Wijzig", done: "Gereed", addWidget: "Voeg widget toe", editHomeScreen: "Wijzig beginscherm",
+                       close: "sluit", grabberPrefix: "Handgreep", rectangularPrefix: "Widget, Rechthoek",
+                       circularPrefix: "Widget, Cirkel")
+        : SystemLabels(edit: "Edit", done: "Done", addWidget: "Add Widget", editHomeScreen: "Edit Home Screen",
+                       close: "close", grabberPrefix: "Sheet Grabber", rectangularPrefix: "Widget, Rectangular",
+                       circularPrefix: "Widget, Circular")
 
     override func setUpWithError() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["MW_WORLDDEMO"] == "1", "demo recording only")
@@ -61,14 +77,14 @@ final class WorldDemoTour: XCTestCase {
         let appCell = springboard.cells["A Sky Away"].firstMatch
         if appCell.waitForExistence(timeout: 4) { appCell.tap() }
         pause(2.5)
-        for family in ["Rectangular", "Circular"] {
-            let tile = springboard.buttons.matching(NSPredicate(format: "value == %@", "Widget, \(family)")).firstMatch
+        for family in [system.rectangularPrefix, system.circularPrefix] {
+            let tile = springboard.buttons.matching(NSPredicate(format: "value BEGINSWITH %@", family)).firstMatch
             if tile.waitForExistence(timeout: 3) { tile.tap() }
             pause(1.8)
         }
-        if springboard.buttons["close"].exists { springboard.buttons["close"].tap() }
+        if springboard.buttons[system.close].exists { springboard.buttons[system.close].tap() }
         pause(1.5)
-        let grabber = springboard.buttons["Sheet Grabber"].firstMatch
+        let grabber = springboard.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", system.grabberPrefix)).firstMatch
         if grabber.exists {
             grabber.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
                 .press(forDuration: 0.1, thenDragTo: at(springboard, 0.5, 0.98))
@@ -94,7 +110,7 @@ final class WorldDemoTour: XCTestCase {
     /// Re-records the lock screen chapter on its own, for splicing into the full demo.
     func testLockScreenChapter() {
         let app = XCUIApplication()
-        app.launchArguments = ["-resetStore", "-seedDemoWorld"] + english
+        app.launchArguments = ["-resetStore", "-seedDemoWorld"] + language
         mark("CUT")
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "panel").firstMatch.waitForExistence(timeout: 40))
@@ -114,7 +130,7 @@ final class WorldDemoTour: XCTestCase {
         let result = app.buttons["onb.result"].firstMatch
 
         // Warm-up, not recorded: the first launch after install is slow.
-        app.launchArguments = ["-resetStore"] + english
+        app.launchArguments = ["-resetStore"] + language
         mark("CUT")
         app.launch()
         _ = app.staticTexts["onb.title"].waitForExistence(timeout: 60)
@@ -128,7 +144,7 @@ final class WorldDemoTour: XCTestCase {
         pause(1.5)
 
         // 1. First run: add a person through city search.
-        app.launchArguments = ["-resetStore"] + english
+        app.launchArguments = ["-resetStore"] + language
         mark("CUT")
         app.launch()
         XCTAssertTrue(app.staticTexts["onb.title"].waitForExistence(timeout: 30))
@@ -154,7 +170,7 @@ final class WorldDemoTour: XCTestCase {
         app.terminate()
 
         // 2. The world: fifteen people, every landscape, pinned weathers.
-        app.launchArguments = ["-resetStore", "-seedDemoWorld"] + english
+        app.launchArguments = ["-resetStore", "-seedDemoWorld"] + language
         mark("CUT")
         app.launch()
         XCTAssertTrue(panel.waitForExistence(timeout: 20))
@@ -207,7 +223,7 @@ final class WorldDemoTour: XCTestCase {
 
         // 5. A moment for Lena in Kraków, as a notification and a sky card.
         app.launchArguments = ["-seedDemoWorld", "-systemNotifications", "-deliverTestMoment",
-                               "-testMomentCity", "3094802", "-testMomentType", "storm", "-testMomentDelay", "4"] + english
+                               "-testMomentCity", "3094802", "-testMomentType", "storm", "-testMomentDelay", "4"] + language
         mark("CUT")
         app.launch()
         XCTAssertTrue(panel.waitForExistence(timeout: 20))
@@ -258,11 +274,11 @@ final class WorldDemoTour: XCTestCase {
         pause(1)
         at(springboard, 0.5, 0.6).press(forDuration: 1.6)
         pause(1.5)
-        let addWidget = springboard.buttons["Add Widget"]
+        let addWidget = springboard.buttons[system.addWidget]
         // The press may land on a widget there: its menu offers Edit Home Screen.
-        let editHome = springboard.descendants(matching: .any).matching(NSPredicate(format: "label == 'Edit Home Screen'")).firstMatch
+        let editHome = springboard.descendants(matching: .any).matching(NSPredicate(format: "label == %@", system.editHomeScreen)).firstMatch
         if !addWidget.exists && editHome.exists { editHome.tap(); pause(1) }
-        if !addWidget.exists && springboard.buttons["Edit"].exists { springboard.buttons["Edit"].tap(); pause(1) }
+        if !addWidget.exists && springboard.buttons[system.edit].exists { springboard.buttons[system.edit].tap(); pause(1) }
         if addWidget.waitForExistence(timeout: 3) { addWidget.tap() }
         pause(2)
         let search = springboard.searchFields.firstMatch
@@ -273,9 +289,9 @@ final class WorldDemoTour: XCTestCase {
         pause(2.5)
         springboard.swipeLeft(); pause(2)
         springboard.swipeRight(); pause(1)
-        springboard.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch.tap()
+        springboard.buttons.matching(NSPredicate(format: "label CONTAINS %@", system.addWidget)).firstMatch.tap()
         pause(2)
-        if springboard.buttons["Done"].exists { springboard.buttons["Done"].tap() }
+        if springboard.buttons[system.done].exists { springboard.buttons[system.done].tap() }
         pause(3)
 
         mark("CHAPTER Lock screen widgets")
@@ -283,7 +299,7 @@ final class WorldDemoTour: XCTestCase {
 
         // 8. Large text.
         app.launchArguments = ["-seedDemoWorld", "-UIPreferredContentSizeCategoryName",
-                               "UICTContentSizeCategoryAccessibilityXL"] + english
+                               "UICTContentSizeCategoryAccessibilityXL"] + language
         mark("CUT")
         app.launch()
         XCTAssertTrue(panel.waitForExistence(timeout: 20))
