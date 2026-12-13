@@ -4,7 +4,7 @@ Sprint plan: `../../sprint-plan.md#sprint-s14-android-parity` · Layer 8 · 36h
 Split into three sprints when S13 lands if parallel workers are available (UI: T092–T094,
 widgets: T095, moments and billing: T096–T098).
 
-## Progress (2026-12-13, local commits)
+## Progress (2026-12-13)
 
 - T092: panel model, caption keys and the main screen in Compose. The full sky art v3 is drawn
   (core SkyScene checked against the web's fixtures/sky-scenes; `sky` module paints it), animated
@@ -17,9 +17,18 @@ widgets: T095, moments and billing: T096–T098).
   the version Glance brings in) redraws it every 15 minutes from the cache and refetches files
   older than 3 hours. It shows the first place: choosing a place per widget is still to do.
 - Place files are fetched on foreground and after adding a place.
-- Not run on a device or emulator yet: no system image is installed.
-- T096 to T098 need new libraries (Firebase Messaging, Play Billing), not downloaded. The moment
-  policy itself is already in core (MomentPolicy, S13).
+- Run on the Android Studio emulator (API 37) with live data: every screen, the widget on the home
+  screen, Their day and sharing work; no crashes.
+- T096, local part: moments in refreshed place files go through the moment policy (free tier, as
+  there is no billing yet), notify with text built on the device, and otherwise stay a line under
+  "Moments" in Their day. POST_NOTIFICATIONS is asked the first time a moment is ready; the
+  background refresh only notifies once it is granted. Settings has a switch per moment type, the
+  "notifications are off" line with a link to the system settings, and the warnings note. Not done:
+  FCM topics (needs Firebase), important-day, awake and time-difference reminders, and a run with a
+  real moment (none were live; the Their day line and the card were checked with a test entry).
+- T097: the sky card screen, the card image drawn on the device and the system share sheet (image
+  plus line and link, no display name), opened from a notification or a line in Their day.
+- T098 needs Play Billing, not downloaded.
 
 <tasks sprint="S14">
   <task id="T092" type="impl">
