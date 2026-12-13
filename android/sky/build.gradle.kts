@@ -1,20 +1,15 @@
 plugins {
     id("com.android.library")
-    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
-    namespace = "app.askyaway.widget"
+    namespace = "app.askyaway.sky"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
         minSdk = 26
-    }
-
-    buildFeatures {
-        compose = true
     }
 
     compileOptions {
@@ -27,7 +22,13 @@ kotlin {
     jvmToolchain(17)
 }
 
+// The sky art (sky.v3.json) comes straight from the repository's /assets/sky, shared with web and iOS.
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addStaticSourceDirectory(rootProject.file("../assets/sky").absolutePath)
+    }
+}
+
 dependencies {
-    implementation(project(":core"))
-    implementation("androidx.glance:glance-appwidget:1.2.0")
+    api(project(":core"))
 }

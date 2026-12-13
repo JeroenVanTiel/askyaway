@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's big local time: a TextClock ticks without the widget being redrawn. -->
+<TextClock xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_clock"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:fontFamily="sans-serif-light"
+    android:fontFeatureSettings="tnum"
+    android:format12Hour="HH:mm"
+    android:format24Hour="HH:mm"
+    android:includeFontPadding="false"
+    android:maxLines="1"
+    android:textColor="@android:color/white"
+    android:textSize="40sp" />

@@ -1,12 +1,13 @@
 name: android
 
-# Runs on every push that touches the Android app or the data it bundles; can also be started by hand.
+# Runs on every push that touches the Android app or the data and sky art it bundles; can also be started by hand.
 on:
   push:
     paths:
       - "android/**"
       - "fixtures/**"
       - "data/city-index.v1.json.gz"
+      - "assets/sky/**"
       - ".github/workflows/android.yml"
   workflow_dispatch:
 

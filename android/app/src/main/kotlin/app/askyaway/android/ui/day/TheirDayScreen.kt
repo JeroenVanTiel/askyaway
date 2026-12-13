@@ -48,6 +48,17 @@ import app.askyaway.android.ui.Dimens
 import app.askyaway.android.ui.LocalPalette
 import app.askyaway.core.day.DaylightBand
 import app.askyaway.core.day.TheirDayModel
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import app.askyaway.android.ui.SkyCanvas
+import app.askyaway.core.sky.SkyLand
+import app.askyaway.core.sky.SkyScene
+import app.askyaway.core.sky.SkyScrim
+import app.askyaway.core.sky.SkyShape
+import app.askyaway.core.sky.SkyView
+import app.askyaway.sky.SkyArtAsset
 
 private val tabular = TextStyle(fontFeatureSettings = "tnum")
 
@@ -67,7 +78,7 @@ fun TheirDayScreen(day: TheirDayModel, next24Title: String?) {
         next24Title?.let { Text(it, color = p.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() }) }
         DaylightCard(day)
         // A time sequence: left to right in every locale.
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Tiles(day.tiles) }
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Tiles(day.tiles, day.land, day.seed) }
         if (day.comingUp.isNotEmpty()) ComingUp(day.comingUpTitle, day.comingUp)
     }
 }
@@ -78,9 +89,18 @@ private fun Header(day: TheirDayModel) {
     val shadow = Shadow(p.skyTextShadow, blurRadius = 12f)
     Box(
         Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(Dimens.panelCorner))
-            .background(Brush.verticalGradient(day.sky.gradient.map(::parseHex)))
             .clearAndSetSemantics { contentDescription = day.headerAccessibilityLabel; heading() },
     ) {
+        val context = LocalContext.current
+        SkyCanvas(day.sky, Modifier.matchParentSize(), SkyShape.WIDE, day.land, day.seed, SkyScrim.CARD)
+        // A high sun or moon behind the name or clock: darken the top so the text stays readable (as iOS).
+        val shade = remember(day.sky) { SkyScene.highBodyShade(SkyView(day.sky), SkyArtAsset.get(context), SkyShape.WIDE) }
+        if (shade > 0) {
+            Box(
+                Modifier.matchParentSize().alpha((0.34 * shade).toFloat())
+                    .background(Brush.verticalGradient(0f to Color.Black, 0.38f to Color.Black, 0.62f to Color.Transparent)),
+            )
+        }
         Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 20.dp)) {
             Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f)) {
@@ -188,7 +208,7 @@ private fun CallWindowBar(span: ClosedFloatingPointRange<Double>?, modifier: Mod
 }
 
 @Composable
-private fun Tiles(tiles: List<TheirDayModel.Tile>) {
+private fun Tiles(tiles: List<TheirDayModel.Tile>, land: SkyLand, seed: Long) {
     val p = LocalPalette.current
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         for (tile in tiles) {
@@ -200,7 +220,7 @@ private fun Tiles(tiles: List<TheirDayModel.Tile>) {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(tile.time, color = p.inkSecondary, fontSize = 15.sp, style = tabular, maxLines = 1)
-                Box(Modifier.size(44.dp).clip(CircleShape).background(Brush.verticalGradient(tile.sky.gradient.map(::parseHex))))
+                SkyCanvas(tile.sky, Modifier.size(44.dp).clip(CircleShape), SkyShape.TALL, land, seed, animated = false)
                 tile.temperature?.let { Text(it, color = p.ink, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, style = tabular, maxLines = 1) }
             }
         }

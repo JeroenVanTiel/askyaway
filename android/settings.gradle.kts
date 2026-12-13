@@ -17,4 +17,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "askyaway"
-include(":core", ":app", ":widget")
+include(":core", ":app", ":sky")

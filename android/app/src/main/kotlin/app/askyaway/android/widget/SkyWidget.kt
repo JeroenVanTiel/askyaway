@@ -1,0 +1,154 @@
+package app.askyaway.android.widget
+
+import android.content.Context
+import android.util.TypedValue
+import android.widget.RemoteViews
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.glance.GlanceId
+import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
+import androidx.glance.LocalSize
+import androidx.glance.action.actionStartActivity
+import androidx.glance.action.clickable
+import androidx.glance.appwidget.AndroidRemoteViews
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.appWidgetBackground
+import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.provideContent
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
+import androidx.glance.layout.Column
+import androidx.glance.layout.Row
+import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.height
+import androidx.glance.layout.padding
+import androidx.glance.layout.ContentScale
+import androidx.glance.semantics.contentDescription
+import androidx.glance.semantics.semantics
+import androidx.glance.text.FontWeight
+import androidx.glance.text.Text
+import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
+import app.askyaway.android.MainActivity
+import app.askyaway.android.PlaceFiles
+import app.askyaway.android.R
+import app.askyaway.android.catalogueOrNull
+import app.askyaway.core.panel.clock
+import app.askyaway.core.settings.AppSettings
+import app.askyaway.core.sky.SkyScrim
+import app.askyaway.core.sky.SkyShape
+import app.askyaway.core.widget.WidgetContent
+import app.askyaway.core.widget.WidgetModel
+import app.askyaway.core.widget.WidgetPlace
+import app.askyaway.sky.SkyArtAsset
+import app.askyaway.sky.SkyPainter
+import java.time.Instant
+import java.time.ZoneId
+import kotlin.math.roundToInt
+
+/**
+ * The home-screen widget (REQ-SKY-003), small and medium, per "UI example 5 · Widgets": name, city
+ * and temperature over the place's sky, the big local time and, when wide, one status line. It only
+ * reads what the app cached (NFR-006); SkyRefreshWorker redraws it every 15 minutes, and the clock is a
+ * TextClock that ticks on its own. For now it shows the first place; choosing a place per widget is
+ * still to come.
+ */
+class SkyWidget : GlanceAppWidget() {
+    override val sizeMode = SizeMode.Responsive(setOf(SMALL, MEDIUM))
+
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val files = PlaceFiles(context)
+        val settings = AppSettings(context.filesDir).load()
+        val place = files.store.places().firstOrNull()
+        val now = Instant.now()
+        val content = WidgetModel.content(
+            place = place?.let { WidgetPlace(it.id, it.name, it.city) },
+            file = place?.let { files.cache.load(it.city.id)?.place },
+            now = now, unit = settings.temperatureUnit, home = settings.homeCity, deviceZone = ZoneId.systemDefault(),
+            lookup = { key, args -> context.catalogueOrNull(key, args) }, time = ::clock,
+        )
+        provideContent { Widget(content) }
+    }
+
+    companion object {
+        val SMALL = DpSize(110.dp, 110.dp)
+        val MEDIUM = DpSize(250.dp, 110.dp)
+    }
+}
+
+private val white = ColorProvider(Color.White)
+
+@Composable
+private fun Widget(content: WidgetContent) {
+    val context = LocalContext.current
+    val size = LocalSize.current
+    val wide = size.width >= SkyWidget.MEDIUM.width
+    val density = context.resources.displayMetrics.density
+    // The sky as a still frame at the widget's own size, with the full card shade for the white text.
+    val sky = SkyPainter(content.sky, SkyArtAsset.get(context), SkyShape.WIDE, content.land, content.seed, SkyScrim.CARD)
+        .bitmap((size.width.value * density).roundToInt().coerceAtLeast(1), (size.height.value * density).roundToInt().coerceAtLeast(1))
+    Box(
+        GlanceModifier.fillMaxSize().appWidgetBackground().cornerRadius(16.dp)
+            .clickable(actionStartActivity<MainActivity>())
+            .semantics { contentDescription = content.accessibilityLabel },
+    ) {
+        Image(ImageProvider(sky), contentDescription = null, modifier = GlanceModifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        val place = content.place
+        if (place == null) {
+            Box(GlanceModifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.BottomStart) {
+                Text(
+                    content.emptyText.orEmpty(), maxLines = 3,
+                    style = TextStyle(color = white, fontSize = (if (wide) 17 else 15).sp, fontWeight = FontWeight.Medium),
+                )
+            }
+            return@Box
+        }
+        Column(GlanceModifier.fillMaxSize().padding(16.dp)) {
+            Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                Column(GlanceModifier.defaultWeight()) {
+                    Text(place.name, maxLines = 1, style = TextStyle(color = white, fontSize = 16.sp, fontWeight = FontWeight.Bold))
+                    Text(place.city.name, maxLines = 1, style = TextStyle(color = white, fontSize = 13.sp))
+                }
+                content.temperature?.let { Text(it, maxLines = 1, style = TextStyle(color = white, fontSize = 20.sp)) }
+            }
+            Spacer(GlanceModifier.height(if (wide) 4.dp else 6.dp))
+            AndroidRemoteViews(clockViews(context, content.zone, if (wide) 44f else 40f))
+            if (wide) {
+                content.statusLine?.let {
+                    Spacer(GlanceModifier.height(6.dp))
+                    Text(it, maxLines = 1, style = TextStyle(color = white, fontSize = 15.sp, fontWeight = FontWeight.Medium))
+                }
+            }
+        }
+    }
+}
+
+/** HH:mm in the place's zone, kept current by the system without redrawing the widget. */
+private fun clockViews(context: Context, zone: String, sizeSp: Float) = RemoteViews(context.packageName, R.layout.widget_clock).apply {
+    setString(R.id.widget_clock, "setTimeZone", zone)
+    setTextViewTextSize(R.id.widget_clock, TypedValue.COMPLEX_UNIT_SP, sizeSp)
+}
+
+class SkyWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = SkyWidget()
+
+    override fun onUpdate(context: Context, appWidgetManager: android.appwidget.AppWidgetManager, appWidgetIds: IntArray) {
+        super.onUpdate(context, appWidgetManager, appWidgetIds)
+        SkyRefreshWorker.schedule(context)
+    }
+
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        SkyRefreshWorker.cancel(context)
+    }
+}

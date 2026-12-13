@@ -60,7 +60,10 @@ androidComponents {
 
 dependencies {
     implementation(project(":core"))
-    implementation(project(":widget"))
+    implementation(project(":sky"))
+    implementation("androidx.glance:glance-appwidget:1.2.0")
+    // The version Glance already brings in; the 15-minute widget refresh (T095).
+    implementation("androidx.work:work-runtime-ktx:2.7.1")
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")

@@ -61,6 +61,9 @@ import app.askyaway.core.places.PlaceCity
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
+import app.askyaway.android.ui.SkyCanvas
+import app.askyaway.core.sky.SkyScrim
+import app.askyaway.core.sky.SkyShape
 
 private val tabular = TextStyle(fontFeatureSettings = "tnum")
 
@@ -177,11 +180,10 @@ private fun Preview(city: PlaceCity, now: Instant) {
     val shadow = Shadow(p.skyTextShadow, blurRadius = 12f)
     Box(
         Modifier.fillMaxWidth().aspectRatio(2f).clip(RoundedCornerShape(Dimens.panelCorner))
-            .background(Brush.verticalGradient(sky.gradient.map(::parseHex)))
-            .clearAndSetSemantics { contentDescription = "$caption, $time" }
-            .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 24.dp),
+            .clearAndSetSemantics { contentDescription = "$caption, $time" },
     ) {
-        Column {
+        SkyCanvas(sky, Modifier.matchParentSize(), SkyShape.WIDE, city.skyLand, city.skySeed, SkyScrim.TOP)
+        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 24.dp)) {
             Text(caption, color = p.onSky, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, style = TextStyle(shadow = shadow))
             Text(time, color = p.onSky, fontSize = 56.sp, maxLines = 1, style = tabular.copy(shadow = shadow))
         }

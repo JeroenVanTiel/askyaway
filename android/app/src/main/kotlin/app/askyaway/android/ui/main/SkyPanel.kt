@@ -39,6 +39,9 @@ import app.askyaway.android.ui.Dimens
 import app.askyaway.android.ui.LocalPalette
 import app.askyaway.core.day.CallBadge
 import app.askyaway.core.panel.SkyPanelModel
+import app.askyaway.android.ui.SkyCanvas
+import app.askyaway.core.sky.SkyScrim
+import app.askyaway.core.sky.SkyShape
 
 private val tabular = TextStyle(fontFeatureSettings = "tnum")
 
@@ -84,9 +87,9 @@ private fun SkyBlock(model: SkyPanelModel) {
         Modifier
             .fillMaxWidth()
             .aspectRatio(2f, matchHeightConstraintsFirst = false)
-            .clip(RoundedCornerShape(Dimens.panelCorner))
-            .background(Brush.verticalGradient(model.sky.gradient.map(::parseHex))),
+            .clip(RoundedCornerShape(Dimens.panelCorner)),
     ) {
+        SkyCanvas(model.sky, Modifier.matchParentSize(), SkyShape.WIDE, model.land, model.seed, SkyScrim.TOP)
         Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 24.dp)) {
             Text(
                 model.time, color = p.onSky, fontSize = 48.sp, maxLines = 1,

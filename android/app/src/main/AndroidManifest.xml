@@ -20,5 +20,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Home-screen widget (REQ-SKY-003); it reads only the cached place files. -->
+        <receiver
+            android:name=".widget.SkyWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget__gallery_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/sky_widget_info" />
+        </receiver>
     </application>
 </manifest>

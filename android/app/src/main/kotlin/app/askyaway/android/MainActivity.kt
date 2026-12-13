@@ -11,6 +11,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.glance.appwidget.updateAll
+import app.askyaway.android.widget.SkyWidget
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.lifecycleScope
 import app.askyaway.android.ui.LocalPalette
@@ -27,16 +30,11 @@ import app.askyaway.core.day.TheirDayModel
 import app.askyaway.core.day.WakingHours
 import app.askyaway.core.panel.SkyPanelModel
 import app.askyaway.core.placefile.FetchTrigger
-import app.askyaway.core.placefile.PlaceFileCache
-import app.askyaway.core.placefile.PlaceFileService
 import app.askyaway.core.places.Place
 import app.askyaway.core.places.PlaceCity
-import app.askyaway.core.places.PlaceStore
 import app.askyaway.core.settings.AppSettings
-import java.io.File
 import java.time.Instant
 import java.time.ZoneId
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
@@ -44,12 +42,11 @@ import kotlinx.coroutines.launch
  * and their cached place files, refetched on foreground (REQ-SKY-004), and settings.
  */
 class MainActivity : ComponentActivity() {
-    private val store by lazy { PlaceStore(filesDir) }
+    private val files by lazy { PlaceFiles(this) }
+    private val store get() = files.store
+    private val cache get() = files.cache
     private val settings by lazy { AppSettings(filesDir) }
-    // Not backed up (only places and photos are), but kept across launches for offline use (NFR-006).
-    private val cache by lazy { PlaceFileCache(File(noBackupFilesDir, "place-files")) }
-    private val service by lazy { PlaceFileService(BASE_URL, UrlHttpClient(), cache) }
-    /** Bumped after every write so the screens re-read the stores. */
+    /** Bumped after every write so the screens re-read the stores and the widget redraws. */
     private var version by mutableIntStateOf(0)
 
     override fun onStart() {
@@ -57,18 +54,9 @@ class MainActivity : ComponentActivity() {
         refresh(FetchTrigger.Foreground)
     }
 
-    /** One request per distinct city; only the city id goes over the wire. Failures keep the cache. */
     private fun refresh(trigger: FetchTrigger) {
         lifecycleScope.launch {
-            for (cityId in store.places().map { it.city.id }.distinct()) {
-                try {
-                    service.place(cityId, trigger)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    // Offline or a server error: the cached copy and the stale label carry on.
-                }
-            }
+            files.refresh(trigger)
             version++
         }
     }
@@ -77,6 +65,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val lookup: (String, Map<String, String>) -> String? = { key, args -> catalogueOrNull(key, args) }
+
+        // The widget shows what the app stores: redraw it after every change (and every refresh).
+        lifecycleScope.launch { snapshotFlow { version }.collect { SkyWidget().updateAll(this@MainActivity) } }
 
         setContent {
             var open by rememberSaveable { mutableStateOf<String?>(null) }
@@ -155,8 +146,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
-private const val BASE_URL = "https://data.askyaway.app"
 
 /** "#RRGGBB" from the sky model to a Compose colour. */
 internal fun parseHex(hex: String): Color = Color(0xFF000000 or hex.substring(1).toLong(16))
