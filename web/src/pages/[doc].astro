@@ -1,0 +1,15 @@
+---
+// /privacy and /contact: the default-language page, so the app can link without a locale.
+import DocPage from "../components/DocPage.astro";
+import { DOC_SLUGS, docFor, type DocSlug } from "../lib/docs.ts";
+import { DEFAULT_LOCALE } from "../lib/i18n.ts";
+
+export function getStaticPaths() {
+  return DOC_SLUGS.map((doc) => ({ params: { doc } }));
+}
+
+const slug = Astro.params.doc as DocSlug;
+const { Content, title } = docFor(slug, DEFAULT_LOCALE);
+---
+
+<DocPage locale={DEFAULT_LOCALE} title={title} slug={slug}><Content /></DocPage>

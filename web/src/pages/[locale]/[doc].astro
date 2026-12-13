@@ -1,0 +1,15 @@
+---
+import DocPage from "../../components/DocPage.astro";
+import { DOC_SLUGS, docFor, type DocSlug } from "../../lib/docs.ts";
+import { LOCALES, type Locale } from "../../lib/i18n.ts";
+
+export function getStaticPaths() {
+  return LOCALES.flatMap((locale) => DOC_SLUGS.map((doc) => ({ params: { locale, doc } })));
+}
+
+const locale = Astro.params.locale as Locale;
+const slug = Astro.params.doc as DocSlug;
+const { Content, title } = docFor(slug, locale);
+---
+
+<DocPage locale={locale} title={title} slug={slug}><Content /></DocPage>

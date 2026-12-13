@@ -4,6 +4,7 @@ import Sky from "./Sky.astro";
 import { computeSky } from "@askyaway/sky-model";
 import { APP_STORE_URL, PLAY_STORE_URL } from "../lib/config.ts";
 import { LOCALES, t, type Locale } from "../lib/i18n.ts";
+import { DOC_SLUGS, docFor } from "../lib/docs.ts";
 
 interface Props {
   locale: Locale;
@@ -54,9 +55,18 @@ const hero = computeSky({ lat: 25.2048, lon: 55.2708, time_utc: "2026-11-15T12:5
       <p><a href={`/${locale}/place/`}>{t(locale, "web.landing.try")}</a></p>
     </section>
   </main>
+  <footer class="foot">
+    {DOC_SLUGS.map((slug) => <a href={`/${locale}/${slug}/`}>{docFor(slug, locale).title}</a>)}
+  </footer>
 </Base>
 
 <style>
+  .foot {
+    display: flex;
+    gap: var(--space-3);
+    justify-content: center;
+    padding: var(--space-4) var(--space-3);
+  }
   .top {
     display: flex;
     justify-content: space-between;

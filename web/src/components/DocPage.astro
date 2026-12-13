@@ -1,0 +1,62 @@
+---
+// A plain text page (privacy policy, contact) rendered from a Markdown file in /docs.
+import Base from "../layouts/Base.astro";
+import { LOCALES, t, type Locale } from "../lib/i18n.ts";
+
+interface Props {
+  locale: Locale;
+  title: string;
+  /** Path segment of the page, e.g. "privacy"; the page lives at /<locale>/<slug>/. */
+  slug: string;
+}
+const { locale, title, slug } = Astro.props;
+const other = LOCALES.find((l) => l !== locale)!;
+---
+
+<Base
+  locale={locale}
+  title={`${title} - ${t(locale, "web.brand")}`}
+  canonical={`/${locale}/${slug}/`}
+  alternates={LOCALES.map((l): [Locale, string] => [l, `/${l}/${slug}/`])}
+>
+  <header class="top">
+    <a class="brand" href={`/${locale}/`}>{t(locale, "web.brand")}</a>
+    <a class="lang" href={`/${other}/${slug}/`} lang={other} hreflang={other}>{t(locale, "web.lang.switch")}</a>
+  </header>
+  <main class="doc">
+    <slot />
+  </main>
+</Base>
+
+<style>
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-2) var(--space-3);
+  }
+  .brand {
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: inherit;
+    text-decoration: none;
+  }
+  .lang {
+    padding: var(--space-1);
+  }
+  .doc {
+    max-inline-size: 40rem;
+    margin-inline: auto;
+    padding: var(--space-3) var(--space-3) var(--space-6);
+  }
+  .doc :global(h1) {
+    margin-block-end: var(--space-2);
+  }
+  .doc :global(h2) {
+    margin-block: var(--space-4) var(--space-1);
+  }
+  .doc :global(p),
+  .doc :global(ul) {
+    margin-block: var(--space-1) var(--space-2);
+  }
+</style>
