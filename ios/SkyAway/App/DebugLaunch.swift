@@ -23,6 +23,26 @@ enum DebugLaunch {
         false
         #endif
     }
+    /// `-demoNow <ISO 8601>` (DEBUG, store screenshots): pins the app's clock, so every sky, the
+    /// header time and the seeded place files show that moment.
+    static var demoNow: Date? {
+        #if DEBUG
+        guard let i = arguments.firstIndex(of: "-demoNow"), i + 1 < arguments.count,
+              let ms = parseISO8601Millis(arguments[i + 1]) else { return nil }
+        return Date(timeIntervalSince1970: ms / 1000)
+        #else
+        return nil
+        #endif
+    }
+    /// `-demoPeople Kenji,Mama,Opa` (DEBUG, with -seedDemoWorld): only these demo people, in this order.
+    static var demoPeople: [String]? {
+        #if DEBUG
+        guard let i = arguments.firstIndex(of: "-demoPeople"), i + 1 < arguments.count else { return nil }
+        return arguments[i + 1].split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+        #else
+        return nil
+        #endif
+    }
     /// Premium without a purchase: `-premium`, and by default with -seedFixtures (three places);
     /// `-free` keeps the free tier for lock-state checks.
     static var premium: Bool {
@@ -81,7 +101,7 @@ enum DebugLaunch {
     }
 
     @MainActor
-    static func seedIfRequested(_ model: AppModel, now: Date = Date()) {
+    static func seedIfRequested(_ model: AppModel, now: Date = demoNow ?? Date()) {
         #if DEBUG
         if seedDemoWorld {
             DemoWorld.seed(model, now: now)

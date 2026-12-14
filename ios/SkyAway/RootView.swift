@@ -15,7 +15,11 @@ struct RootView: View {
             } else if model.showWidgetPrompt {
                 WidgetPromptScreen()
             } else {
+                #if DEBUG
+                MainScreen(fixedNow: DebugLaunch.demoNow)
+                #else
                 MainScreen()
+                #endif
             }
         }
         .task { await model.refresh(trigger: .scheduled) }

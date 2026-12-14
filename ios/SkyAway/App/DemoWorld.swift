@@ -53,7 +53,8 @@ enum DemoWorld {
 
     @MainActor
     static func seed(_ model: AppModel, now: Date) {
-        for seed in seeds {
+        let chosen = DebugLaunch.demoPeople.map { names in names.compactMap { n in seeds.first { $0.name == n } } } ?? seeds
+        for seed in chosen {
             guard let file = placeFile(seed, now: now) else { continue }
             try? model.cache.store(file, fetchedAt: now)
             if !model.places.contains(where: { $0.cityId == seed.id }) {
