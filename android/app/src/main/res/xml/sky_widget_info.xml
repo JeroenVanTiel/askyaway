@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Small (2x2) and medium (4x2) home-screen widget. SkyRefreshWorker redraws it every 15 minutes,
-     so the system's own update period is off. -->
+     so the system's own update period is off. The person is chosen in WidgetPlaceActivity: from
+     "Widget settings" on Android 12+, when the widget is added on older versions. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget__gallery_description"
     android:initialLayout="@layout/glance_default_loading_layout"
@@ -12,4 +13,6 @@
     android:targetCellWidth="2"
     android:targetCellHeight="2"
     android:updatePeriodMillis="0"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen"
+    android:configure="app.askyaway.android.widget.WidgetPlaceActivity"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

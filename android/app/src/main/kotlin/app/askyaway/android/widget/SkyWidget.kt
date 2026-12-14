@@ -1,6 +1,7 @@
 package app.askyaway.android.widget
 
 import android.content.Context
+import android.content.Intent
 import android.util.TypedValue
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
@@ -14,10 +15,11 @@ import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
-import androidx.glance.action.actionStartActivity
+import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.currentState
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.appWidgetBackground
@@ -43,6 +45,7 @@ import app.askyaway.android.MainActivity
 import app.askyaway.android.PlaceFiles
 import app.askyaway.android.R
 import app.askyaway.android.catalogueOrNull
+import app.askyaway.android.moments.Moments
 import app.askyaway.core.panel.clock
 import app.askyaway.core.settings.AppSettings
 import app.askyaway.core.sky.SkyScrim
@@ -60,24 +63,28 @@ import kotlin.math.roundToInt
  * The home-screen widget (REQ-SKY-003), small and medium, per "UI example 5 · Widgets": name, city
  * and temperature over the place's sky, the big local time and, when wide, one status line. It only
  * reads what the app cached (NFR-006); SkyRefreshWorker redraws it every 15 minutes, and the clock is a
- * TextClock that ticks on its own. For now it shows the first place; choosing a place per widget is
- * still to come.
+ * TextClock that ticks on its own. Each widget shows the person chosen for it in WidgetPlaceActivity,
+ * or the first person; tapping it opens their day.
  */
 class SkyWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(SMALL, MEDIUM))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        // Read during composition, so update() after a change or a refresh shows the current stores.
+        provideContent { Widget(content(context, currentState(WidgetPlaces.KEY))) }
+    }
+
+    private fun content(context: Context, chosen: String?): WidgetContent {
         val files = PlaceFiles(context)
         val settings = AppSettings(context.filesDir).load()
-        val place = files.store.places().firstOrNull()
-        val now = Instant.now()
-        val content = WidgetModel.content(
+        val places = files.store.places()
+        val place = places.firstOrNull { it.id == chosen } ?: places.firstOrNull()
+        return WidgetModel.content(
             place = place?.let { WidgetPlace(it.id, it.name, it.city) },
             file = place?.let { files.cache.load(it.city.id)?.place },
-            now = now, unit = settings.temperatureUnit, home = settings.homeCity, deviceZone = ZoneId.systemDefault(),
+            now = Instant.now(), unit = settings.temperatureUnit, home = settings.homeCity, deviceZone = ZoneId.systemDefault(),
             lookup = { key, args -> context.catalogueOrNull(key, args) }, time = ::clock,
         )
-        provideContent { Widget(content) }
     }
 
     companion object {
@@ -99,7 +106,7 @@ private fun Widget(content: WidgetContent) {
         .bitmap((size.width.value * density).roundToInt().coerceAtLeast(1), (size.height.value * density).roundToInt().coerceAtLeast(1))
     Box(
         GlanceModifier.fillMaxSize().appWidgetBackground().cornerRadius(16.dp)
-            .clickable(actionStartActivity<MainActivity>())
+            .clickable(actionStartActivity(open(context, content.place?.id)))
             .semantics { contentDescription = content.accessibilityLabel },
     ) {
         Image(ImageProvider(sky), contentDescription = null, modifier = GlanceModifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -132,6 +139,13 @@ private fun Widget(content: WidgetContent) {
         }
     }
 }
+
+/** Opens the app, on the widget's person when there is one. */
+private fun open(context: Context, placeId: String?): Intent =
+    Intent(context, MainActivity::class.java)
+        .setAction("widget.${placeId.orEmpty()}")
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        .apply { placeId?.let { putExtra(Moments.EXTRA_PLACE, it) } }
 
 /** HH:mm in the place's zone, kept current by the system without redrawing the widget. */
 private fun clockViews(context: Context, zone: String, sizeSp: Float) = RemoteViews(context.packageName, R.layout.widget_clock).apply {

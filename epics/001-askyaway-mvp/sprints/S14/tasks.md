@@ -15,7 +15,11 @@ widgets: T095, moments and billing: T096–T098).
   requested anywhere. Paywall gating for a third place waits for T098.
 - T095: Glance widget, small and medium, with a TextClock in the place's zone; WorkManager (2.7.1,
   the version Glance brings in) redraws it every 15 minutes from the cache and refetches files
-  older than 3 hours. It shows the first place: choosing a place per widget is still to do.
+  older than 3 hours. Each widget shows its own person (2026-12-14): a picker titled "Person" opens
+  from "Widget settings" on Android 12+ (configuration_optional, reconfigurable) and when the widget
+  is added on older versions; the choice lives in the widget's Glance state. A widget without a
+  choice shows the first person; tapping a widget opens that person's Their day. Checked on the
+  emulator with two widgets.
 - Place files are fetched on foreground and after adding a place.
 - Run on the Android Studio emulator (API 37) with live data: every screen, the widget on the home
   screen, Their day and sharing work; no crashes.
