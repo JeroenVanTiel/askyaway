@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "912603768935",
+    "project_id": "askyaway-6ce8c",
+    "storage_bucket": "askyaway-6ce8c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:912603768935:android:54c6f749d1128c30318cc2",
+        "android_client_info": {
+          "package_name": "app.askyaway.android"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDxBHegWnXaP6ZFEQ2eRCllIOJ9QEL6IgA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
