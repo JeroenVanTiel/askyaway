@@ -21,14 +21,16 @@ class PlaceFiles(context: Context) {
      * Only the city id goes over the wire. Failures keep the cache.
      */
     suspend fun refresh(trigger: FetchTrigger) {
-        for (cityId in store.places().map { it.city.id }.distinct()) {
-            try {
-                service.place(cityId, trigger)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                // Offline or a server error: the cached copy and the stale label carry on.
-            }
+        for (cityId in store.places().map { it.city.id }.distinct()) refresh(cityId, trigger)
+    }
+
+    suspend fun refresh(cityId: String, trigger: FetchTrigger) {
+        try {
+            service.place(cityId, trigger)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Offline or a server error: the cached copy and the stale label carry on.
         }
     }
 

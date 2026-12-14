@@ -36,6 +36,15 @@
                 android:resource="@xml/share_paths" />
         </provider>
 
+        <!-- Data-only moment pushes on the city topics (REQ-MOM-001); see moments/Push.kt. -->
+        <service
+            android:name=".moments.PushService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
         <!-- Fires reminders and replans them after a reboot, an update or a clock change. -->
         <receiver
             android:name=".moments.ReminderReceiver"

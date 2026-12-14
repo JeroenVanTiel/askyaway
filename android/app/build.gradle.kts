@@ -3,6 +3,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Moments by FCM (T096). The Firebase client config is the owner's: until google-services.json is in
+// this folder the plugin is skipped, Firebase is not initialised and push stays off.
+if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google-services")
+
 android {
     namespace = "app.askyaway.android"
     compileSdk {
@@ -70,6 +74,8 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.core:core-ktx:1.19.1")
+    // Topic subscriptions and data-only moment pushes (REQ-MOM-001); no Analytics.
+    implementation("com.google.firebase:firebase-messaging:26.0.3")
     testImplementation(kotlin("test"))
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")

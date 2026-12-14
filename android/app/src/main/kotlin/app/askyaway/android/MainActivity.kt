@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import app.askyaway.android.moments.Moments
+import app.askyaway.android.moments.PushTopics
 import app.askyaway.android.moments.Reminders
 import androidx.compose.runtime.LaunchedEffect
 import app.askyaway.android.ui.skycard.SkyCardScreen
@@ -126,6 +127,7 @@ class MainActivity : ComponentActivity() {
             snapshotFlow { version }.collect {
                 SkyWidget().updateAll(this@MainActivity)
                 if (reminders.schedule().isNotEmpty()) deliver(emptyList(), remindersPlanned = true)
+                launch { PushTopics(this@MainActivity).sync() }
             }
         }
 

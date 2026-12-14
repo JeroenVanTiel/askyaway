@@ -23,14 +23,15 @@ import app.askyaway.core.moments.PlaceFileMoments
 import app.askyaway.core.moments.SkyCardModel
 import app.askyaway.core.panel.clock
 import app.askyaway.core.placefile.PlaceFile
+import app.askyaway.core.push.PushPayload
 import app.askyaway.core.settings.AppSettings
 import java.time.Instant
 import java.time.ZoneId
 
 /**
  * Moments from the cached place files (REQ-MOM-003): decided by the policy, notified with text built
- * on the device (REQ-MOM-002), kept in the ledger for Their day. There is no push on Android yet
- * (T096 needs Firebase), so moments are found when the files refresh. The notification permission
+ * on the device (REQ-MOM-002), kept in the ledger for Their day. They arrive by FCM push (PushService)
+ * and are also found when the files refresh, in case a push was missed. The notification permission
  * is asked only when a moment is ready (REQ-MOM-004), by the activity.
  */
 class Moments(context: Context) {
@@ -51,6 +52,19 @@ class Moments(context: Context) {
         val (ledger, ready) = PlaceFileMoments.process(
             ledgerFile.load(), PlaceFileMoments.candidates(places, cached, now), current::notifies,
             premium = false, policy = MomentPolicy(home), now = now,
+        )
+        ledgerFile.save(ledger)
+        return ready
+    }
+
+    /** A push (push-payload.v1) for a city: the policy decides per place, like moments from files. */
+    fun process(push: PushPayload, now: Instant = Instant.now()): List<MomentCandidate> {
+        val current = settings.load()
+        val home = current.homeCity?.let { ZoneId.of(it.tz) } ?: ZoneId.systemDefault()
+        val candidates = PlaceFileMoments.pushCandidates(push, files.store.places(), file(push.cityId), now)
+        if (candidates.isEmpty()) return emptyList()
+        val (ledger, ready) = PlaceFileMoments.process(
+            ledgerFile.load(), candidates, current::notifies, premium = false, policy = MomentPolicy(home), now = now,
         )
         ledgerFile.save(ledger)
         return ready

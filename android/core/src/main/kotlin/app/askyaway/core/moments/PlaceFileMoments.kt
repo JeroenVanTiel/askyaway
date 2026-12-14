@@ -2,6 +2,7 @@
 // Port of the Swift MomentCenter.processPlaceFiles filter and MomentCenter.text.
 package app.askyaway.core.moments
 
+import app.askyaway.core.push.PushPayload
 import app.askyaway.core.placefile.PlaceFile
 import app.askyaway.core.places.Place
 import app.askyaway.core.sky.parseISO8601Millis
@@ -27,6 +28,17 @@ object PlaceFileMoments {
                 MomentCandidate(place.id, place.city.id, m.id, m.type, severity, at)
             }
         }.sortedBy { it.at }
+
+    /**
+     * A push (push-payload.v1) for every place in that city (port of MomentCenter.process(push:)). The
+     * time comes from the refreshed place file when it lists the moment, else now.
+     */
+    fun pushCandidates(push: PushPayload, places: List<Place>, file: PlaceFile?, now: Instant): List<MomentCandidate> {
+        val at = file?.moments?.firstOrNull { it.id == push.momentId }
+            ?.let { parseISO8601Millis(it.at) }?.let { Instant.ofEpochMilli(it.toLong()) } ?: now
+        return places.filter { it.city.id == push.cityId }
+            .map { MomentCandidate(it.id, push.cityId, push.momentId, push.type, push.severity, at) }
+    }
 
     /**
      * Runs every candidate through the policy, oldest first, and returns the updated (pruned) ledger

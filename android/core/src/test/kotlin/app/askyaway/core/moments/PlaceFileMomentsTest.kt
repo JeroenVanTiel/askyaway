@@ -3,6 +3,7 @@ package app.askyaway.core.moments
 import app.askyaway.core.panel.TemperatureUnit
 import app.askyaway.core.placefile.PlaceFile
 import app.askyaway.core.placefile.WeatherSummary
+import app.askyaway.core.push.PushPayload
 import app.askyaway.core.places.Place
 import app.askyaway.core.places.PlaceCity
 import java.io.File
@@ -133,5 +134,16 @@ class PlaceFileMomentsTest {
         assertNull(card.cardTitle)
         assertNull(card.temperature)
         assertEquals(city.name, card.cityName)
+    }
+
+    @Test
+    fun aPushReachesEveryPlaceInThatCityAndUsesTheFileTime() {
+        val push = PushPayload(city.id, "first_snow-3094802-20261129", "first_snow", MomentSeverity.NORMAL)
+        val other = Place("p9", "Ana", city.copy(id = "1"), order = 1, createdAt = "2026-11-01T00:00:00Z")
+        val found = PlaceFileMoments.pushCandidates(push, listOf(place("p1"), place("p2", name = "Tom"), other), krakow, snowAt.plusSeconds(3600))
+        assertEquals(listOf("p1", "p2"), found.map { it.placeId })
+        assertTrue(found.all { it.at == snowAt }, "the file's moment time")
+        val later = Instant.parse("2026-12-14T12:00:00Z")
+        assertEquals(later, PlaceFileMoments.pushCandidates(push.copy(momentId = "qa-1"), listOf(place()), krakow, later).single().at)
     }
 }
