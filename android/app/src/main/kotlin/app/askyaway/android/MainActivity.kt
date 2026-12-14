@@ -6,6 +6,8 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import app.askyaway.android.moments.Moments
+import app.askyaway.android.moments.Reminders
+import androidx.compose.runtime.LaunchedEffect
 import app.askyaway.android.ui.skycard.SkyCardScreen
 import app.askyaway.core.moments.MomentCandidate
 import androidx.activity.ComponentActivity
@@ -52,30 +54,37 @@ class MainActivity : ComponentActivity() {
     private val cache get() = files.cache
     private val settings by lazy { AppSettings(filesDir) }
     private val moments by lazy { Moments(this) }
+    private val reminders by lazy { Reminders(this) }
     /** Bumped after every write so the screens re-read the stores and the widget redraws. */
     private var version by mutableIntStateOf(0)
     /** The sky card on screen: place id and moment id (null for Send this sky), from a notification or Their day. */
     private var card by mutableStateOf<Pair<String, String?>?>(null)
     /** Moments waiting for the answer to the permission question. */
     private var waiting: List<MomentCandidate> = emptyList()
+    private var asking = false
+    /** Their day to open, from a reminder notification. */
+    private var openPlace by mutableStateOf<String?>(null)
 
     private val askPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         settings.update { it.copy(notifyAsked = true) }
         if (granted) moments.post(waiting)
         waiting = emptyList()
+        asking = false
         version++
     }
 
     /**
-     * REQ-MOM-004: the permission is asked the first time a moment is ready, never before. A moment
-     * that finds notifications off stays a quiet line in Their day.
+     * REQ-MOM-004: the permission is asked the first time a moment is ready or a reminder is planned,
+     * never before. A moment that finds notifications off stays a quiet line in Their day.
      */
-    private fun deliver(ready: List<MomentCandidate>) {
-        if (ready.isEmpty()) return
+    private fun deliver(ready: List<MomentCandidate>, remindersPlanned: Boolean = false) {
+        if (ready.isEmpty() && !remindersPlanned) return
         when {
             moments.canNotify() -> moments.post(ready)
+            asking -> waiting = waiting + ready
             Build.VERSION.SDK_INT >= 33 && !settings.load().notifyAsked -> {
                 waiting = ready
+                asking = true
                 askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
@@ -88,8 +97,8 @@ class MainActivity : ComponentActivity() {
 
     private fun openCard(intent: Intent?) {
         val place = intent?.getStringExtra(Moments.EXTRA_PLACE) ?: return
-        val moment = intent.getStringExtra(Moments.EXTRA_MOMENT) ?: return
-        card = place to moment
+        val moment = intent.getStringExtra(Moments.EXTRA_MOMENT)
+        if (moment != null) card = place to moment else openPlace = place
     }
 
     override fun onStart() {
@@ -112,10 +121,17 @@ class MainActivity : ComponentActivity() {
         val lookup: (String, Map<String, String>) -> String? = { key, args -> catalogueOrNull(key, args) }
 
         // The widget shows what the app stores: redraw it after every change (and every refresh).
-        lifecycleScope.launch { snapshotFlow { version }.collect { SkyWidget().updateAll(this@MainActivity) } }
+        // Reminders follow every change too (REQ-DAY-005 to REQ-DAY-007).
+        lifecycleScope.launch {
+            snapshotFlow { version }.collect {
+                SkyWidget().updateAll(this@MainActivity)
+                if (reminders.schedule().isNotEmpty()) deliver(emptyList(), remindersPlanned = true)
+            }
+        }
 
         setContent {
             var open by rememberSaveable { mutableStateOf<String?>(null) }
+            LaunchedEffect(openPlace) { openPlace?.let { open = it; card = null; openPlace = null } }
             var adding by rememberSaveable { mutableStateOf(false) }
             // null = closed, "main" = settings, "home" = home city search.
             var settingsPage by rememberSaveable { mutableStateOf<String?>(null) }
@@ -167,6 +183,7 @@ class MainActivity : ComponentActivity() {
                             onChange = { change -> settings.update(change); version++ },
                             onChangeHomeCity = { settingsPage = "home" },
                             onRemove = { p -> store.delete(p.id); moments.forget(p.id); version++ },
+                            onChangePlace = { p -> store.update(p); version++ },
                             notificationsOff = (current.notifyAsked || Build.VERSION.SDK_INT < 33) && !moments.canNotify(),
                         )
                     }

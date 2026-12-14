@@ -4,7 +4,7 @@ Sprint plan: `../../sprint-plan.md#sprint-s14-android-parity` · Layer 8 · 36h
 Split into three sprints when S13 lands if parallel workers are available (UI: T092–T094,
 widgets: T095, moments and billing: T096–T098).
 
-## Progress (2026-12-13)
+## Progress (2026-12-14)
 
 - T092: panel model, caption keys and the main screen in Compose. The full sky art v3 is drawn
   (core SkyScene checked against the web's fixtures/sky-scenes; `sky` module paints it), animated
@@ -24,8 +24,17 @@ widgets: T095, moments and billing: T096–T098).
   "Moments" in Their day. POST_NOTIFICATIONS is asked the first time a moment is ready; the
   background refresh only notifies once it is granted. Settings has a switch per moment type, the
   "notifications are off" line with a link to the system settings, and the warnings note. Not done:
-  FCM topics (needs Firebase), important-day, awake and time-difference reminders, and a run with a
-  real moment (none were live; the Their day line and the card were checked with a test entry).
+  FCM topics (needs Firebase) and a run with a real moment (none were live; the Their day line and
+  the card were checked with a test entry).
+- T096, reminders (2026-12-14): important-day (REQ-DAY-005), awake (REQ-DAY-006, AwakePlanner ported
+  with its Swift tests) and time-difference (REQ-DAY-007) reminders, planned together in core
+  `LocalNotices` (nearest 60) and scheduled as inexact `setAndAllowWhileIdle` alarms, so no
+  exact-alarm permission. Replanned after every change, refresh, reboot, update and clock or
+  time-zone change. Settings has the important-day and time-difference switches and a call reminder
+  per place. On the emulator, turning on a call reminder planned 7 alarms at 07:00 home time and
+  brought up the permission question; turning it off cancelled them. Not checked: a reminder firing
+  (the emulator clock was not changed).
+- REQ-DAY-008 Send this sky (2026-12-14): button on Their day, card without a moment.
 - T097: the sky card screen, the card image drawn on the device and the system share sheet (image
   plus line and link, no display name), opened from a notification or a line in Their day.
 - T098 needs Play Billing, not downloaded.

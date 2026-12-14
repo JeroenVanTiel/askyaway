@@ -54,14 +54,13 @@ import app.askyaway.core.places.WakingWindow
 import app.askyaway.core.settings.Settings
 
 /** The moment types in place files; the local reminders get their switches when they are built. */
-private val MOMENT_TYPES = listOf("first_snow", "heat_wave", "cold_snap", "storm", "earthquake", "hazard_alert", "holiday_tomorrow")
 private const val PRIVACY_POLICY_URL = "https://askyaway.app/privacy"
 private val tabular = TextStyle(fontFeatureSettings = "tnum")
 
 /**
  * Settings (REQ-SET-001): home city, temperature unit, default waking hours and the loved ones list.
- * Per-type moment notifications (the important-day and time-difference reminders join when they are
- * built), with the "notifications are off" line. Purchases join with T098.
+ * Per-type notifications (moments, important days, time-difference changes) with the "notifications are
+ * off" line, and a call reminder per place. Purchases join with T098.
  */
 @Composable
 fun SettingsScreen(
@@ -71,6 +70,7 @@ fun SettingsScreen(
     onChangeHomeCity: () -> Unit,
     onRemove: (Place) -> Unit,
     notificationsOff: Boolean = false,
+    onChangePlace: (Place) -> Unit = {},
 ) {
     val context = LocalContext.current
     val p = LocalPalette.current
@@ -120,19 +120,10 @@ fun SettingsScreen(
                 }
                 HorizontalDivider(color = p.hairline)
             }
-            MOMENT_TYPES.forEachIndexed { i, type ->
+            Settings.NOTIFY_TYPES.forEachIndexed { i, type ->
                 if (i > 0) HorizontalDivider(color = p.hairline)
-                val on = settings.notifies(type)
-                androidx.compose.foundation.layout.Row(
-                    Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                        .toggleable(on, role = Role.Switch) { new ->
-                            onChange { s -> s.copy(notifyOff = if (new) s.notifyOff - type else s.notifyOff + type) }
-                        }
-                        .padding(horizontal = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(context.catalogue("set.notify.$type"), color = if (notificationsOff) p.inkSecondary else p.ink, fontSize = 17.sp, modifier = Modifier.weight(1f))
-                    Switch(checked = on, onCheckedChange = null)
+                SwitchRow(context.catalogue("set.notify.$type"), settings.notifies(type), dimmed = notificationsOff) { new ->
+                    onChange { s -> s.copy(notifyOff = if (new) s.notifyOff - type else s.notifyOff + type) }
                 }
             }
         }
@@ -144,6 +135,10 @@ fun SettingsScreen(
                 places.forEachIndexed { i, place ->
                     if (i > 0) HorizontalDivider(color = p.hairline)
                     Row(place.name, context.catalogue("set.place.delete"), onClick = { removing = place })
+                    // REQ-DAY-006: one reminder when the call window opens, off by default.
+                    SwitchRow(context.catalogue("set.awake_reminder", "name" to place.name), place.awakeReminder, dimmed = notificationsOff) { on ->
+                        onChangePlace(place.copy(awakeReminder = on))
+                    }
                 }
             }
         }
@@ -175,6 +170,18 @@ private fun Section(title: String? = null, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         title?.let { Text(it, color = p.inkSecondary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() }) }
         Column(Modifier.fillMaxWidth().clip(shape).background(p.surface).border(1.dp, p.hairline, shape)) { content() }
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, on: Boolean, dimmed: Boolean, onToggle: (Boolean) -> Unit) {
+    val p = LocalPalette.current
+    androidx.compose.foundation.layout.Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(on, role = Role.Switch, onValueChange = onToggle).padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(title, color = if (dimmed) p.inkSecondary else p.ink, fontSize = 17.sp, modifier = Modifier.weight(1f))
+        Switch(checked = on, onCheckedChange = null)
     }
 }
 

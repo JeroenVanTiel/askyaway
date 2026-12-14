@@ -9,6 +9,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import app.askyaway.android.PlaceFiles
 import app.askyaway.android.moments.Moments
+import app.askyaway.android.moments.Reminders
 import app.askyaway.core.placefile.FetchTrigger
 import java.util.concurrent.TimeUnit
 
@@ -24,6 +25,7 @@ class SkyRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWo
         // Moments need the permission; without it they wait for the app, which asks (REQ-MOM-004).
         val moments = Moments(applicationContext)
         if (moments.canNotify()) moments.post(moments.process())
+        Reminders(applicationContext).schedule()
         SkyWidget().updateAll(applicationContext)
         return Result.success()
     }
