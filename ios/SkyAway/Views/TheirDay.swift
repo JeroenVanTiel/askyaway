@@ -19,7 +19,8 @@ struct TheirDayScreen: View {
                     quietMoments: model.quietMoments(for: place, now: now),
                     contact: CallContact(number: place.callNumber, onLink: {
                         ContactPicker.present { try? model.setCallNumber($0, for: place) }
-                    })) { momentId in
+                    }),
+                    onSendSky: { model.presentedCard = CardRef(placeId: place.id, momentId: nil) }) { momentId in
                     model.presentedCard = CardRef(placeId: place.id, momentId: momentId)
                 }
             }
@@ -35,12 +36,14 @@ struct TheirDayView: View {
     var animated = true
     var quietMoments: [QuietMoment] = []
     var contact: CallContact? = nil
+    /// Send this sky (REQ-DAY-008); nil hides the button.
+    var onSendSky: (() -> Void)? = nil
     var onOpenMoment: (String) -> Void = { _ in }
 
     var body: some View {
         ScrollView {
             TheirDayContent(day: day, animated: animated, quietMoments: quietMoments, contact: contact,
-                            onOpenMoment: onOpenMoment)
+                            onSendSky: onSendSky, onOpenMoment: onOpenMoment)
         }
     }
 }
@@ -52,6 +55,7 @@ struct TheirDayContent: View {
     var animated = true
     var quietMoments: [QuietMoment] = []
     var contact: CallContact? = nil
+    var onSendSky: (() -> Void)? = nil
     var onOpenMoment: (String) -> Void = { _ in }
 
     var body: some View {
@@ -63,6 +67,9 @@ struct TheirDayContent: View {
             }
             DaylightCard(day: day, contact: contact)
             ForecastTilesRow(tiles: day.tiles, ground: day.ground)
+            if let onSendSky, let label = Copy.optional(Copy.Keys.sendSky) {
+                SendSkyButton(label: label, action: onSendSky)
+            }
             SuppressedMomentsSlot(moments: quietMoments, onOpen: onOpenMoment)
             if !day.comingUp.isEmpty {
                 ComingUpList(title: day.comingUpTitle, rows: day.comingUp)
@@ -356,6 +363,23 @@ struct ForecastTilesRow: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: tile.accessibilityLabel))
         .accessibilityIdentifier("theirday.tile")
+    }
+}
+
+/// REQ-DAY-008: a full-width outlined button that opens the sky card for this place without a moment.
+struct SendSkyButton: View {
+    var label: String
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(verbatim: label).font(.title3.weight(.semibold)).foregroundStyle(Theme.ink)
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Theme.outline, lineWidth: 1))
+        .accessibilityIdentifier("theirday.sendSky")
     }
 }
 

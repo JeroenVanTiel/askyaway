@@ -154,6 +154,23 @@
         }
       }
     },
+    "card.headline.now" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sky where {name} is now"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De lucht waar {name} nu is"
+          }
+        }
+      }
+    },
     "card.line_label" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2853,6 +2870,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Momenten"
+          }
+        }
+      }
+    },
+    "theirday.send_sky" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send this sky"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verstuur deze lucht"
           }
         }
       }

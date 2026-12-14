@@ -67,6 +67,10 @@ enum Copy {
         static let cardSignature = "card.signature"
         static let cardDefaultLine = "card.default_line"
         static func cardTitle(_ type: String) -> String { "card.title.\(type)" }
+        /// "The sky where {name} is now" (Send this sky, REQ-DAY-008; on screen only).
+        static let cardHeadlineNow = "card.headline.now"
+        /// "Send this sky" (Their day button, REQ-DAY-008).
+        static let sendSky = "theirday.send_sky"
         /// "Quiet moments" (Their day: moments shown without a notification).
         static let quietMoments = "theirday.quiet_moments"
         /// Paywall price lines: "{price} per year", "{price} per month", "{price} once".

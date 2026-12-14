@@ -95,4 +95,36 @@ final class SkyCardTests: XCTestCase {
         assertSnapshot(stormCard(), size: CGSize(width: 390, height: 900), named: "skycard_storm_note_xxxl",
                        dynamicType: AccessibilityLayoutTests.xxxl)
     }
+
+    // REQ-DAY-008: Send this sky from Their day, the current sky without a moment.
+    func testSendThisSkyHasNoMomentAndNeverCarriesTheName() {
+        let now = file.generatedAt.addingTimeInterval(40 * 60)
+        let sky = SkyCardModel.now(place: place, file: file, now: now, unit: .celsius)
+        XCTAssertFalse(sky.isMoment)
+        XCTAssertTrue(card.isMoment)
+        XCTAssertEqual(sky.headline, "The sky where Lena is now")
+        XCTAssertNil(sky.detail)
+        XCTAssertNil(sky.warningNote)
+        let summaryKey = WeatherSummary.key(for: file, at: now, sky: try? PlaceSky.sky(for: file, at: now))
+        XCTAssertEqual(sky.cardTitle, Copy.optional(summaryKey))
+        XCTAssertFalse(sky.cardTitle?.isEmpty ?? true)
+        XCTAssertNotNil(sky.temperature)
+        XCTAssertEqual(sky.localTime, "16:40")
+        XCTAssertEqual(sky.signature, card.signature)
+        XCTAssertEqual(sky.defaultLine, card.defaultLine)
+        for line in [sky.defaultLine, ""] {
+            XCTAssertFalse(sky.imageTexts(message: line).joined().contains("Lena"))
+            XCTAssertFalse(sky.shareText(message: line).contains("Lena"))
+        }
+        XCTAssertEqual(sky.shareText(message: "Thinking of you."),
+                       "Thinking of you.\n\(AppConfig.siteBaseURL.absoluteString)/s/3094802")
+    }
+
+    func testSendThisSkyWithoutAPlaceFileHasNoTitleOrTemperature() {
+        let sky = SkyCardModel.now(place: place, file: nil, now: file.generatedAt, unit: .celsius)
+        XCTAssertNil(sky.cardTitle)
+        XCTAssertNil(sky.temperature)
+        XCTAssertEqual(sky.cityName, "Kraków")
+        XCTAssertFalse(sky.isMoment)
+    }
 }

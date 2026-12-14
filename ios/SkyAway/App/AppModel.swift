@@ -182,9 +182,11 @@ final class AppModel {
     }
 
     func cardModel(for ref: CardRef, now: Date) -> SkyCardModel? {
-        guard let place = place(id: ref.placeId), let type = momentType(placeId: ref.placeId, momentId: ref.momentId) else {
-            return nil
+        guard let place = place(id: ref.placeId) else { return nil }
+        guard let momentId = ref.momentId else {
+            return SkyCardModel.now(place: place, file: file(for: place), now: now, unit: temperatureUnit)
         }
+        guard let type = momentType(placeId: ref.placeId, momentId: momentId) else { return nil }
         return SkyCardModel.make(type: type, place: place, file: file(for: place), now: now, unit: temperatureUnit)
     }
 
@@ -348,10 +350,11 @@ struct PendingNavigation: Equatable {
     var momentId: String?
 }
 
+/// The sky card on screen: a moment, or Send this sky (REQ-DAY-008) when `momentId` is nil.
 struct CardRef: Identifiable, Equatable {
     var placeId: UUID
-    var momentId: String
-    var id: String { "\(placeId.uuidString).\(momentId)" }
+    var momentId: String?
+    var id: String { "\(placeId.uuidString).\(momentId ?? "now")" }
 }
 
 struct QuietMoment: Identifiable, Equatable {

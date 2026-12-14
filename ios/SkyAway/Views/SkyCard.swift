@@ -22,6 +22,8 @@ struct SkyCardModel {
     var warningNote: String? = nil
     /// Landscape and seed of the city's sky.
     var ground: SkyGround = .default
+    /// False for Send this sky (REQ-DAY-008): no "A moment" eyebrow.
+    var isMoment = true
 
     static func make(type: String, place: Place, file: PlaceFile?, now: Date, unit: TemperatureUnit) -> SkyCardModel {
         let city = place.city
@@ -38,6 +40,25 @@ struct SkyCardModel {
             defaultLine: Copy.optional(Copy.Keys.cardDefaultLine) ?? "",
             warningNote: MomentText.isWarning(type) ? Copy.optional(MomentText.warningNoteKey) : nil,
             ground: city.skyGround)
+    }
+
+    /// Send this sky (REQ-DAY-008): the place's current sky without a moment, titled with the weather
+    /// summary. No detail and no warning note; no title or temperature without a place file.
+    static func now(place: Place, file: PlaceFile?, now: Date, unit: TemperatureUnit) -> SkyCardModel {
+        let city = place.city
+        let sky = (file.flatMap { try? PlaceSky.sky(for: $0, at: now) }) ?? SkyPanelModel.clearSky(city, now)
+        let tempC = file.map { SkyPanelModel.currentTemperature($0, now: now) }
+        return SkyCardModel(
+            cityId: city.id, cityName: city.name, localTime: Formatting.clock(now, city.timeZone),
+            temperature: tempC.map { TemperatureFormat.string(celsius: $0, unit: unit) }, sky: sky,
+            headline: Copy.optional(Copy.Keys.cardHeadlineNow, ["name": place.name]) ?? "",
+            detail: nil,
+            cardTitle: file.flatMap { Copy.optional(WeatherSummary.key(for: $0, at: now, sky: sky)) },
+            signature: Copy.optional(Copy.Keys.cardSignature),
+            defaultLine: Copy.optional(Copy.Keys.cardDefaultLine) ?? "",
+            warningNote: nil,
+            ground: city.skyGround,
+            isMoment: false)
     }
 
     /// Every string drawn into the shared image.
@@ -146,7 +167,7 @@ struct SkyCardScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 HStack {
-                    if let eyebrow = Copy.optional(Copy.Keys.cardEyebrow) {
+                    if model.isMoment, let eyebrow = Copy.optional(Copy.Keys.cardEyebrow) {
                         Text(verbatim: eyebrow).font(.callout).foregroundStyle(Theme.inkSecondary)
                     }
                     Spacer()
