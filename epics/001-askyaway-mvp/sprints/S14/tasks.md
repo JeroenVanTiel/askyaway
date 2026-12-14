@@ -12,7 +12,7 @@ widgets: T095, moments and billing: T096–T098).
 - T093: Their day model, time-difference planner and screen, with ported Swift tests; the header
   darkens its top behind a high sun or moon, as on iOS.
 - T094: onboarding, widget prompt, settings store and settings screen. No runtime permission is
-  requested anywhere. Paywall gating for a third place waits for T098.
+  requested anywhere. Paywall gating for a third place came with T098.
 - T095: Glance widget, small and medium, with a TextClock in the place's zone; WorkManager (2.7.1,
   the version Glance brings in) redraws it every 15 minutes from the cache and refetches files
   older than 3 hours. Each widget shows its own person (2026-12-14): a picker titled "Person" opens
@@ -47,7 +47,18 @@ widgets: T095, moments and billing: T096–T098).
   app to Firebase project askyaway-6ce8c; with google-services.json the emulator subscribed to its
   three city topics. Not checked: a push arriving (needs a real moment or the test-push trigger).
 - Application id `app.askyaway.android` confirmed final by the owner (2026-12-14).
-- T098 needs Play Billing, not downloaded.
+- T098 (2026-12-14): Play Billing 9.2.1 (billing-ktx), checked on the device only. Core
+  `billing/Tier.kt` holds the rules (premium from owned purchases, 2 free places, the first two
+  created stay live, trial days from the offer's free phase) with tests. The app's `billing/Store`
+  loads yearly and monthly (subscriptions) and lifetime (one-time), buys with the trial offer for
+  yearly when Play offers it, acknowledges new purchases, ignores suspended subscriptions and keeps
+  the last tier so moments, the widget and start-up know it without Play. Paywall in Compose (parity
+  with iOS, no Terms of Use link on Android yet); a third place and locked places open it; locked
+  panels show "Unlock with Premium"; a locked person's widget shows the lock text; Settings has
+  Restore purchases and, with a subscription, Manage subscription (Play's page). Checked on the
+  emulator with three made-up people: the third is locked, tapping it or adding opens the paywall,
+  Restore says it failed (no Play setup). Buying is not checked: it needs the Play Console app,
+  the three products and a license tester.
 
 <tasks sprint="S14">
   <task id="T092" type="impl">

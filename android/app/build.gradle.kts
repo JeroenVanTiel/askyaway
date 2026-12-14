@@ -76,6 +76,8 @@ dependencies {
     implementation("androidx.core:core-ktx:1.19.1")
     // Topic subscriptions and data-only moment pushes (REQ-MOM-001); no Analytics.
     implementation("com.google.firebase:firebase-messaging:26.0.3")
+    // Purchases (T098, REQ-PAY-001): checked on the device only, no server.
+    implementation("com.android.billingclient:billing-ktx:9.2.1")
     testImplementation(kotlin("test"))
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")

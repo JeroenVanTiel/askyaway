@@ -4,6 +4,16 @@ import android.Manifest
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
+import android.net.Uri
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
+import app.askyaway.android.billing.PayOption
+import app.askyaway.android.billing.RestoreResult
+import app.askyaway.android.billing.Store
+import app.askyaway.android.ui.paywall.PaywallScreen
+import app.askyaway.core.billing.PlaceLimit
+import kotlinx.coroutines.flow.drop
 import androidx.activity.result.contract.ActivityResultContracts
 import app.askyaway.android.moments.Moments
 import app.askyaway.android.moments.PushTopics
@@ -56,6 +66,7 @@ class MainActivity : ComponentActivity() {
     private val settings by lazy { AppSettings(filesDir) }
     private val moments by lazy { Moments(this) }
     private val reminders by lazy { Reminders(this) }
+    private val billing by lazy { Store.get(this) }
     /** Bumped after every write so the screens re-read the stores and the widget redraws. */
     private var version by mutableIntStateOf(0)
     /** The sky card on screen: place id and moment id (null for Send this sky), from a notification or Their day. */
@@ -105,6 +116,19 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         refresh(FetchTrigger.Foreground)
+        lifecycleScope.launch { billing.refresh() }
+    }
+
+    /** Restore purchases: asks Play again and says what it found (REQ-PAY-001). */
+    private suspend fun restore(): RestoreResult {
+        val result = billing.refresh()
+        val key = when (result) {
+            RestoreResult.DONE -> "set.restore_done"
+            RestoreResult.NONE -> "set.restore_none"
+            RestoreResult.FAILED -> "set.restore_failed"
+        }
+        Toast.makeText(this, catalogue(key), Toast.LENGTH_SHORT).show()
+        return result
     }
 
     private fun refresh(trigger: FetchTrigger) {
@@ -131,13 +155,32 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        // A purchase, a restore or an expiry changes locks, moment limits and the widget.
+        lifecycleScope.launch { billing.premium.drop(1).collect { version++ } }
+
         setContent {
+            val premium by billing.premium.collectAsState()
+            var paywall by rememberSaveable { mutableStateOf(false) }
+            var options by remember { mutableStateOf(emptyList<PayOption>()) }
+            var busy by remember { mutableStateOf(false) }
+            LaunchedEffect(paywall) { if (paywall && options.isEmpty()) options = billing.options() }
+            LaunchedEffect(premium) { if (premium) paywall = false }
             var open by rememberSaveable { mutableStateOf<String?>(null) }
-            LaunchedEffect(openPlace) { openPlace?.let { open = it; card = null; openPlace = null } }
+            LaunchedEffect(openPlace) {
+                openPlace?.let { id ->
+                    val all = store.places()
+                    val lockedPlace = all.firstOrNull { it.id == id }?.let { PlaceLimit.isLocked(it, all, premium) } == true
+                    if (lockedPlace) paywall = true else open = id
+                    card = null
+                    openPlace = null
+                }
+            }
             var adding by rememberSaveable { mutableStateOf(false) }
             // null = closed, "main" = settings, "home" = home city search.
             var settingsPage by rememberSaveable { mutableStateOf<String?>(null) }
             val places = version.let { store.places() }
+            // REQ-PLC-003: on free, places after the first two created are kept but locked.
+            val locked = places.filter { PlaceLimit.isLocked(it, places, premium) }.map { it.id }.toSet()
             val current = settings.load()
             val home = current.homeCity?.let { ZoneId.of(it.tz) } ?: ZoneId.systemDefault()
             val homeHours = current.defaultWakingWindow.let { WakingHours(it.start, it.end) }
@@ -150,7 +193,7 @@ class MainActivity : ComponentActivity() {
             }
 
             AppTheme {
-                val place = open?.let { id -> places.firstOrNull { it.id == id } }
+                val place = open?.let { id -> places.firstOrNull { it.id == id && it.id !in locked } }
                 val cardModel = card?.let { (placeId, momentId) ->
                     if (momentId == null) moments.skyNow(placeId) else moments.card(placeId, momentId)
                 }
@@ -158,6 +201,15 @@ class MainActivity : ComponentActivity() {
                     cardModel != null -> {
                         BackHandler { card = null }
                         SkyCardScreen(cardModel) { card = null }
+                    }
+                    paywall -> {
+                        BackHandler { paywall = false }
+                        PaywallScreen(
+                            options = options, busy = busy,
+                            onBuy = { billing.buy(this@MainActivity, it) },
+                            onRestore = { lifecycleScope.launch { busy = true; restore(); busy = false } },
+                            onClose = { paywall = false },
+                        )
                     }
                     places.isEmpty() || adding -> {
                         if (adding) BackHandler { adding = false }
@@ -186,6 +238,10 @@ class MainActivity : ComponentActivity() {
                             onChangeHomeCity = { settingsPage = "home" },
                             onRemove = { p -> store.delete(p.id); moments.forget(p.id); version++ },
                             onChangePlace = { p -> store.update(p); version++ },
+                            onRestore = { lifecycleScope.launch { restore() } },
+                            onManageSubscription = billing.subscription?.takeIf { premium }?.let {
+                                { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(billing.manageUrl()))) }
+                            },
                             notificationsOff = (current.notifyAsked || Build.VERSION.SDK_INT < 33) && !moments.canNotify(),
                         )
                     }
@@ -216,7 +272,11 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                         },
-                        home = home, onOpen = { open = it }, onSettings = { settingsPage = "main" }, onAdd = { adding = true },
+                        home = home,
+                        onOpen = { if (it in locked) paywall = true else open = it },
+                        onSettings = { settingsPage = "main" },
+                        onAdd = { if (PlaceLimit.canAdd(places, premium)) adding = true else paywall = true },
+                        locked = locked,
                     )
                 }
             }

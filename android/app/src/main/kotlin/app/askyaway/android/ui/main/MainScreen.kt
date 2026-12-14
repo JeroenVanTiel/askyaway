@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -29,7 +30,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -61,6 +65,8 @@ fun MainScreen(
     onSettings: () -> Unit,
     onAdd: () -> Unit,
     fixedNow: Instant? = null,
+    /** Places locked on free (REQ-PLC-003): shown with the lock; the tap still goes to [onOpen]. */
+    locked: Set<String> = emptySet(),
 ) {
     var now by remember { mutableStateOf(fixedNow ?: Instant.now()) }
     if (fixedNow == null) {
@@ -78,7 +84,12 @@ fun MainScreen(
         verticalArrangement = Arrangement.spacedBy(28.dp),
     ) {
         item { MainHeader(now, home, onSettings) }
-        items(panels(now), key = { it.id }) { SkyPanel(it, onClick = { onOpen(it.id) }) }
+        items(panels(now), key = { it.id }) {
+            Box {
+                SkyPanel(it, onClick = { onOpen(it.id) })
+                if (it.id in locked) LockedOverlay(Modifier.matchParentSize()) { onOpen(it.id) }
+            }
+        }
         item { AddSomeoneButton(onAdd) }
     }
 }
@@ -108,6 +119,25 @@ private fun MainHeader(now: Instant, home: ZoneId, onSettings: () -> Unit) {
         context.catalogueOrNull("main.where_you_are", mapOf("time" to clock(now, home)))?.let {
             Text(it, color = p.inkSecondary, fontSize = 17.sp, style = TextStyle(fontFeatureSettings = "tnum"))
         }
+    }
+}
+
+/** Lock state over a place that is not live on free; the place is kept, a tap opens the paywall. */
+@Composable
+private fun LockedOverlay(modifier: Modifier, onClick: () -> Unit) {
+    val context = LocalContext.current
+    val p = LocalPalette.current
+    val label = context.catalogueOrNull("main.locked") ?: context.catalogue("widget.locked")
+    Box(
+        modifier.clip(RoundedCornerShape(Dimens.panelCorner)).background(p.background.copy(alpha = 0.72f))
+            .clickable(onClick = onClick)
+            .clearAndSetSemantics { contentDescription = label; role = Role.Button },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            "🔒  $label", color = p.ink, fontSize = 20.sp, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.clip(RoundedCornerShape(50)).background(p.surface).padding(horizontal = 18.dp, vertical = 10.dp),
+        )
     }
 }
 

@@ -1,5 +1,6 @@
 package app.askyaway.android.moments
 
+import app.askyaway.android.billing.Store
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -51,7 +52,7 @@ class Moments(context: Context) {
         val home = current.homeCity?.let { ZoneId.of(it.tz) } ?: ZoneId.systemDefault()
         val (ledger, ready) = PlaceFileMoments.process(
             ledgerFile.load(), PlaceFileMoments.candidates(places, cached, now), current::notifies,
-            premium = false, policy = MomentPolicy(home), now = now,
+            premium = Store.premium(app), policy = MomentPolicy(home), now = now,
         )
         ledgerFile.save(ledger)
         return ready
@@ -64,7 +65,7 @@ class Moments(context: Context) {
         val candidates = PlaceFileMoments.pushCandidates(push, files.store.places(), file(push.cityId), now)
         if (candidates.isEmpty()) return emptyList()
         val (ledger, ready) = PlaceFileMoments.process(
-            ledgerFile.load(), candidates, current::notifies, premium = false, policy = MomentPolicy(home), now = now,
+            ledgerFile.load(), candidates, current::notifies, premium = Store.premium(app), policy = MomentPolicy(home), now = now,
         )
         ledgerFile.save(ledger)
         return ready

@@ -60,7 +60,8 @@ private val tabular = TextStyle(fontFeatureSettings = "tnum")
 /**
  * Settings (REQ-SET-001): home city, temperature unit, default waking hours and the loved ones list.
  * Per-type notifications (moments, important days, time-difference changes) with the "notifications are
- * off" line, and a call reminder per place. Purchases join with T098.
+ * off" line, and a call reminder per place.
+ * Restore purchases, and Manage subscription while a subscription is owned (T098).
  */
 @Composable
 fun SettingsScreen(
@@ -71,6 +72,9 @@ fun SettingsScreen(
     onRemove: (Place) -> Unit,
     notificationsOff: Boolean = false,
     onChangePlace: (Place) -> Unit = {},
+    onRestore: () -> Unit = {},
+    /** Opens Play's page for the owned subscription; null hides the row (no subscription). */
+    onManageSubscription: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val p = LocalPalette.current
@@ -140,6 +144,14 @@ fun SettingsScreen(
                         onChangePlace(place.copy(awakeReminder = on))
                     }
                 }
+            }
+        }
+
+        Section {
+            Row(context.catalogue("set.restore_purchases"), "", onClick = onRestore)
+            onManageSubscription?.let {
+                HorizontalDivider(color = p.hairline)
+                Row(context.catalogue("set.manage_subscription"), "", onClick = it)
             }
         }
 

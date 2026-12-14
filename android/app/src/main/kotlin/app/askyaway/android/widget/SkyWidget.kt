@@ -45,6 +45,8 @@ import app.askyaway.android.MainActivity
 import app.askyaway.android.PlaceFiles
 import app.askyaway.android.R
 import app.askyaway.android.catalogueOrNull
+import app.askyaway.android.billing.Store
+import app.askyaway.core.billing.PlaceLimit
 import app.askyaway.android.moments.Moments
 import app.askyaway.core.panel.clock
 import app.askyaway.core.settings.AppSettings
@@ -79,6 +81,15 @@ class SkyWidget : GlanceAppWidget() {
         val settings = AppSettings(context.filesDir).load()
         val places = files.store.places()
         val place = places.firstOrNull { it.id == chosen } ?: places.firstOrNull()
+        // REQ-PLC-003: a place locked on free shows the lock state and opens the app (and its paywall).
+        if (place != null && PlaceLimit.isLocked(place, places, Store.premium(context))) {
+            val brand = context.catalogueOrNull("web.brand")?.replace(' ', '\u00A0') ?: ""
+            val locked = context.catalogueOrNull("widget.locked", mapOf("app" to brand)) ?: ""
+            return WidgetModel.content(
+                place = null, file = null, now = Instant.now(), unit = settings.temperatureUnit, home = settings.homeCity,
+                deviceZone = ZoneId.systemDefault(), lookup = { key, args -> context.catalogueOrNull(key, args) }, time = ::clock,
+            ).copy(emptyText = locked, accessibilityLabel = locked)
+        }
         return WidgetModel.content(
             place = place?.let { WidgetPlace(it.id, it.name, it.city) },
             file = place?.let { files.cache.load(it.city.id)?.place },
