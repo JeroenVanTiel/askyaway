@@ -1,0 +1,4 @@
+# Firebase Android client config (google-services.json): the API key ships inside every app build
+# and is public by design, like ios/GoogleService-Info.plist. It is limited by package name and
+# signing certificate in Google Cloud, not kept secret.
+181e09af118b4b01240613b5931969d51edbab38:android/app/google-services.json:gcp-api-key:18
