@@ -41,6 +41,11 @@ widgets: T095, moments and billing: T096–T098).
 - REQ-DAY-008 Send this sky (2026-12-14): button on Their day, card without a moment.
 - T097: the sky card screen, the card image drawn on the device and the system share sheet (image
   plus line and link, no display name), opened from a notification or a line in Their day.
+- T096, FCM (2026-12-14): firebase-messaging 26.0.3 and the google-services plugin 4.6.0 (applied
+  only when android/app/google-services.json exists). Topics `city_<id>` follow the places; a
+  data-only push refetches that city's file and runs the moment policy. Waits for the owner to add
+  the Android app to Firebase project askyaway-6ce8c and drop in google-services.json.
+- Application id `app.askyaway.android` confirmed final by the owner (2026-12-14).
 - T098 needs Play Billing, not downloaded.
 
 <tasks sprint="S14">
