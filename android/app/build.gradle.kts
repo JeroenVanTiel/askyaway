@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -7,6 +9,13 @@ plugins {
 // this folder the plugin is skipped, Firebase is not initialised and push stays off.
 if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google-services")
 
+// Release signing with the owner's upload key for Play (docs/android-release.md). The key and its
+// passwords live only on the owner's computer, in android/keystore.properties (gitignored); without
+// that file release builds are left unsigned.
+val keystore = rootProject.file("keystore.properties").takeIf { it.exists() }?.let { f ->
+    Properties().also { p -> f.inputStream().use { p.load(it) } }
+}
+
 android {
     namespace = "app.askyaway.android"
     compileSdk {
@@ -14,12 +23,30 @@ android {
     }
 
     defaultConfig {
-        // Provisional: mirrors the iOS bundle id (app.askyaway.ios). Fixed for good at the first Play upload.
+        // Final (confirmed by the owner 2026-12-14); mirrors the iOS bundle id (app.askyaway.ios).
         applicationId = "app.askyaway.android"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
+        // Every Play upload needs a higher number: pass it with -PversionCode=N.
+        versionCode = (findProperty("versionCode") as String?)?.toInt() ?: 1
         versionName = "0.1.0"
+    }
+
+    keystore?.let { k ->
+        signingConfigs {
+            create("release") {
+                storeFile = rootProject.file(k.getProperty("storeFile"))
+                storePassword = k.getProperty("storePassword")
+                keyAlias = k.getProperty("keyAlias")
+                keyPassword = k.getProperty("keyPassword")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            keystore?.let { signingConfig = signingConfigs.getByName("release") }
+        }
     }
 
     buildFeatures {

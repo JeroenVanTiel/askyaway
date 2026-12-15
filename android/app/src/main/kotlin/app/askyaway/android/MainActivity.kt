@@ -1,6 +1,7 @@
 package app.askyaway.android
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -77,6 +78,9 @@ class MainActivity : ComponentActivity() {
     /** Their day to open, from a reminder notification. */
     private var openPlace by mutableStateOf<String?>(null)
 
+    // Play services (via Firebase) bring Fragment 1.1.0; its bug is in FragmentActivity, and this is a
+    // ComponentActivity, so the result is delivered.
+    @SuppressLint("InvalidFragmentVersionForActivityResult")
     private val askPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         settings.update { it.copy(notifyAsked = true) }
         if (granted) moments.post(waiting)
