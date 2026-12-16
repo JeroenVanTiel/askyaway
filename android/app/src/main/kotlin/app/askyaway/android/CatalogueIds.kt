@@ -177,6 +177,8 @@ internal val catalogueIds: Map<String, Int> = mapOf(
     "pay.terms_of_use" to R.string.pay__terms_of_use,
     "pay.trial" to R.string.pay__trial,
     "pay.trial_note" to R.string.pay__trial_note,
+    "pay.terms_play" to R.string.pay__terms_play,
+    "pay.trial_note_play" to R.string.pay__trial_note_play,
     "trial.ends_soon" to R.string.trial__ends_soon,
     "set.warnings_note" to R.string.set__warnings_note,
     "moment.warning_note" to R.string.moment__warning_note,

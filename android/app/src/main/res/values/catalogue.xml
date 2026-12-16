@@ -175,6 +175,8 @@
     <string name="pay__terms_of_use">Terms of Use</string>
     <string name="pay__trial">{days} days free, then {price}/year.</string>
     <string name="pay__trial_note">Cancel in Settings at least 24 hours before the trial ends to avoid charges. Auto-renews yearly.</string>
+    <string name="pay__terms_play">Monthly and yearly plans renew automatically until you cancel. Cancel anytime in Google Play under Subscriptions. Lifetime is a one-time purchase.</string>
+    <string name="pay__trial_note_play">Cancel in Google Play before the trial ends and you won\'t be charged. Renews yearly after that.</string>
     <string name="trial__ends_soon">Free trial ends in 2 days, then {price}/year. Cancel in Settings at least 24 hours before it ends.</string>
     <string name="set__warnings_note">Hazard alerts in {app} are for information only. Always follow official warnings and local authorities.</string>
     <string name="moment__warning_note">For information only. Follow official local warnings.</string>

@@ -187,6 +187,8 @@
   "pay.terms_of_use": "Gebruiksvoorwaarden",
   "pay.trial": "{days} dagen gratis, daarna {price} per jaar.",
   "pay.trial_note": "Zeg minstens 24 uur vóór het einde van de proefperiode op via Instellingen om kosten te voorkomen. Jaarlijkse automatische verlenging.",
+  "pay.terms_play": "Maand- en jaarabonnementen worden automatisch verlengd tot je opzegt. Zeg op wanneer je wilt in Google Play, onder Abonnementen. Levenslang is een eenmalige aankoop.",
+  "pay.trial_note_play": "Zeg vóór het einde van de proefperiode op in Google Play, dan betaal je niets. Daarna wordt het jaarlijks verlengd.",
   "trial.ends_soon": "Gratis proefperiode eindigt over 2 dagen, daarna {price} per jaar. Zeg minstens 24 uur vóór het einde op via Instellingen.",
 
   "set.warnings_note": "Waarschuwingen in {app} zijn alleen ter informatie. Volg altijd officiële waarschuwingen en lokale autoriteiten.",

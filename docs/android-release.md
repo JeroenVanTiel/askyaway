@@ -35,10 +35,11 @@ Use forward slashes in the path. Without this file, release builds are made unsi
 Every upload needs a higher version code than the last one. Pass it on the command line:
 
 ```powershell
+cd android
 .\gradlew.bat :app:bundleRelease -PversionCode=2
 ```
 
-Run this in `android/`. The bundle is written to `android/app/build/outputs/bundle/release/app-release.aab`.
+Run it from the repository folder: `gradlew.bat` is in `android/`. The bundle is written to `android/app/build/outputs/bundle/release/app-release.aab`.
 
 ## 4. Upload
 

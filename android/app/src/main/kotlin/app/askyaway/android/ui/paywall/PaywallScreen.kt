@@ -101,7 +101,7 @@ fun PaywallScreen(
         if (trial != null) {
             Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(trial, color = p.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                context.catalogueOrNull("pay.trial_note")?.let { Text(it, color = p.inkSecondary, fontSize = 14.sp) }
+                context.catalogueOrNull("pay.trial_note_play")?.let { Text(it, color = p.inkSecondary, fontSize = 14.sp) }
             }
         }
         val enabled = !busy && chosen != null
@@ -113,7 +113,7 @@ fun PaywallScreen(
         ) {
             Text(context.catalogue("pay.cta"), color = p.onAccent, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         }
-        context.catalogueOrNull("pay.terms")?.let { Text(it, color = p.inkSecondary, fontSize = 14.sp) }
+        context.catalogueOrNull("pay.terms_play")?.let { Text(it, color = p.inkSecondary, fontSize = 14.sp) }
         // Google Play has no standard EULA like Apple's: only the privacy policy until the owner's terms exist.
         Text(
             context.catalogue("set.privacy"), color = p.ink, fontSize = 14.sp, fontWeight = FontWeight.Medium,

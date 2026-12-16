@@ -1514,6 +1514,23 @@
         }
       }
     },
+    "pay.terms_play" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly and yearly plans renew automatically until you cancel. Cancel anytime in Google Play under Subscriptions. Lifetime is a one-time purchase."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maand- en jaarabonnementen worden automatisch verlengd tot je opzegt. Zeg op wanneer je wilt in Google Play, onder Abonnementen. Levenslang is een eenmalige aankoop."
+          }
+        }
+      }
+    },
     "pay.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1561,6 +1578,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zeg minstens 24 uur vóór het einde van de proefperiode op via Instellingen om kosten te voorkomen. Jaarlijkse automatische verlenging."
+          }
+        }
+      }
+    },
+    "pay.trial_note_play" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel in Google Play before the trial ends and you won't be charged. Renews yearly after that."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeg vóór het einde van de proefperiode op in Google Play, dan betaal je niets. Daarna wordt het jaarlijks verlengd."
           }
         }
       }

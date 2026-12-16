@@ -187,6 +187,8 @@
   "pay.terms_of_use": "Terms of Use",
   "pay.trial": "{days} days free, then {price}/year.",
   "pay.trial_note": "Cancel in Settings at least 24 hours before the trial ends to avoid charges. Auto-renews yearly.",
+  "pay.terms_play": "Monthly and yearly plans renew automatically until you cancel. Cancel anytime in Google Play under Subscriptions. Lifetime is a one-time purchase.",
+  "pay.trial_note_play": "Cancel in Google Play before the trial ends and you won't be charged. Renews yearly after that.",
   "trial.ends_soon": "Free trial ends in 2 days, then {price}/year. Cancel in Settings at least 24 hours before it ends.",
 
   "set.warnings_note": "Hazard alerts in {app} are for information only. Always follow official warnings and local authorities.",
