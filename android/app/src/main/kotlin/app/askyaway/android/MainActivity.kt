@@ -32,7 +32,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.glance.appwidget.updateAll
 import app.askyaway.android.widget.SkyWidget
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.lifecycleScope
@@ -153,7 +152,7 @@ class MainActivity : ComponentActivity() {
         // Reminders follow every change too (REQ-DAY-005 to REQ-DAY-007).
         lifecycleScope.launch {
             snapshotFlow { version }.collect {
-                SkyWidget().updateAll(this@MainActivity)
+                SkyWidget.redrawAll(this@MainActivity)
                 if (reminders.schedule().isNotEmpty()) deliver(emptyList(), remindersPlanned = true)
                 launch { PushTopics(this@MainActivity).sync() }
             }

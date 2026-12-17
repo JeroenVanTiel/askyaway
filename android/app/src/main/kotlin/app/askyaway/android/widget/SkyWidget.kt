@@ -2,6 +2,8 @@ package app.askyaway.android.widget
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.util.TypedValue
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
@@ -9,6 +11,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
@@ -19,6 +23,8 @@ import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.currentState
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
@@ -33,6 +39,7 @@ import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
+import androidx.glance.layout.wrapContentHeight
 import androidx.glance.layout.padding
 import androidx.glance.layout.ContentScale
 import androidx.glance.semantics.contentDescription
@@ -69,11 +76,12 @@ import kotlin.math.roundToInt
  * or the first person; tapping it opens their day.
  */
 class SkyWidget : GlanceAppWidget() {
-    override val sizeMode = SizeMode.Responsive(setOf(SMALL, MEDIUM))
+    override val sizeMode = SizeMode.Responsive(setOf(SMALL, TALL, MEDIUM))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        // Read during composition, so update() after a change or a refresh shows the current stores.
-        provideContent { Widget(content(context, currentState(WidgetPlaces.KEY))) }
+        // Read during composition, so a redraw shows the current stores. Glance only recomposes a
+        // running session when the widget's state changes, hence the REDRAWN stamp (see redrawAll).
+        provideContent { Widget(content(context, currentState<Preferences>()[WidgetPlaces.KEY])) }
     }
 
     private fun content(context: Context, chosen: String?): WidgetContent {
@@ -100,7 +108,24 @@ class SkyWidget : GlanceAppWidget() {
 
     companion object {
         val SMALL = DpSize(110.dp, 110.dp)
+        /** Two cells wide, two or more high: room for the temperature under the clock. */
+        val TALL = DpSize(110.dp, 180.dp)
         val MEDIUM = DpSize(250.dp, 110.dp)
+
+        private val REDRAWN = longPreferencesKey("redrawn")
+
+        /**
+         * Redraws every widget from the current stores. update() alone is not enough: while a widget's
+         * Glance session is still running it recomposes only on a state change, so a place file that
+         * arrived seconds after the first draw stayed hidden until the session ended.
+         */
+        suspend fun redrawAll(context: Context) {
+            val widget = SkyWidget()
+            for (id in GlanceAppWidgetManager(context).getGlanceIds(SkyWidget::class.java)) {
+                updateAppWidgetState(context, id) { it[REDRAWN] = System.currentTimeMillis() }
+                widget.update(context, id)
+            }
+        }
     }
 }
 
@@ -131,16 +156,26 @@ private fun Widget(content: WidgetContent) {
             }
             return@Box
         }
+        // Small and tall: the temperature moves under the clock, so the name and city get the full width.
+        val tall = !wide && size.height >= SkyWidget.TALL.height
+        val temperature: @Composable () -> Unit = {
+            content.temperature?.let { Text(it, maxLines = 1, style = TextStyle(color = white, fontSize = 20.sp)) }
+        }
         Column(GlanceModifier.fillMaxSize().padding(16.dp)) {
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                 Column(GlanceModifier.defaultWeight()) {
                     Text(place.name, maxLines = 1, style = TextStyle(color = white, fontSize = 16.sp, fontWeight = FontWeight.Bold))
                     Text(place.city.name, maxLines = 1, style = TextStyle(color = white, fontSize = 13.sp))
                 }
-                content.temperature?.let { Text(it, maxLines = 1, style = TextStyle(color = white, fontSize = 20.sp)) }
+                if (!tall) temperature()
             }
             Spacer(GlanceModifier.height(if (wide) 4.dp else 6.dp))
-            AndroidRemoteViews(clockViews(context, content.zone, if (wide) 44f else 40f))
+            // wrapContentHeight: without it the clock's container takes the rest of the height.
+            AndroidRemoteViews(
+                clockViews(context, content.zone, clockSize(context, size.width.value - 32f, if (wide) 44f else 40f)),
+                GlanceModifier.wrapContentHeight(),
+            )
+            if (tall) temperature()
             if (wide) {
                 content.statusLine?.let {
                     Spacer(GlanceModifier.height(6.dp))
@@ -149,6 +184,20 @@ private fun Widget(content: WidgetContent) {
             }
         }
     }
+}
+
+/**
+ * The clock's text size: [maxSp], or smaller so "00:00" fits [widthDp] in the clock's own font
+ * (widget_clock.xml). A two-cell widget on a dense phone is only about 80 dp wide inside its padding.
+ */
+private fun clockSize(context: Context, widthDp: Float, maxSp: Float): Float {
+    val paint = Paint().apply {
+        typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+        fontFeatureSettings = "tnum"
+        textSize = 100f
+    }
+    val perSp = paint.measureText("00:00") / 100f * context.resources.configuration.fontScale
+    return minOf(maxSp, widthDp * 0.95f / perSp)
 }
 
 /** Opens the app, on the widget's person when there is one. */

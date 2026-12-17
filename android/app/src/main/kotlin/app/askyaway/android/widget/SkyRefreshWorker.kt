@@ -1,7 +1,6 @@
 package app.askyaway.android.widget
 
 import android.content.Context
-import androidx.glance.appwidget.updateAll
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
@@ -28,7 +27,7 @@ class SkyRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWo
         if (moments.canNotify()) moments.post(moments.process())
         Reminders(applicationContext).schedule()
         PushTopics(applicationContext).sync()
-        SkyWidget().updateAll(applicationContext)
+        SkyWidget.redrawAll(applicationContext)
         return Result.success()
     }
 
