@@ -59,6 +59,16 @@ widgets: T095, moments and billing: T096–T098).
   emulator with three made-up people: the third is locked, tapping it or adding opens the paywall,
   Restore says it failed (no Play setup). Buying is not checked: it needs the Play Console app,
   the three products and a license tester.
+- T098, on a phone (2026-12-17): from internal testing (version code 4) the paywall loaded the
+  three products with Play's prices, and a test purchase of the yearly plan unlocked Premium. The
+  paywall's small print now names Google Play (`pay.terms_play`, `pay.trial_note_play`). Not seen
+  yet: the trial line, which needs an account that never had the yearly plan.
+- T095, widget fixes (2026-12-17): the clock shrinks to fit (it was cut off on a 2-cell widget on a
+  560 dpi phone), the temperature moves under the clock when the widget is tall, so the name and
+  city get the full width, and every redraw stores a stamp in the widget's state, so a place file
+  that arrives seconds after the first draw shows at once. Checked on the emulator.
+- T099 (2026-12-17): capture on the emulator through mitmproxy; pass. Results, three findings and
+  the Play data safety answers are in `docs/qa/network-capture-android.md`.
 
 <tasks sprint="S14">
   <task id="T092" type="impl">
