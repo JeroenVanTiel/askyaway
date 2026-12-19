@@ -67,6 +67,7 @@ Do not commit the `.flow` file; it holds the FCM registration id and a Firebase 
 | Date | Build | Device | App requests | Hosts seen | Display name found | Result |
 |------|-------|--------|--------------|------------|--------------------|--------|
 | 2026-12-17 | Debug, branch at 3fa28e1 plus the widget fixes | Emulator, Android 17 (API 37), Google Play image; mitmproxy 12.3.2 on Windows 11 | 17: 4 place files, 13 topic calls | App: `data.askyaway.app`, `fcmregistrations.googleapis.com`. System: connectivity checks | No (0 hits for both test names, URL-encoded and base64, in the decoded capture and the raw file) | Pass for the steps covered |
+| 2026-12-19 | Debug with topics tied to the notification permission (findings 1 and 2) | Emulator Pixel 8 Pro, Android 14 (API 34), Google Play image | See below | App: `data.askyaway.app`, `fcmregistrations.googleapis.com` | No | Pass |
 
 Run of 2026-12-17 in detail:
 
@@ -79,15 +80,28 @@ Run of 2026-12-17 in detail:
 - Not covered: a push arriving (needs a real FCM message, T081), and Play Billing, which runs in
   Google Play services and does not go through the app's proxy settings.
 
-Findings:
+Run of 2026-12-19, the permission check, one person in Kraków:
+
+| Step | Firebase calls |
+|------|----------------|
+| Start with the permission off (topic left from the old build) | `city_3094802:unsubscribe`, once |
+| Start again, permission still off | none |
+| Permission granted (`pm grant`), start | `city_3094802:subscribe`, once |
+| Permission revoked (`pm revoke`), start | `city_3094802:unsubscribe`, once |
+
+Findings of 2026-12-17 (1 and 2 fixed on 2026-12-19):
 
 1. **Duplicate topic calls.** `city_281184:subscribe` went out 8 times. Every change starts a
    `PushTopics.sync()` while earlier ones are still running, and each sees the topic as missing.
-   Harmless (subscribing is idempotent) but wasteful; a mutex around `sync()` fixes it.
+   Harmless (subscribing is idempotent) but wasteful. Fixed: syncs run one at a time (a mutex).
 2. **Topics without notification permission.** Android subscribes to a topic for every place,
    with or without the notification permission (a push also refreshes the place file and shows the
-   moment in Their day). `docs/privacy.md` says this happens only "if you allow notifications". The
-   policy or the code needs to change before release.
+   moment in Their day). `docs/privacy.md` says this happens only "if you allow notifications".
+   Fixed in the code, as on iOS: topics only while notifications are allowed, and Firebase's
+   auto-init is off in the manifest until the first subscription, so no registration exists before
+   that. Turning notifications off unsubscribes every topic and turns auto-init off again. On
+   Android 12 and older, notifications are on unless the user turns them off, so there the app
+   subscribes from the first start.
 3. **The privacy policy is iOS-only.** It mentions the iPhone, iCloud backup, Siri and Apple
    purchases. Google Play needs a policy that covers Android: Google Play purchases, and Android's
    own backup of app data (the manifest has `allowBackup="true"`).
@@ -108,7 +122,7 @@ data without an account, and mention support@askyaway.app.
 
 | Data type | Collected | Shared | Why | Optional |
 |-----------|-----------|--------|-----|----------|
-| Device or other IDs (Firebase installation id, FCM registration id) | Yes | No: Google acts as a service provider | App functionality (push for moments) | Required today (see finding 2) |
+| Device or other IDs (Firebase installation id, FCM registration id) | Yes | No: Google acts as a service provider | App functionality (push for moments) | Optional: only once the user allows notifications |
 | Name, email, contacts, photos | No: names, photos and the phone number from contacts stay on the device | No | | |
 | Location | No: the app sends city ids of places the user chose, not the device's location | No | | |
 | Purchase history | No: Play Billing runs between the user and Google; the app checks Premium on the device | No | | |

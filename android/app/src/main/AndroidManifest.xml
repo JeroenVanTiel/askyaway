@@ -36,6 +36,11 @@
                 android:resource="@xml/share_paths" />
         </provider>
 
+        <!-- No Firebase registration until notifications are allowed; PushTopics turns it on. -->
+        <meta-data
+            android:name="firebase_messaging_auto_init_enabled"
+            android:value="false" />
+
         <!-- Data-only moment pushes on the city topics (REQ-MOM-001); see moments/Push.kt. -->
         <service
             android:name=".moments.PushService"
